@@ -1,4 +1,4 @@
-import { Loader } from "lucide-react";
+import prismadb from "@restura/lib/prismadb";
 import React from "react";
 
 interface DashboardPageProps {
@@ -6,12 +6,18 @@ interface DashboardPageProps {
     restaurantId: string;
   };
 }
-const DashboardPage = ({ params }: DashboardPageProps) => {
+const DashboardPage = async ({ params }: DashboardPageProps) => {
+  const business = await prismadb.business.findFirst({
+    where: {
+      id: params.restaurantId,
+    },
+  });
   return (
-    <div className="flex h-[90vh]  items-center justify-center">
-      <div>
-        <Loader className="animate-spin h-12 w-12 text-primary" />
-      </div>
+    <div>
+      <p className="text-2xl font-bold text-primary">Dashboard</p>
+      <p className="text-sm  text-muted-foreground">
+        Welcome to {business?.name} Admin !
+      </p>
     </div>
   );
 };

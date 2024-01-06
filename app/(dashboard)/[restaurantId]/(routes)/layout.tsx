@@ -1,3 +1,4 @@
+import NavigationSidebar from "@restura/components/custom/NavigationSidebar";
 import Navbar from "@restura/components/dashboard/Navbar";
 import prismadb from "@restura/lib/prismadb";
 import type { Metadata } from "next";
@@ -26,9 +27,15 @@ export default async function RootLayout({
   }
 
   return (
-    <main>
+    <div className="h-full">
       <Navbar business={business} />
-      {children}
-    </main>
+      <div className="h-[90vh]">
+        {/* Sidebar */}
+        <div className="hidden md:flex h-full w-[210px] border-r-[1px] z-30 flex-col fixed b-0 top-16 ">
+          <NavigationSidebar businessId={business.id} />
+        </div>
+        <main className="md:pl-[226px] h-full p-4 ">{children}</main>
+      </div>
+    </div>
   );
 }
