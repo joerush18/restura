@@ -1,3 +1,5 @@
+import { Business } from "@prisma/client";
+import Home from "@restura/components/dashboard/home/Home";
 import prismadb from "@restura/lib/prismadb";
 import React from "react";
 
@@ -14,10 +16,7 @@ const DashboardPage = async ({ params }: DashboardPageProps) => {
   });
   return (
     <div>
-      <p className="text-2xl font-bold text-primary">Dashboard</p>
-      <p className="text-sm  text-muted-foreground">
-        Welcome to {business?.name} Admin !
-      </p>
+      <Home business={business as Business} />
     </div>
   );
 };

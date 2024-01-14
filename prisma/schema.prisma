@@ -6,25 +6,121 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
-  relationMode =  "prisma"
+  provider     = "mysql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
 }
-
 
 model Business {
-  id    String  @id @default(uuid())
-  email String  @unique
+  id                 String  @id @default(uuid())
+  email              String
   restaurantPresence String
-  ownerId  String
-  name  String?
-  type String?
-  country String?
-  address String?
-  description String?
+  ownerId            String
+  name               String?
+  type               String?
+  country            String?
+  address            String?
+  description        String?
+  logo               String?
 
-  phone String @unique
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  phone     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  categories Category[]
+
+  menues Menu[]
+
+  availabilities Availability[]
+
+  bankDetail    BankDetail?
+  SocialAccount SocialAccounts?
+
+  @@map("businesses")
 }
 
+model Availability {
+  id    String @id @default(uuid())
+  day   String
+  start String
+  end   String
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id])
+
+  @@index([businessId])
+  @@map("availabilities")
+}
+
+model Category {
+  id          String  @id @default(uuid())
+  title       String
+  slug        String?
+  description String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id])
+
+  menues Menu[]
+
+  @@index([businessId])
+  @@map("categories")
+}
+
+model Menu {
+  id          String  @id @default(uuid())
+  title       String
+  slug        String?
+  description String
+  price       String
+  image       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id])
+
+  categories Category[]
+
+  @@index([businessId])
+  @@map("menues")
+}
+
+model BankDetail {
+  id          String @id @default(uuid())
+  bankName    String
+  accountName String
+  accountNo   String
+
+  businessId String   @unique
+  business   Business @relation(fields: [businessId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("bankDetails")
+}
+
+model SocialAccounts {
+  id String @id @default(uuid())
+
+  facebook  String
+  instagram String
+  twitter   String
+  linkedin  String
+  whatsApp  String
+
+  businessId String   @unique
+  business   Business @relation(fields: [businessId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("socialAccounts")
+}

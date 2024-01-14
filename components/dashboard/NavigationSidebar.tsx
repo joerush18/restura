@@ -80,6 +80,16 @@ const navItems: NavigationItem[] = [
         href: "menues",
         icon: <UtensilsCrossed />,
       },
+      {
+        label: "Gallery",
+        href: "gallery",
+        icon: <UtensilsCrossed />,
+      },
+      {
+        label: "Blogs",
+        href: "blogs",
+        icon: <UtensilsCrossed />,
+      },
     ],
   },
   {

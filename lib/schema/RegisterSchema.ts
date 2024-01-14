@@ -20,8 +20,7 @@ const RegisterSchema = z
       })
       .min(4, {
         message: "Name is required",
-      })
-      .max(15),
+      }),
     type: z
       .string({
         required_error: "Type is required",

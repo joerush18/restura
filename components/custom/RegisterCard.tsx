@@ -47,6 +47,7 @@ import { useUser } from "@clerk/nextjs";
 import { useToast } from "@restura/components/ui/use-toast";
 import { ToastAction } from "@restura/components/ui/toast";
 import { useRouter } from "next/navigation";
+import { RestaurantTypes } from "@restura/data";
 
 export function RegisterCard() {
   const [stepCount, setStepCount] = React.useState(0);
@@ -234,15 +235,6 @@ const RegisterFormStepTwo = ({
 }: {
   form: UseFormReturn<IRegisterValue, any, undefined>;
 }) => {
-  const RestaurantTypes = [
-    "Cafe",
-    "Bar",
-    "Cloud Kitchen",
-    "Lodge",
-    "Resort",
-    "Bakery",
-  ];
-
   return (
     <>
       <CardHeader>
