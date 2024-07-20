@@ -16,7 +16,7 @@ const Navbar = async ({ business }: INavbarProps) => {
         <div className="">
           <p className="text-xl font-bold ">{business.name}</p>
           <p className="text-xs text-muted-foreground ">
-            Your's day to day place
+            Yours day to day place
           </p>
         </div>
         <div className="ml-auto flex items-center space-x-4">

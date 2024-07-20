@@ -96,10 +96,10 @@ export function RegisterCard() {
   };
 
   const steps = [
-    <RegisterFormStepOne form={form} />,
-    <RegisterFormStepTwo form={form} />,
-    <RegisterFormStepThree form={form} />,
-    <RegisterFormStepFour form={form} />,
+    <RegisterFormStepOne form={form} key={`step-one`} />,
+    <RegisterFormStepTwo form={form} key={`step-two`} />,
+    <RegisterFormStepThree form={form} key={`step-three`} />,
+    <RegisterFormStepFour form={form} key={`step-four`} />,
   ];
 
   const step = steps[stepCount];
@@ -186,7 +186,7 @@ const RegisterFormStepOne = ({
   return (
     <>
       <CardHeader>
-        <CardTitle>Let's get to know you before we get started.</CardTitle>
+        <CardTitle>Let us get to know you before we get started.</CardTitle>
         <CardDescription>
           It will be easier for us to setup your restaurant
         </CardDescription>
@@ -328,7 +328,7 @@ const RegisterFormStepFour = ({}: {
   return (
     <>
       <CardHeader>
-        <CardTitle>Let's create your resturant dashboard</CardTitle>
+        <CardTitle>Let us create your resturant dashboard</CardTitle>
         <CardDescription>
           By clicking on the button below you agree to our <br />
           <span className="hover:underline cursor-pointer text-primary">
