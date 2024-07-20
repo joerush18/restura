@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Menu } from "@prisma/client";
 import MenuSchema, { IMenuValue } from "@restura/lib/schema/MenuSchema";
 import { IMenu } from "@restura/types/type";
 import { useForm } from "react-hook-form";
@@ -13,7 +12,7 @@ const useMenu = (menu?: IMenu) => {
     price: menu?.price.toString() ?? "",
     image: menu?.image ?? "",
     categories: menu?.categories?.map((category) => category.id) ?? [],
-  };
+  } as IMenuValue;
 
   const form = useForm<IMenuValue>({
     resolver: zodResolver(MenuSchema),
