@@ -1,16 +1,18 @@
 "use client";
 
 import {
-  AmpersandIcon,
   FolderCog,
-  HomeIcon,
+  Group,
+  ImageIcon,
   LayoutDashboard,
   LibrarySquare,
   LineChart,
+  Newspaper,
   SettingsIcon,
   ShoppingCart,
   Stamp,
   Star,
+  User,
   UtensilsCrossed,
 } from "lucide-react";
 import React from "react";
@@ -24,11 +26,13 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@restura/lib/utils";
+import "@restura/components/styles/customize.css";
+import { Business } from "@prisma/client";
 
 interface NavigationItem {
   label: string;
-  href: string;
-  icon: React.ReactNode;
+  href?: string;
+  icon?: React.ReactNode;
   children?: NavigationItem[];
 }
 
@@ -37,34 +41,29 @@ const navItems: NavigationItem[] = [
     label: "Dashboard",
     href: "",
     icon: <LayoutDashboard />,
-    children: [
-      {
-        label: "Home",
-        href: "",
-        icon: <HomeIcon />,
-      },
-      {
-        label: "Bookings",
-        href: "bookings",
-        icon: <LibrarySquare />,
-      },
-      {
-        label: "Orders",
-        href: "orders",
-        icon: <ShoppingCart />,
-      },
-      {
-        label: "Reviews",
-        href: "reviews",
-        icon: <Star />,
-      },
-      {
-        label: "Analytics",
-        href: "analytics",
-        icon: <LineChart />,
-      },
-    ],
   },
+  {
+    label: "Orders",
+    href: "orders",
+    icon: <ShoppingCart />,
+  },
+  {
+    label: "Bookings",
+    href: "bookings",
+    icon: <LibrarySquare />,
+  },
+
+  {
+    label: "Reviews",
+    href: "reviews",
+    icon: <Star />,
+  },
+  {
+    label: "Analytics",
+    href: "analytics",
+    icon: <LineChart />,
+  },
+
   {
     label: "Content",
     href: "contents",
@@ -83,63 +82,71 @@ const navItems: NavigationItem[] = [
       {
         label: "Gallery",
         href: "gallery",
-        icon: <UtensilsCrossed />,
+        icon: <ImageIcon />,
       },
       {
         label: "Blogs",
         href: "blogs",
-        icon: <UtensilsCrossed />,
+        icon: <Newspaper />,
       },
     ],
   },
+
   {
     label: "Settings",
-    href: "settings",
+    href: "",
     icon: <SettingsIcon />,
     children: [
       {
         label: "Profile",
-        icon: <AmpersandIcon />,
+        icon: <User />,
         href: "profile",
       },
       {
         label: "User and teams",
-        icon: <AmpersandIcon />,
+        icon: <Group />,
         href: "roles",
       },
     ],
   },
 ];
 
-const NavigationSidebar = ({ businessId }: { businessId: string }) => {
+const NavigationSidebar = ({ business }: { business: Business }) => {
+  const businessId = business.id;
   return (
-    <div className="py-4 px-2">
-      <Accordion
-        type="single"
-        className="w-full"
-        collapsible
-        defaultValue="navItem_0_Dashboard"
-      >
-        {navItems.map((item, index) => {
-          if (item.children) {
+    <div className="flex flex-col h-full">
+      <div className="px-4 py-3">
+        <p className="text-xl font-bold ">{business.name}</p>
+        <p className="text-xs text-muted-foreground ">Yours day to day place</p>
+      </div>
+      <div className="py-4 px-2 text-sm font-sm [&_svg]:h-4 [&_svg]:w-4">
+        <Accordion
+          type="single"
+          className="w-full mb-4"
+          collapsible
+          defaultValue="navItem_0_Dashboard"
+        >
+          {navItems.map((item, index) => {
+            if (item.children) {
+              return (
+                <NavItem
+                  item={item}
+                  index={index}
+                  businessId={businessId}
+                  key={`navItems_${index}_${item.label}`}
+                />
+              );
+            }
             return (
-              <NavItem
-                item={item}
-                index={index}
+              <NoChildrenNavItem
                 businessId={businessId}
+                item={item}
                 key={`navItems_${index}_${item.label}`}
               />
             );
-          }
-          return (
-            <NoChildrenNavItem
-              businessId={businessId}
-              item={item}
-              key={`navItems_${index}_${item.label}`}
-            />
-          );
-        })}
-      </Accordion>
+          })}
+        </Accordion>
+      </div>
     </div>
   );
 };
@@ -156,13 +163,13 @@ const NavItem = ({
   businessId: string;
 }) => {
   return (
-    <AccordionItem value={`navItem_${index}_${item.label}`} className="mb-1">
-      <AccordionTrigger className="px-3 py-2 rounded-sm hover:bg-primary/15  border-l-4 border-transparent hover:border-primary">
-        <div>{item.icon}</div>
+    <AccordionItem value={`navItem_${index}_${item.label}`} className="">
+      <AccordionTrigger className="px-3 py-2 mb-2 rounded-sm hover:bg-primary/15 border-l-4 border-transparent hover:border-primary flex items-center ">
+        <span>{item.icon}</span>
         <p>{item.label}</p>
       </AccordionTrigger>
       {item.children ? (
-        <AccordionContent className="ml-12 pb-0">
+        <AccordionContent className="p-2 bg-slate-50 rounded-sm">
           {item?.children.map((item, index) => {
             if (item.children) {
               return (
@@ -200,15 +207,16 @@ const NoChildrenNavItem = ({
     <Link
       href={`/${businessId}/${item.href}`}
       className={cn(
-        "mt-2 rounded-sm text-sm font-medium hover:text-primary hover:cursor-pointer",
+        "px-3 py-2 mb-2 text-sm font-medium hover:text-primary hover:cursor-pointer flex items-center gap-6 md:gap-2 rounded-sm hover:bg-primary/15 border-l-4 border-transparent hover:border-primary",
         pathName.split("/")[2] === item.href
-          ? "text-primary"
+          ? "text-primary bg-primary/15 border-primary"
           : pathName.split("/")[2] === undefined && item.href === ""
-          ? "text-primary"
+          ? "text-primary bg-primary/15 border-primary"
           : "text-muted-foreground"
       )}
     >
-      <p className="my-2">{item.label}</p>
+      <span>{item.icon}</span>
+      <p>{item.label}</p>
     </Link>
   );
 };

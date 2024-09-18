@@ -27,17 +27,15 @@ export default async function RootLayout({
   }
 
   return (
-    <div className="h-full">
-      <Navbar business={business} />
-      <div className="h-[90vh]">
-        {/* Sidebar */}
-        <div className="hidden md:flex h-full w-[210px] border-r-[1px] z-30 flex-col fixed b-0 top-16 ">
-          <NavigationSidebar businessId={business.id} />
-        </div>
-        <main className="md:pl-[236px] pl-4 py-4 pr-4 h-full overflow-y-auto ">
-          {children}
-        </main>
+    <div className="h-[100vh]">
+      {/* Sidebar */}
+      <div className="hidden md:flex h-full w-[210px] z-30 flex-col fixed b-0 t-0  bg-white">
+        <NavigationSidebar business={business} />
       </div>
+      <main className=" h-full overflow-y-auto bg-slate-50 ">
+        <Navbar />
+        <div className="pl-4 py-4 pr-4 md:pl-[236px]">{children}</div>
+      </main>
     </div>
   );
 }

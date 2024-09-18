@@ -2,10 +2,19 @@
 
 import { MenuIcon } from "lucide-react";
 import React from "react";
+import { Button } from "../ui/button";
+import { usePathname } from "next/navigation";
 
 const MenuToggle = () => {
+  const pathName = usePathname();
+  const title = pathName.split("/")[2];
   return (
-    <MenuIcon className="h-8 w-8 shadow-sm rounded-sm mr-4 border-[1px] p-2 hover:bg-slate-100 md:hidden" />
+    <div className="flex items-center gap-4 ">
+      <Button variant="outline" size="icon">
+        <MenuIcon className="smallIcon" />
+      </Button>
+      <p className="text-xl font-bold capitalize ">{title || "Dashboard"}</p>
+    </div>
   );
 };
 

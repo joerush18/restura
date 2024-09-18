@@ -63,7 +63,7 @@ const AnalyticsTile = ({ icon, title, value }: AnalyticsTileProps) => {
   return (
     <div
       className={cn(
-        `flex items-center space-x-4 p-4 rounded-md shadow-sm border-[1px] `
+        `flex items-center space-x-4 p-4 rounded-sm shadow-sm  bg-white`
       )}
     >
       <div
