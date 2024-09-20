@@ -22,8 +22,9 @@ import {
   updateBusinessAvailability,
 } from "@restura/actions/business/action";
 import { IBusiness } from "@restura/types/type";
-import { useRouter } from "next/navigation";
 import { Button } from "@restura/components/ui/button";
+import { useRouter } from "nextjs-toploader/app";
+import { Card } from "@restura/components/ui/card";
 
 type Availability = Record<
   string,
@@ -112,7 +113,7 @@ const AvailabilityForm = ({ business }: { business: IBusiness }) => {
   };
 
   return (
-    <div className="w-full mt-4 md:mt-0">
+    <Card className="w-full mt-4 md:mt-0 p-4">
       <Heading
         title="Availability Hours"
         subtitle="Set your availability hours."
@@ -208,7 +209,7 @@ const AvailabilityForm = ({ business }: { business: IBusiness }) => {
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };
 

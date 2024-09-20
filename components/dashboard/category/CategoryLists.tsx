@@ -1,12 +1,13 @@
 import React from "react";
 import CategoriesTable from "./CategoriesTable";
 import { ICategory } from "@restura/types/type";
+import { Card } from "@restura/components/ui/card";
 
 const CategoryLists = ({ categories }: { categories: ICategory[] }) => {
   return (
-    <div className="mt-8">
+    <Card className="mt-4 p-4">
       <CategoriesTable categories={categories} />
-    </div>
+    </Card>
   );
 };
 

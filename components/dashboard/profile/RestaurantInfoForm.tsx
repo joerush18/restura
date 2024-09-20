@@ -13,12 +13,13 @@ import CustomTypeSelect from "@restura/components/custom/CustomTypeSelect";
 import { RestaurantTypes } from "@restura/data";
 import SubmitButton from "@restura/components/custom/SubmitButton";
 import { useToast } from "@restura/components/ui/use-toast";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { ToastAction } from "@restura/components/ui/toast";
 import useBusiness from "@restura/hooks/useBusiness";
 import { IProfileValue } from "@restura/lib/schema/ProfileSchema";
 import { updateBusiness } from "@restura/actions/business/action";
 import TextArea from "@restura/components/custom/TextArea";
+import { Card } from "@restura/components/ui/card";
 
 const RestaurantInfoForm = ({ business }: { business: Business }) => {
   const { form } = useProfile(business);
@@ -60,65 +61,67 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
   });
 
   return (
-    <Form {...form}>
-      <form
-        action={action}
-        aria-disabled={loading}
-        className="w-full space-y-2 "
-      >
-        <Heading
-          title="Basic Information"
-          subtitle="The basic details about your restaurant."
-        />
-        <div className="flex gap-4 w-full items-center ">
-          <TextInput
+    <Card className="w-full p-4">
+      <Form {...form}>
+        <form
+          action={action}
+          aria-disabled={loading}
+          className="w-full space-y-2 "
+        >
+          <Heading
+            title="Basic Information"
+            subtitle="The basic details about your restaurant."
+          />
+          <div className="flex gap-4 w-full items-center ">
+            <TextInput
+              form={form}
+              placeHolder="eg. Restura kitchen"
+              name="name"
+              label="Name"
+            />
+            <TextInput
+              form={form}
+              placeHolder="eg. example@business.com"
+              name="email"
+              label="Email"
+            />
+          </div>
+          <TextArea
             form={form}
-            placeHolder="eg. Restura kitchen"
-            name="name"
-            label="Name"
+            placeHolder="eg. Restura kitchen description"
+            name="description"
+            label="Description"
           />
-          <TextInput
-            form={form}
-            placeHolder="eg. example@business.com"
-            name="email"
-            label="Email"
+          <div className="flex gap-4 w-full items-center">
+            <TextInput
+              form={form}
+              placeHolder="eg. 123 street XYZ"
+              name="address"
+              label="Address"
+            />
+            <CustomTypeSelect
+              control={form.control}
+              label="Restaurant type"
+              name="type"
+              options={RestaurantTypes}
+              value={form.getValues().type ?? ""}
+              placeHolder="Select your restaurant type"
+            />
+          </div>
+          <CustomPhoneInput
+            value={form.getValues().phone ?? ""}
+            error={form.formState.errors.phone?.message}
+            placeHolder="Phone number"
+            setValue={form.setValue}
           />
-        </div>
-        <TextArea
-          form={form}
-          placeHolder="eg. Restura kitchen description"
-          name="description"
-          label="Description"
-        />
-        <div className="flex gap-4 w-full items-center">
-          <TextInput
-            form={form}
-            placeHolder="eg. 123 street XYZ"
-            name="address"
-            label="Address"
+          <SubmitButton
+            label="Save changes"
+            loading={loading}
+            disabled={loading || !form.formState.isDirty}
           />
-          <CustomTypeSelect
-            control={form.control}
-            label="Restaurant type"
-            name="type"
-            options={RestaurantTypes}
-            value={form.getValues().type ?? ""}
-            placeHolder="Select your restaurant type"
-          />
-        </div>
-        <CustomPhoneInput
-          value={form.getValues().phone ?? ""}
-          error={form.formState.errors.phone?.message}
-          placeHolder="Phone number"
-          setValue={form.setValue}
-        />
-        <SubmitButton
-          label="Save changes"
-          loading={loading}
-          disabled={loading || !form.formState.isDirty}
-        />
-      </form>
-    </Form>
+        </form>
+      </Form>
+    </Card>
   );
 };
 

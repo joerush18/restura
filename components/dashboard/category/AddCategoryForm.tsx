@@ -12,7 +12,8 @@ import { useToast } from "@restura/components/ui/use-toast";
 import useCategory from "@restura/hooks/useCategory";
 import { CategoryValue } from "@restura/lib/schema/categorySchema";
 import { createSlug } from "@restura/lib/utils/slugify";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useState } from "react";
 
 const AddCategoryForm = ({ onClose }: { onClose: () => void }) => {

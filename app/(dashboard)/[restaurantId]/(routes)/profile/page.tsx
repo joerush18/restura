@@ -1,11 +1,10 @@
 import React from "react";
-import LogoHeader from "@restura/components/dashboard/profile/LogoHeader";
 import prismadb from "@restura/lib/prismadb";
 import RestaurantInfoForm from "@restura/components/dashboard/profile/RestaurantInfoForm";
-import { Business } from "@prisma/client";
 import AvailabilityForm from "@restura/components/dashboard/profile/AvailabilityForm";
 import Heading from "@restura/components/custom/Heading";
 import { IBusiness } from "@restura/types/type";
+import { Card } from "@restura/components/ui/card";
 
 interface ProfilePageProps {
   params: {
@@ -24,14 +23,13 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
   });
   return (
     <div className="p-4 md:p-0">
-      {/* <LogoHeader /> */}
-      <div className="md:flex items-start justify-between md:gap-8 w-full">
+      <div className="md:flex items-start justify-between md:gap-4 w-full">
         <RestaurantInfoForm business={business as IBusiness} />
         <AvailabilityForm business={business as IBusiness} />
       </div>
-      <div className="mt-8">
+      <Card className="mt-4 p-4">
         <Heading title="Bank Details" subtitle="Update your bank details" />
-      </div>
+      </Card>
     </div>
   );
 };

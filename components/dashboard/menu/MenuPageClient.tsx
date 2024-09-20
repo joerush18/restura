@@ -4,7 +4,7 @@ import React from "react";
 
 import Heading from "@restura/components/custom/Heading";
 import { Button } from "@restura/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 
 const MenuPageClient = ({ restaurantId }: { restaurantId: string }) => {
   const router = useRouter();

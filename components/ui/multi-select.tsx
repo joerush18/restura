@@ -48,7 +48,7 @@ function MultiSelect({
 
   return (
     <Popover open={open} onOpenChange={setOpen} {...props}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild className="hover:bg-slate-50/50">
         <Button
           variant="outline"
           role="combobox"

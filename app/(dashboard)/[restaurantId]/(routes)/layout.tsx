@@ -32,9 +32,11 @@ export default async function RootLayout({
       <div className="hidden md:flex h-full w-[210px] z-30 flex-col fixed b-0 t-0  bg-white">
         <NavigationSidebar business={business} />
       </div>
-      <main className=" h-full overflow-y-auto bg-slate-50 ">
+      <main className="h-full">
         <Navbar />
-        <div className="pl-4 py-4 pr-4 md:pl-[236px]">{children}</div>
+        <div className="pl-4 py-4 pr-4 md:pl-[236px] h-[calc(100vh-4rem)] overflow-y-auto bg-slate-50 rounded-md">
+          {children}
+        </div>
       </main>
     </div>
   );

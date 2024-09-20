@@ -36,7 +36,7 @@ const CustomMultiSelect = ({
             selected={field.value}
             options={options}
             {...field}
-            className="w-[400px]"
+            className="w-[600px]"
             placeholder="Select menu categories"
           />
           <FormMessage />

@@ -5,7 +5,7 @@ import ActionAlert from "@restura/components/custom/ActionAlert";
 import { ToastAction } from "@restura/components/ui/toast";
 import { useToast } from "@restura/components/ui/use-toast";
 import { Pencil, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import React from "react";
 import { IMenuTable } from "./MenuTable";
 

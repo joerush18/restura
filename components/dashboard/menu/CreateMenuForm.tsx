@@ -10,7 +10,8 @@ import TextArea from "@restura/components/custom/TextArea";
 import { Category, Menu } from "@prisma/client";
 import CustomMultiSelect from "@restura/components/custom/CustomMultiSelect";
 import { useUser } from "@clerk/nextjs";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { createSlug } from "@restura/lib/utils/slugify";
 import { useToast } from "@restura/components/ui/use-toast";
 import CustomImageSelector from "@restura/components/custom/CustomImageSelector";
@@ -18,6 +19,7 @@ import { createMenu, updateMenu } from "@restura/actions/menu/action";
 import { ToastAction } from "@restura/components/ui/toast";
 import { IMenuValue } from "@restura/lib/schema/MenuSchema";
 import { ICategory, IMenu } from "@restura/types/type";
+import { Card } from "@restura/components/ui/card";
 
 const CreateMenuForm = ({
   categories,
@@ -82,58 +84,56 @@ const CreateMenuForm = ({
   });
 
   return (
-    <Form {...form}>
-      <form
-        action={action}
-        aria-disabled={loading}
-        className="mt-4 w-full space-y-2 "
-      >
-        <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-4">
-          <div className="w-full space-y-4 ">
-            <TextInput
-              form={form}
-              placeHolder="eg. Momo"
-              name="title"
-              label="Title"
-            />
-            <TextArea
-              form={form}
-              placeHolder="eg. These dumplings are typically filled with a mixture of meat or vegetables and are often served with a dipping sauce."
-              name="description"
-              label="Description"
-            />
-            <TextInput
-              form={form}
-              placeHolder="eg. 0.00"
-              name="price"
-              label="Price ($)"
-            />
-            <SubmitButton
-              label={id ? "Update Menu" : "Create Menu"}
-              loading={loading}
-              disabled={loading || !form.formState.isDirty}
-            />
+    <Card className="p-4 mt-2">
+      <Form {...form}>
+        <form action={action} className="w-full space-y-2 ">
+          <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-4">
+            <div className="w-full space-y-4 ">
+              <TextInput
+                form={form}
+                placeHolder="eg. Momo"
+                name="title"
+                label="Title"
+              />
+              <TextArea
+                form={form}
+                placeHolder="eg. These dumplings are typically filled with a mixture of meat or vegetables and are often served with a dipping sauce."
+                name="description"
+                label="Description"
+              />
+              <TextInput
+                form={form}
+                placeHolder="eg. 0.00"
+                name="price"
+                label="Price ($)"
+              />
+              <SubmitButton
+                label={id ? "Update Menu" : "Create Menu"}
+                loading={loading}
+                disabled={loading || !form.formState.isDirty}
+              />
+            </div>
+            <div className="w-full space-y-4">
+              {/* Categories Selector */}
+              <CustomMultiSelect
+                control={form.control}
+                label="Categories"
+                name="categories"
+                options={categoryLists}
+                placeHolder="Select a category"
+              />
+              {/* Image */}
+              <CustomImageSelector
+                control={form.control}
+                placeHolder="eg. 0.00"
+                name="image"
+                label="Menu Image"
+              />
+            </div>
           </div>
-          <div className="w-full space-y-4">
-            {/* Categories Selector */}
-            <CustomMultiSelect
-              control={form.control}
-              label="Categories"
-              name="categories"
-              options={categoryLists}
-              placeHolder="Select a category"
-            />
-            {/* Image */}
-            <CustomImageSelector
-              control={form.control}
-              placeHolder="eg. 0.00"
-              name="image"
-              label="Menu Image"
-            />
-          </div>
-        </div>
-      </form>
-    </Form>
+        </form>
+      </Form>
+    </Card>
   );
 };
 

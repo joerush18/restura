@@ -46,7 +46,7 @@ import { createBusiness } from "@restura/actions/business/action";
 import { useUser } from "@clerk/nextjs";
 import { useToast } from "@restura/components/ui/use-toast";
 import { ToastAction } from "@restura/components/ui/toast";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { RestaurantTypes } from "@restura/data";
 
 export function RegisterCard() {

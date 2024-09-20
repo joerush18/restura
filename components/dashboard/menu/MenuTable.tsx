@@ -24,6 +24,7 @@ import Image from "next/image";
 import useBusiness from "@restura/hooks/useBusiness";
 import { IMenu } from "@restura/types/type";
 import { getMnemonic } from "@restura/lib/utils";
+import { Input } from "@restura/components/ui/input";
 
 export type IMenuTable = Pick<
   IMenu,
@@ -119,55 +120,68 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
   });
 
   return (
-    <>
-      <Table className="border rounded-lg shadow-sm">
-        <TableHeader>
-          {table.getHeaderGroups()?.map((group, index) => {
-            return (
-              <TableRow key={`header-${index}`}>
-                {group.headers.map((header) => {
+    <div>
+      <div>
+        <Input
+          placeholder="Search by title"
+          value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
+          onChange={(event) =>
+            table.getColumn("title")?.setFilterValue(event.target.value)
+          }
+          className="max-w-sm"
+        />
+      </div>
+      <div className="max-h-[calc(100vh-15rem)] overflow-auto rounded-md border mt-4">
+        <Table className=" rounded-lg shadow-sm">
+          <TableHeader>
+            {table.getHeaderGroups()?.map((group, index) => {
+              return (
+                <TableRow key={`header-${index}`}>
+                  {group.headers.map((header) => {
+                    return (
+                      <TableHead
+                        key={`header-${header.id}`}
+                        className="font-bold"
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                      </TableHead>
+                    );
+                  })}
+                </TableRow>
+              );
+            })}
+          </TableHeader>
+          <TableBody>
+            {table?.getRowModel()?.rows?.length
+              ? table?.getRowModel()?.rows?.map((row) => {
                   return (
-                    <TableHead
-                      key={`header-${header.id}`}
-                      className="font-bold"
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
+                    <TableRow key={`row-${row.id}`}>
+                      {row.getVisibleCells().map((cell) => {
+                        return (
+                          <TableCell
+                            key={`cell-${cell.id}`}
+                            className="text-xs text-muted-foreground max-w-[150px] truncate"
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                    </TableRow>
                   );
-                })}
-              </TableRow>
-            );
-          })}
-        </TableHeader>
-        <TableBody>
-          {table?.getRowModel()?.rows?.length
-            ? table?.getRowModel()?.rows?.map((row) => {
-                return (
-                  <TableRow key={`row-${row.id}`}>
-                    {row.getVisibleCells().map((cell) => {
-                      return (
-                        <TableCell
-                          key={`cell-${cell.id}`}
-                          className="text-xs text-muted-foreground max-w-[150px] truncate"
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                );
-              })
-            : null}
-        </TableBody>
-      </Table>
+                })
+              : null}
+          </TableBody>
+        </Table>
+      </div>
+
       {menues?.length ? (
         <div className="flex items-center justify-end space-x-2 py-4">
           <Button
@@ -194,7 +208,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
           <p className=" text-muted-foreground">No menu has been added yet</p>
         </div>
       ) : null}
-    </>
+    </div>
   );
 };
 

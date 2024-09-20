@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { Button } from "@restura/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 

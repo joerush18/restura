@@ -34,7 +34,7 @@ const TextArea = <T extends FieldValues>({
             </FormLabel>
           )}
           <FormControl>
-            <Textarea placeholder={placeHolder} {...field} className="h-10" />
+            <Textarea placeholder={placeHolder} {...field} rows={6} />
           </FormControl>
           <FormMessage />
         </FormItem>
