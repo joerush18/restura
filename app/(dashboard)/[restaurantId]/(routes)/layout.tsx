@@ -3,6 +3,8 @@ import Navbar from "@restura/components/dashboard/Navbar";
 import prismadb from "@restura/lib/prismadb";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { SidebarProvider } from "@restura/components/ui/sidebar";
+import NextTopLoader from "nextjs-toploader";
 
 export const metadata: Metadata = {
   title: "Restura",
@@ -27,17 +29,20 @@ export default async function RootLayout({
   }
 
   return (
-    <div className="h-[100vh]">
+    <SidebarProvider>
       {/* Sidebar */}
-      <div className="hidden md:flex h-full w-[210px] z-30 flex-col fixed b-0 t-0  bg-white">
-        <NavigationSidebar business={business} />
-      </div>
-      <main className="h-full">
-        <Navbar />
-        <div className="pl-4 py-4 pr-4 md:pl-[236px] h-[calc(100vh-4rem)] overflow-y-auto bg-slate-50 rounded-md">
+      <NextTopLoader
+        showSpinner={false}
+        shadow={false}
+        color="hsl(var(--primary))"
+      />
+      <NavigationSidebar business={business} />
+      <main className="flex flex-col h-screen w-full pb-4 overflow-auto bg-background relative">
+        <div className="px-4 pt-20 relative">
+          <Navbar />
           {children}
         </div>
       </main>
-    </div>
+    </SidebarProvider>
   );
 }

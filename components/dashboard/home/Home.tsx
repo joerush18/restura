@@ -14,7 +14,7 @@ import { Card } from "@restura/components/ui/card";
 const Home = ({ business }: { business: Business }) => {
   const { user } = useUser();
   return (
-    <div>
+    <>
       <Heading
         title={`Good ${getTimeOfDay()} , ${user?.firstName}`}
         subtitle={`Here are your stats for today`}
@@ -41,7 +41,7 @@ const Home = ({ business }: { business: Business }) => {
         />
         <OrderTable />
       </Card>
-    </div>
+    </>
   );
 };
 

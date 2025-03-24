@@ -19,8 +19,8 @@ export const CustomPhoneInput = ({
   value,
 }: CustomPhoneInputProps) => {
   return (
-    <div>
-      <p className="text-sm mb-2 mt-2  text-muted-foreground font-bold">
+    <div className="bg-transparent">
+      <p className="text-sm mb-2 mt-2 text-muted-foreground font-bold">
         {placeHolder}
       </p>
       <PhoneInput
@@ -28,10 +28,14 @@ export const CustomPhoneInput = ({
           width: "100%",
           borderColor: "#E4E4E7",
           marginBottom: "8px",
-          backgroundColor: "transparent",
+          backgroundColor: "tranparent",
         }}
         value={value}
-        inputStyle={{ width: "100%", borderColor: "#E4E4E7" }}
+        inputStyle={{
+          width: "100%",
+          borderColor: "#E4E4E7",
+          backgroundColor: "tranparent",
+        }}
         country={"us"}
         onChange={(phone, country: CountryData) => {
           setValue("phone", phone);

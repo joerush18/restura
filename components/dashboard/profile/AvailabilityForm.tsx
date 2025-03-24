@@ -139,7 +139,7 @@ const AvailabilityForm = ({ business }: { business: IBusiness }) => {
               <PopoverTrigger asChild>
                 <span
                   className={cn(
-                    "px-3 py-1 rounded-sm bg-gray-100 border-[1px] border-gray-200 hover:cursor-pointer",
+                    "px-3 py-1 rounded-sm bg-transparent border-[1px] border-border hover:cursor-pointer",
                     update && "bg-primary text-white"
                   )}
                 >

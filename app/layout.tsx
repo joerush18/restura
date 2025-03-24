@@ -7,7 +7,6 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@restura/providers/ThemeProvider";
 
 import { Toaster } from "@restura/components/ui/toaster";
-import NextTopLoader from "nextjs-toploader";
 
 const open = Open_Sans({ subsets: ["latin"] });
 
@@ -25,7 +24,6 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <body className={open.className}>
-          <NextTopLoader showSpinner={false} shadow={false} color="#000000" />
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             {children}
             <Toaster />

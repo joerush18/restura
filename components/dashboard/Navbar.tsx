@@ -1,15 +1,25 @@
+"use client";
+
 import React from "react";
 import { Bell } from "lucide-react";
 import { UserButton } from "@clerk/nextjs";
-import MenuToggle from "@restura/components/custom/MenuToggle";
 import { ThemeToggle } from "../theme-toggle";
 import { Button } from "@restura/components/ui/button";
 import SearchBox from "@restura/components/custom/SearchBox";
+import { SidebarTrigger, useSidebar } from "../ui/sidebar";
+import { cn } from "@restura/lib/utils";
 
-const Navbar = async () => {
+const Navbar = () => {
+  const state = useSidebar();
+  const isExpanded = state.state === "expanded";
   return (
-    <div className="flex h-16 items-center md:pl-[236px] pr-4 bg-white">
-      <MenuToggle />
+    <div
+      className={cn(
+        "flex h-16 items-center px-6 border-b-[1px] fixed top-0 right-0 z-40  bg-sidebar transition-all duration-200 ease-linear",
+        isExpanded ? "left-64" : "left-0"
+      )}
+    >
+      <SidebarTrigger />
       <div className="ml-auto flex items-center space-x-4">
         <SearchBox />
         <Button variant="outline" size="icon">
