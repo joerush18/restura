@@ -24,6 +24,7 @@ import { Card } from "@restura/components/ui/card";
 const RestaurantInfoForm = ({ business }: { business: Business }) => {
   const { form } = useProfile(business);
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const { toast } = useToast();
   const router = useRouter();
@@ -33,6 +34,7 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
 
   const action: () => void = form.handleSubmit(async (data) => {
     setLoading(true);
+    setSuccess(false);
 
     const _updates: IProfileValue = {
       ...data,
@@ -41,9 +43,10 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
     try {
       const response = await updateBusiness(businessId, _updates);
       if (response) {
+        setSuccess(true);
         toast({
           variant: "default",
-          title: "Menu",
+          title: "Success",
           description: `Business updated successfully`,
         });
         router.refresh();
@@ -68,10 +71,6 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
           aria-disabled={loading}
           className="w-full space-y-2 "
         >
-          <Heading
-            title="Basic Information"
-            subtitle="The basic details about your restaurant."
-          />
           <div className="flex gap-4 w-full items-center ">
             <TextInput
               form={form}
@@ -117,6 +116,7 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
           <SubmitButton
             label="Save changes"
             loading={loading}
+            success={success}
             disabled={loading || !form.formState.isDirty}
           />
         </form>

@@ -34,6 +34,8 @@ model Business {
 
   availabilities Availability[]
 
+  orders Order[]
+
   bankDetail    BankDetail?
   SocialAccount SocialAccounts?
 
@@ -78,6 +80,8 @@ model Menu {
   description String
   price       String
   image       String?
+  isAvailable Boolean @default(true)
+  preparationTime Int @default(15)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -87,8 +91,59 @@ model Menu {
 
   categories Category[]
 
+  orderItems OrderItem[]
+
   @@index([businessId])
   @@map("menues")
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  orderNumber String   @unique
+  status      OrderStatus @default(PENDING)
+  total       Float
+  customerName String
+  customerEmail String
+  customerPhone String
+  deliveryAddress String
+  deliveryInstructions String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id])
+
+  orderItems OrderItem[]
+
+  @@index([businessId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String @id @default(uuid())
+  quantity Int
+  price    Float
+  total    Float
+
+  orderId String
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  menuId String
+  menu   Menu @relation(fields: [menuId], references: [id])
+
+  @@index([orderId])
+  @@index([menuId])
+  @@map("orderItems")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
 }
 
 model BankDetail {

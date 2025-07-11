@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@restura/components/ui/button";
-import { Loader } from "lucide-react";
+import { Loader, Check, Save } from "lucide-react";
 import { cn } from "@restura/lib/utils";
 
 interface SubmitButtonProps
@@ -8,22 +8,61 @@ interface SubmitButtonProps
   loading: boolean;
   label?: string;
   disabled?: boolean;
+  success?: boolean;
 }
 
 const SubmitButton = ({
   label = "SUBMIT",
   loading,
   className,
+  success = false,
   ...props
 }: SubmitButtonProps) => {
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  // Handle success state animation
+  useEffect(() => {
+    if (success && !loading) {
+      setShowSuccess(true);
+      const timer = setTimeout(() => setShowSuccess(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [success, loading]);
+
   return (
     <Button
       type="submit"
-      className={cn("mt-4 font-bold text-sm", className)}
+      className={cn(
+        "w-full mt-4 font-medium text-base rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm py-2.5 px-4 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2",
+        // Success state styling
+        showSuccess && "bg-green-600 hover:bg-green-700",
+        className
+      )}
       {...props}
     >
-      {label}
-      {loading ? <Loader className="ml-2 h-4 w-4 animate-spin" /> : ""}
+      {/* Loading state */}
+      {loading && (
+        <div className="flex items-center gap-2">
+          <Loader className="mr-2 h-4 w-4 animate-spin" />
+          <span>Saving...</span>
+        </div>
+      )}
+
+      {/* Success state */}
+      {showSuccess && (
+        <div className="flex items-center gap-2">
+          <Check className="mr-2 h-4 w-4" />
+          <span>Saved!</span>
+        </div>
+      )}
+
+      {/* Default state */}
+      {!loading && !showSuccess && (
+        <div className="flex items-center gap-2">
+          <Save className="mr-2 h-4 w-4" />
+          <span>{label}</span>
+        </div>
+      )}
     </Button>
   );
 };

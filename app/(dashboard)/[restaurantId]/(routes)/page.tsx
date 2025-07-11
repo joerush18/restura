@@ -13,6 +13,18 @@ const DashboardPage = async ({ params }: DashboardPageProps) => {
     where: {
       id: params.restaurantId,
     },
+    include: {
+      categories: {
+        include: {
+          menues: true,
+        },
+      },
+      menues: {
+        include: {
+          categories: true,
+        },
+      },
+    },
   });
   return (
     <div>

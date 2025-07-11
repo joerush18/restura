@@ -29,12 +29,16 @@ const TextInput = <T extends FieldValues>({
       render={({ field }) => (
         <FormItem className="flex-1">
           {label && (
-            <FormLabel className=" mb-0 text-muted-foreground font-bold">
+            <FormLabel className="mb-1 text-gray-700 font-semibold text-base">
               {label}
             </FormLabel>
           )}
           <FormControl>
-            <Input placeholder={placeHolder} {...field} />
+            <Input
+              placeholder={placeHolder}
+              {...field}
+              className="rounded-xl bg-gray-50 border border-gray-200 shadow-sm px-4 py-3 text-base focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 placeholder:text-gray-400"
+            />
           </FormControl>
           <FormMessage />
         </FormItem>
