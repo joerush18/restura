@@ -16,12 +16,72 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import { lchartData } from "@restura/data/Mock";
+import { OrderStatus } from "@prisma/client";
 
-export function LChart() {
-  const totalRevenue = lchartData.reduce((sum, item) => sum + item.revenue, 0);
-  const totalOrders = lchartData.reduce((sum, item) => sum + item.orders, 0);
-  const avgRevenue = Math.round(totalRevenue / lchartData.length);
+interface Order {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  total: number;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  deliveryInstructions?: string;
+  createdAt: Date;
+  orderItems: Array<{
+    id: string;
+    quantity: number;
+    price: number;
+    total: number;
+    menu: {
+      id: string;
+      title: string;
+      price: string;
+    };
+  }>;
+}
+
+interface LChartProps {
+  orders: Order[];
+}
+
+export function LChart({ orders }: LChartProps) {
+  // Generate real chart data from orders
+  const generateChartData = () => {
+    const now = new Date();
+    const months = [];
+
+    // Generate last 6 months
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthName = date.toLocaleDateString("en-US", { month: "short" });
+
+      // Filter orders for this month
+      const monthOrders = orders.filter((order) => {
+        const orderDate = new Date(order.createdAt);
+        return (
+          orderDate.getMonth() === date.getMonth() &&
+          orderDate.getFullYear() === date.getFullYear()
+        );
+      });
+
+      const revenue = monthOrders.reduce((sum, order) => sum + order.total, 0);
+      const orderCount = monthOrders.length;
+
+      months.push({
+        month: monthName,
+        revenue: revenue,
+        orders: orderCount,
+      });
+    }
+
+    return months;
+  };
+
+  const chartData = generateChartData();
+  const totalRevenue = chartData.reduce((sum, item) => sum + item.revenue, 0);
+  const totalOrders = chartData.reduce((sum, item) => sum + item.orders, 0);
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -46,7 +106,7 @@ export function LChart() {
       <div className="flex-1 min-h-[280px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
-            data={lchartData}
+            data={chartData}
             margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
           >
             <defs>

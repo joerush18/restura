@@ -10,6 +10,7 @@ const createTestOrder = async () => {
       },
       body: JSON.stringify({
         businessId: "your-business-id-here", // Replace with actual business ID
+        orderType: "DELIVERY",
         customerName: "Test Customer",
         customerEmail: "test@example.com",
         customerPhone: "+1234567890",

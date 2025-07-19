@@ -3,7 +3,10 @@
 import { Business } from "@prisma/client";
 import React, { useState, useEffect } from "react";
 import { Button } from "@restura/components/ui/button";
+import { Badge } from "@restura/components/ui/badge";
 import { Menu, X, ShoppingCart, Sparkles } from "lucide-react";
+import { useCart } from "./CartProvider";
+import CartModal from "./CartModal";
 
 interface RestaurantHeaderProps {
   business: Business & {
@@ -15,6 +18,7 @@ interface RestaurantHeaderProps {
 const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { getItemCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -100,13 +104,23 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
             </a>
 
             {/* Cart Button */}
-            <Button
-              size="sm"
-              className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-md transform hover:scale-105 transition-all duration-300"
-            >
-              <ShoppingCart className="h-4 w-4 mr-1.5" />
-              Cart
-            </Button>
+            <CartModal
+              business={business}
+              trigger={
+                <Button
+                  size="sm"
+                  className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-md transform hover:scale-105 transition-all duration-300 relative"
+                >
+                  <ShoppingCart className="h-4 w-4 mr-1.5" />
+                  Cart
+                  {getItemCount() > 0 && (
+                    <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500 text-white">
+                      {getItemCount()}
+                    </Badge>
+                  )}
+                </Button>
+              }
+            />
           </nav>
 
           {/* Mobile Menu Button */}
@@ -184,13 +198,23 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
 
               {/* Mobile Cart Button */}
               <div className="pt-4">
-                <Button
-                  size="sm"
-                  className="w-full text-sm font-medium py-3 rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-md transform hover:scale-105 transition-all duration-300"
-                >
-                  <ShoppingCart className="h-4 w-4 mr-1.5" />
-                  Cart
-                </Button>
+                <CartModal
+                  business={business}
+                  trigger={
+                    <Button
+                      size="sm"
+                      className="w-full text-sm font-medium py-3 rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-md transform hover:scale-105 transition-all duration-300 relative"
+                    >
+                      <ShoppingCart className="h-4 w-4 mr-1.5" />
+                      Cart
+                      {getItemCount() > 0 && (
+                        <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500 text-white">
+                          {getItemCount()}
+                        </Badge>
+                      )}
+                    </Button>
+                  }
+                />
               </div>
             </nav>
           </div>

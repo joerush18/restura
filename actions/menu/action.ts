@@ -63,3 +63,70 @@ export async function updateMenu(menuId: string, updates: IMenuValue) {
     );
   }
 }
+
+export const getMostOrderedDishes = async (restaurantId: string) => {
+  try {
+    // Get completed/delivered orders for the restaurant
+    const completedOrders = await prismadb.order.findMany({
+      where: {
+        businessId: restaurantId,
+        status: {
+          in: ["DELIVERED", "CONFIRMED"], // You may want to include CONFIRMED, READY, etc.
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+    const orderIds = completedOrders.map((order) => order.id);
+    if (orderIds.length === 0) return [];
+
+    // Aggregate order items by menuId
+    const orderItems = await prismadb.orderItem.groupBy({
+      by: ["menuId"],
+      where: {
+        orderId: {
+          in: orderIds,
+        },
+      },
+      _sum: {
+        quantity: true,
+      },
+      orderBy: {
+        _sum: {
+          quantity: "desc",
+        },
+      },
+      take: 6,
+    });
+
+    // Fetch menu details
+    const menuItems = await prismadb.menu.findMany({
+      where: {
+        id: {
+          in: orderItems.map((item) => item.menuId),
+        },
+      },
+      include: {
+        categories: true,
+      },
+    });
+
+    // Combine
+    const result = orderItems
+      .map((ordered) => {
+        const menuItem = menuItems.find((item) => item.id === ordered.menuId);
+        if (!menuItem) return null;
+        return {
+          ...menuItem,
+          orderCount: ordered._sum.quantity || 0,
+        };
+      })
+      .filter((item) => item !== null);
+
+    return result;
+  } catch (error) {
+    console.error("Error getting most ordered dishes:", error);
+    return [];
+  }
+};

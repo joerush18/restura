@@ -31,6 +31,7 @@ const OrderModal = ({ business, cart, onUpdateCart }: OrderModalProps) => {
     name: "",
     email: "",
     phone: "",
+    orderType: "DINE_IN" as "DINE_IN" | "TAKEAWAY" | "DELIVERY",
     address: "",
     deliveryInstructions: "",
   });
@@ -38,8 +39,16 @@ const OrderModal = ({ business, cart, onUpdateCart }: OrderModalProps) => {
   const { toast } = useToast();
   const router = useRouter();
 
-  const getTotal = () => {
+  const getSubtotal = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+  };
+
+  const getDeliveryCharge = () => {
+    return formData.orderType === "DELIVERY" ? 10 : 0;
+  };
+
+  const getTotal = () => {
+    return getSubtotal() + getDeliveryCharge();
   };
 
   const updateQuantity = (itemId: string, newQuantity: number) => {
@@ -63,6 +72,7 @@ const OrderModal = ({ business, cart, onUpdateCart }: OrderModalProps) => {
       // Prepare order data
       const orderData = {
         businessId: business.id,
+        orderType: formData.orderType,
         customerName: formData.name,
         customerEmail: formData.email,
         customerPhone: formData.phone,
@@ -104,6 +114,7 @@ const OrderModal = ({ business, cart, onUpdateCart }: OrderModalProps) => {
           name: "",
           email: "",
           phone: "",
+          orderType: "DINE_IN",
           address: "",
           deliveryInstructions: "",
         });
@@ -206,13 +217,87 @@ const OrderModal = ({ business, cart, onUpdateCart }: OrderModalProps) => {
                   </div>
                 ))}
               </div>
-              <div className="border-t pt-3 mt-3">
+              <div className="border-t pt-3 mt-3 space-y-2">
                 <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Subtotal:</span>
+                  <span className="font-medium">
+                    ${getSubtotal().toFixed(2)}
+                  </span>
+                </div>
+                {formData.orderType === "DELIVERY" && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Delivery Charge:</span>
+                    <span className="font-medium text-primary">
+                      ${getDeliveryCharge().toFixed(2)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center border-t pt-2">
                   <span className="font-semibold">Total:</span>
                   <span className="font-bold text-lg">
                     ${getTotal().toFixed(2)}
                   </span>
                 </div>
+              </div>
+            </div>
+
+            {/* Order Type Selection */}
+            <div>
+              <Label>Order Type</Label>
+              <div className="grid grid-cols-3 gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData({ ...formData, orderType: "DINE_IN" })
+                  }
+                  className={`p-3 rounded-lg border-2 transition-all ${
+                    formData.orderType === "DINE_IN"
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  disabled={isSubmitting}
+                >
+                  <div className="text-center">
+                    <div className="font-medium">Dine In</div>
+                    <div className="text-xs text-gray-500">
+                      Eat at restaurant
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData({ ...formData, orderType: "TAKEAWAY" })
+                  }
+                  className={`p-3 rounded-lg border-2 transition-all ${
+                    formData.orderType === "TAKEAWAY"
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  disabled={isSubmitting}
+                >
+                  <div className="text-center">
+                    <div className="font-medium">Takeaway</div>
+                    <div className="text-xs text-gray-500">Pick up order</div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData({ ...formData, orderType: "DELIVERY" })
+                  }
+                  className={`p-3 rounded-lg border-2 transition-all ${
+                    formData.orderType === "DELIVERY"
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  disabled={isSubmitting}
+                >
+                  <div className="text-center">
+                    <div className="font-medium">Delivery</div>
+                    <div className="text-xs text-gray-500">Home delivery</div>
+                  </div>
+                </button>
               </div>
             </div>
 
@@ -259,34 +344,42 @@ const OrderModal = ({ business, cart, onUpdateCart }: OrderModalProps) => {
               />
             </div>
 
-            <div>
-              <Label htmlFor="address">Delivery Address</Label>
-              <Input
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                required
-                disabled={isSubmitting}
-                placeholder="Your delivery address"
-              />
-            </div>
+            {formData.orderType === "DELIVERY" && (
+              <div>
+                <Label htmlFor="address">Delivery Address</Label>
+                <Input
+                  id="address"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  required
+                  disabled={isSubmitting}
+                  placeholder="Your delivery address"
+                />
+              </div>
+            )}
 
-            <div>
-              <Label htmlFor="deliveryInstructions">
-                Delivery Instructions (Optional)
-              </Label>
-              <textarea
-                id="deliveryInstructions"
-                name="deliveryInstructions"
-                value={formData.deliveryInstructions}
-                onChange={handleChange}
-                rows={3}
-                disabled={isSubmitting}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="Any special delivery instructions..."
-              />
-            </div>
+            {(formData.orderType === "DELIVERY" ||
+              formData.orderType === "TAKEAWAY") && (
+              <div>
+                <Label htmlFor="deliveryInstructions">
+                  {formData.orderType === "DELIVERY" ? "Delivery" : "Pickup"}{" "}
+                  Instructions (Optional)
+                </Label>
+                <textarea
+                  id="deliveryInstructions"
+                  name="deliveryInstructions"
+                  value={formData.deliveryInstructions}
+                  onChange={handleChange}
+                  rows={3}
+                  disabled={isSubmitting}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder={`Any special ${
+                    formData.orderType === "DELIVERY" ? "delivery" : "pickup"
+                  } instructions...`}
+                />
+              </div>
+            )}
 
             <div className="flex space-x-2 pt-4">
               <Button

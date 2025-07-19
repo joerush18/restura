@@ -9,12 +9,79 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import { dchartData } from "@restura/data/Mock";
+import { OrderStatus } from "@prisma/client";
 
-export function DChart() {
+interface Order {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  total: number;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  deliveryInstructions?: string;
+  createdAt: Date;
+  orderItems: Array<{
+    id: string;
+    quantity: number;
+    price: number;
+    total: number;
+    menu: {
+      id: string;
+      title: string;
+      price: string;
+    };
+  }>;
+}
+
+interface DChartProps {
+  orders: Order[];
+}
+
+export function DChart({ orders }: DChartProps) {
+  // Generate real chart data from orders
+  const generateChartData = () => {
+    const categoryMap = new Map<string, number>();
+
+    // Aggregate sales by category from order items
+    orders.forEach((order) => {
+      order.orderItems.forEach((item) => {
+        const category = item.menu.title.split(" ")[0]; // Simple category extraction
+        const currentTotal = categoryMap.get(category) || 0;
+        categoryMap.set(category, currentTotal + item.total);
+      });
+    });
+
+    // Convert to chart data format
+    const colors = [
+      "#3B82F6",
+      "#10B981",
+      "#F59E0B",
+      "#EF4444",
+      "#8B5CF6",
+      "#EC4899",
+      "#06B6D4",
+    ];
+    const totalSales = Array.from(categoryMap.values()).reduce(
+      (sum, sales) => sum + sales,
+      0
+    );
+
+    return Array.from(categoryMap.entries()).map(
+      ([category, sales], index) => ({
+        category: category || "Other",
+        sales: sales,
+        percentage: totalSales > 0 ? Math.round((sales / totalSales) * 100) : 0,
+        color: colors[index % colors.length],
+      })
+    );
+  };
+
+  const chartData = generateChartData();
   const totalSales = React.useMemo(() => {
-    return dchartData.reduce((acc, curr) => acc + curr.sales, 0);
-  }, []);
+    return chartData.reduce((acc, curr) => acc + curr.sales, 0);
+  }, [chartData]);
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -58,7 +125,7 @@ export function DChart() {
         <ResponsiveContainer width="100%" height="100%">
           <RechartsPieChart>
             <Pie
-              data={dchartData}
+              data={chartData}
               cx="50%"
               cy="50%"
               innerRadius={60}
@@ -66,7 +133,7 @@ export function DChart() {
               paddingAngle={2}
               dataKey="sales"
             >
-              {dchartData.map((entry, index) => (
+              {chartData.map((entry: any, index: number) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={entry.color}
@@ -83,7 +150,7 @@ export function DChart() {
       {/* Chart Legend */}
       <div className="mt-6 pt-4 border-t border-gray-100">
         <div className="grid grid-cols-2 gap-3">
-          {dchartData.map((item, index) => (
+          {chartData.map((item: any, index: number) => (
             <div key={index} className="flex items-center gap-2">
               <div
                 className="w-3 h-3 rounded-full"

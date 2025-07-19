@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,12 +5,10 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  // uncomment next line if you use Prisma <5.10
-  // directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Business {
-  id                 String  @id @default(uuid())
+  id                 String          @id @default(uuid())
   email              String
   restaurantPresence String
   ownerId            String
@@ -23,98 +18,89 @@ model Business {
   address            String?
   description        String?
   logo               String?
-
-  phone     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  categories Category[]
-
-  menues Menu[]
-
-  availabilities Availability[]
-
-  orders Order[]
-
-  bankDetail    BankDetail?
-  SocialAccount SocialAccounts?
+  phone              String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  availabilities     Availability[]
+  bankDetail         BankDetail?
+  categories         Category[]
+  menues             Menu[]
+  orders             Order[]
+  SocialAccount      SocialAccounts?
+  reviews            Review[]
+  tables             Table[]
+  bookings           Booking[]
 
   @@map("businesses")
 }
 
 model Availability {
-  id    String @id @default(uuid())
-  day   String
-  start String
-  end   String
-
+  id         String   @id @default(uuid())
+  day        String
+  start      String
+  end        String
   businessId String
   business   Business @relation(fields: [businessId], references: [id])
+  isActive   Boolean  @default(true)
 
   @@index([businessId])
   @@map("availabilities")
 }
 
 model Category {
-  id          String  @id @default(uuid())
+  id          String   @id @default(uuid())
   title       String
   slug        String?
   description String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  businessId String
-  business   Business @relation(fields: [businessId], references: [id])
-
-  menues Menu[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id])
+  menues      Menu[]   @relation("CategoryToMenu")
 
   @@index([businessId])
   @@map("categories")
 }
 
 model Menu {
-  id          String  @id @default(uuid())
-  title       String
-  slug        String?
-  description String
-  price       String
-  image       String?
-  isAvailable Boolean @default(true)
-  preparationTime Int @default(15)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  businessId String
-  business   Business @relation(fields: [businessId], references: [id])
-
-  categories Category[]
-
-  orderItems OrderItem[]
+  id              String      @id @default(uuid())
+  title           String
+  slug            String?
+  description     String
+  price           String
+  image           String?
+  isAvailable     Boolean     @default(true)
+  preparationTime Int         @default(15)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  businessId      String
+  business        Business    @relation(fields: [businessId], references: [id])
+  orderItems      OrderItem[]
+  categories      Category[]  @relation("CategoryToMenu")
 
   @@index([businessId])
   @@map("menues")
 }
 
 model Order {
-  id          String   @id @default(uuid())
-  orderNumber String   @unique
-  status      OrderStatus @default(PENDING)
-  total       Float
-  customerName String
-  customerEmail String
-  customerPhone String
-  deliveryAddress String
+  id                   String      @id @default(uuid())
+  orderNumber          String      @unique
+  status               OrderStatus @default(PENDING)
+  orderType            OrderType   @default(DINE_IN)
+  subtotal             Float
+  deliveryCharge       Float       @default(0)
+  total                Float
+  customerName         String
+  customerEmail        String
+  customerPhone        String
+  deliveryAddress      String?
   deliveryInstructions String?
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  businessId String
-  business   Business @relation(fields: [businessId], references: [id])
-
-  orderItems OrderItem[]
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  businessId           String
+  orderItems           OrderItem[]
+  business             Business    @relation(fields: [businessId], references: [id])
+  reviews              Review[]
 
   @@index([businessId])
   @@map("orders")
@@ -125,16 +111,116 @@ model OrderItem {
   quantity Int
   price    Float
   total    Float
-
-  orderId String
-  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  menuId String
-  menu   Menu @relation(fields: [menuId], references: [id])
+  orderId  String
+  menuId   String
+  menu     Menu   @relation(fields: [menuId], references: [id])
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@index([menuId])
   @@map("orderItems")
+}
+
+model BankDetail {
+  id          String   @id @default(uuid())
+  bankName    String
+  accountName String
+  accountNo   String
+  businessId  String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  business    Business @relation(fields: [businessId], references: [id])
+
+  @@index([businessId])
+  @@map("bankDetails")
+}
+
+model SocialAccounts {
+  id         String   @id @default(uuid())
+  facebook   String
+  instagram  String
+  twitter    String
+  linkedin   String
+  whatsApp   String
+  businessId String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  business   Business @relation(fields: [businessId], references: [id])
+
+  @@index([businessId])
+  @@map("socialAccounts")
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  rating      Int
+  comment     String
+  customerName String
+  createdAt   DateTime @default(now())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id])
+  orderId     String?  // Optional: link to order for verified reviews
+  order       Order?   @relation(fields: [orderId], references: [id])
+
+  @@index([businessId])
+  @@map("reviews")
+}
+
+model Table {
+  id          String       @id @default(uuid())
+  name        String       // e.g., "Table 1", "Window Seat 1"
+  capacity    Int          // Number of people it can accommodate
+  positionX   Int          // X coordinate for visual representation
+  positionY   Int          // Y coordinate for visual representation
+  isActive    Boolean      @default(true)
+  businessId  String
+  business    Business     @relation(fields: [businessId], references: [id])
+  bookings    Booking[]
+  status      TableStatus?
+
+  @@index([businessId])
+  @@map("tables")
+}
+
+model TableStatus {
+  id            String   @id @default(uuid())
+  status        String   // AVAILABLE, OCCUPIED, RESERVED, CLEANING
+  customerName  String?
+  numberOfGuests Int     @default(0)
+  startTime     String?  // Time in HH:MM format
+  endTime       String?  // Time in HH:MM format
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  tableId       String   @unique
+  table         Table    @relation(fields: [tableId], references: [id], onDelete: Cascade)
+
+  @@index([tableId])
+  @@map("tableStatuses")
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  bookingNumber   String        @unique
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  numberOfGuests  Int
+  bookingDate     DateTime
+  startTime       String        // Time in HH:MM format
+  endTime         String        // Estimated end time
+  status          BookingStatus @default(PENDING)
+  specialRequests String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  businessId      String
+  tableId         String?
+  business        Business      @relation(fields: [businessId], references: [id])
+  table           Table?        @relation(fields: [tableId], references: [id])
+
+  @@index([businessId])
+  @@index([tableId])
+  @@map("bookings")
 }
 
 enum OrderStatus {
@@ -146,37 +232,16 @@ enum OrderStatus {
   CANCELLED
 }
 
-model BankDetail {
-  id          String @id @default(uuid())
-  bankName    String
-  accountName String
-  accountNo   String
-
-  businessId String   @unique
-  business   Business @relation(fields: [businessId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([businessId])
-  @@map("bankDetails")
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
 }
 
-model SocialAccounts {
-  id String @id @default(uuid())
-
-  facebook  String
-  instagram String
-  twitter   String
-  linkedin  String
-  whatsApp  String
-
-  businessId String   @unique
-  business   Business @relation(fields: [businessId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([businessId])
-  @@map("socialAccounts")
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
 }

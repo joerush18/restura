@@ -21,9 +21,10 @@ interface RestaurantFooterProps {
     availabilities: any[];
     SocialAccount: any;
   };
+  poweredBy?: boolean;
 }
 
-const RestaurantFooter = ({ business }: RestaurantFooterProps) => {
+const RestaurantFooter = ({ business, poweredBy }: RestaurantFooterProps) => {
   return (
     <footer className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white relative overflow-hidden">
       {/* Subtle Background Pattern */}
@@ -257,6 +258,11 @@ const RestaurantFooter = ({ business }: RestaurantFooterProps) => {
                 © {new Date().getFullYear()} {business.name || "Restaurant"}.
                 Made with love.
               </p>
+              {poweredBy && (
+                <span className="ml-2 text-xs text-primary font-semibold">
+                  Powered by Restura
+                </span>
+              )}
             </div>
             <div className="flex space-x-6">
               <a

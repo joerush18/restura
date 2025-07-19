@@ -43,8 +43,17 @@ import {
 } from "@restura/components/ui/tooltip";
 import { getOrdersByBusiness } from "@restura/actions/order/action";
 import useBusiness from "@restura/hooks/useBusiness";
-import { showOrderNotification } from "@restura/lib/utils/toast-utils";
+import {
+  showOrderNotification,
+  showBookingNotification,
+} from "@restura/lib/utils/toast-utils";
 import { playNotificationSound } from "@restura/lib/utils/notification-sound";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@restura/components/ui/dialog";
 
 interface Notification {
   id: string;
@@ -54,6 +63,7 @@ interface Notification {
   type: "order" | "booking" | "payment" | "system";
   read: boolean;
   orderId?: string;
+  bookingId?: string;
 }
 
 const Navbar = () => {
@@ -67,7 +77,11 @@ const Navbar = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
+  const [lastBookingId, setLastBookingId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showNotificationPopup, setShowNotificationPopup] = useState(false);
+  const [latestNotification, setLatestNotification] =
+    useState<Notification | null>(null);
 
   // Load sound settings from localStorage
   useEffect(() => {
@@ -112,6 +126,8 @@ const Navbar = () => {
 
             setNotifications((prev) => [newNotification, ...prev]);
             setUnreadCount((prev) => prev + 1);
+            setLatestNotification(newNotification);
+            setShowNotificationPopup(true);
 
             // Play sound if enabled
             if (soundEnabled) {
@@ -132,11 +148,63 @@ const Navbar = () => {
       }
     };
 
+    const fetchBookings = async () => {
+      if (!businessId) return;
+      try {
+        const response = await fetch(`/api/bookings?businessId=${businessId}`);
+        const data = await response.json();
+        const fetchedBookings = data.bookings || [];
+
+        // Check for new bookings
+        if (
+          fetchedBookings.length > 0 &&
+          fetchedBookings[0].id !== lastBookingId
+        ) {
+          if (lastBookingId) {
+            // New booking detected
+            const newBooking = fetchedBookings[0];
+
+            // Create notification (for dropdown only)
+            const newNotification: Notification = {
+              id: `booking-${newBooking.id}`,
+              title: `New Booking #${newBooking.bookingNumber}`,
+              message: `Booking from ${newBooking.customerName} for ${newBooking.numberOfGuests} guests at ${newBooking.startTime}`,
+              time: new Date().toLocaleTimeString(),
+              type: "booking",
+              read: false,
+              bookingId: newBooking.id,
+            };
+
+            setNotifications((prev) => [newNotification, ...prev]);
+            setUnreadCount((prev) => prev + 1);
+
+            // Play sound if enabled
+            if (soundEnabled) {
+              playNotificationSound();
+            }
+
+            // Show toast notification only
+            showBookingNotification(
+              newBooking.startTime,
+              newBooking.numberOfGuests
+            );
+          }
+          setLastBookingId(fetchedBookings[0].id);
+        }
+      } catch (error) {
+        console.error("Error fetching bookings:", error);
+      }
+    };
+
     fetchOrders();
-    interval = setInterval(fetchOrders, 5000);
+    fetchBookings();
+    interval = setInterval(() => {
+      fetchOrders();
+      fetchBookings();
+    }, 5000);
 
     return () => clearInterval(interval);
-  }, [businessId, lastOrderId, soundEnabled]);
+  }, [businessId, lastOrderId, lastBookingId, soundEnabled]);
 
   const handlePreview = () => {
     if (restaurantId) {
@@ -160,9 +228,11 @@ const Navbar = () => {
     );
     setUnreadCount((prev) => Math.max(0, prev - 1));
 
-    // Navigate to orders page if it's an order notification
+    // Navigate to appropriate page based on notification type
     if (notification.type === "order" && notification.orderId) {
       router.push(`/${restaurantId}/orders`);
+    } else if (notification.type === "booking" && notification.bookingId) {
+      router.push(`/${restaurantId}/bookings`);
     }
   };
 
@@ -238,8 +308,8 @@ const Navbar = () => {
                   <Button variant="ghost" size="sm" className="relative">
                     <Bell className="h-4 w-4" />
                     {unreadCount > 0 && (
-                      <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500">
-                        {unreadCount}
+                      <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500 animate-pulse">
+                        {unreadCount > 9 ? "9+" : unreadCount}
                       </Badge>
                     )}
                   </Button>
@@ -247,14 +317,19 @@ const Navbar = () => {
                 <DropdownMenuContent align="end" className="w-80">
                   <DropdownMenuLabel className="flex items-center justify-between">
                     <span>Notifications</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2 text-xs"
-                      onClick={handleMarkAllRead}
-                    >
-                      Mark all read
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {unreadCount} unread
+                      </Badge>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-2 text-xs"
+                        onClick={handleMarkAllRead}
+                      >
+                        Mark all read
+                      </Button>
+                    </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {notifications.length === 0 ? (
@@ -356,9 +431,56 @@ const Navbar = () => {
           {/* Settings */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <Settings className="h-4 w-4" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>Notification Settings</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setSoundEnabled(!soundEnabled);
+                      localStorage.setItem(
+                        "soundSettings",
+                        JSON.stringify({ soundEnabled: !soundEnabled })
+                      );
+                    }}
+                    className="flex items-center justify-between"
+                  >
+                    <span>Sound Notifications</span>
+                    <div
+                      className={`w-4 h-4 rounded border ${
+                        soundEnabled
+                          ? "bg-green-500 border-green-500"
+                          : "bg-gray-200 border-gray-300"
+                      }`}
+                    >
+                      {soundEnabled && (
+                        <CheckCircle className="w-4 h-4 text-white" />
+                      )}
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleMarkAllRead}
+                    className="text-blue-600"
+                  >
+                    Mark all notifications as read
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setNotifications([]);
+                      setUnreadCount(0);
+                    }}
+                    className="text-red-600"
+                  >
+                    Clear all notifications
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </TooltipTrigger>
             <TooltipContent>
               <p>Settings</p>
@@ -399,6 +521,60 @@ const Navbar = () => {
           </div>
         </div>
       </div>
+
+      {/* Notification Popup */}
+      <Dialog
+        open={showNotificationPopup}
+        onOpenChange={setShowNotificationPopup}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {latestNotification &&
+                getNotificationIcon(latestNotification.type)}
+              New Notification
+            </DialogTitle>
+          </DialogHeader>
+          {latestNotification && (
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0 mt-1">
+                  {getNotificationIcon(latestNotification.type)}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {latestNotification.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {latestNotification.message}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-2">
+                    {latestNotification.time}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2 pt-4">
+                <Button
+                  onClick={() => {
+                    handleNotificationClick(latestNotification);
+                    setShowNotificationPopup(false);
+                  }}
+                  className="flex-1"
+                >
+                  View Details
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNotificationPopup(false)}
+                  className="flex-1"
+                >
+                  Dismiss
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 };

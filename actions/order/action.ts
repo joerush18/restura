@@ -5,10 +5,11 @@ import { OrderStatus } from "@prisma/client";
 
 export interface CreateOrderData {
   businessId: string;
+  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  deliveryAddress: string;
+  deliveryAddress?: string;
   deliveryInstructions?: string;
   items: Array<{
     menuId: string;
@@ -19,11 +20,21 @@ export interface CreateOrderData {
 
 export async function createOrder(data: CreateOrderData) {
   try {
-    // Calculate total
-    const total = data.items.reduce(
+    // Calculate subtotal
+    const subtotal = data.items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0
     );
+
+    // Calculate delivery charge
+    let deliveryCharge = 0;
+    if (data.orderType === "DELIVERY") {
+      // Standard delivery charge: $10 for orders up to 10km
+      deliveryCharge = 10;
+    }
+
+    // Calculate total
+    const total = subtotal + deliveryCharge;
 
     // Generate order number (you can customize this format)
     const orderNumber = `ORD-${Date.now()}-${Math.random()
@@ -35,6 +46,9 @@ export async function createOrder(data: CreateOrderData) {
     const order = await prismadb.order.create({
       data: {
         orderNumber,
+        orderType: data.orderType,
+        subtotal,
+        deliveryCharge,
         total,
         customerName: data.customerName,
         customerEmail: data.customerEmail,

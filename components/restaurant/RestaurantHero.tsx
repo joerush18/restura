@@ -19,9 +19,21 @@ interface RestaurantHeroProps {
   business: Business & {
     availabilities: any[];
   };
+  happyCustomers: number;
+  menuItems: number;
+  yearsExperience: number;
+  averageRating: number;
+  totalReviews: number;
 }
 
-const RestaurantHero = ({ business }: RestaurantHeroProps) => {
+const RestaurantHero = ({
+  business,
+  happyCustomers,
+  menuItems,
+  yearsExperience,
+  averageRating,
+  totalReviews,
+}: RestaurantHeroProps) => {
   const [isVisible, setIsVisible] = useState(false);
 
   // Get today's availability
@@ -157,26 +169,38 @@ const RestaurantHero = ({ business }: RestaurantHeroProps) => {
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className="h-4 w-4 fill-yellow-400 text-yellow-400"
+                  className={`h-4 w-4 ${
+                    i < Math.round(averageRating)
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-yellow-200"
+                  }`}
                 />
               ))}
             </div>
-            <span className="text-lg font-semibold text-white ml-2">4.8</span>
-            <span className="text-gray-300 text-sm">(120 reviews)</span>
+            <span className="text-lg font-semibold text-white ml-2">
+              {averageRating.toFixed(1)}
+            </span>
+            <span className="text-gray-300 text-sm">
+              ({totalReviews} reviews)
+            </span>
           </div>
 
           {/* Minimal Stats */}
           <div className="flex justify-center space-x-8 mt-8">
             <div className="text-center">
-              <div className="text-2xl font-bold text-white">500+</div>
+              <div className="text-2xl font-bold text-white">
+                {happyCustomers}
+              </div>
               <div className="text-gray-300 text-xs">Happy Customers</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-white">50+</div>
+              <div className="text-2xl font-bold text-white">{menuItems}</div>
               <div className="text-gray-300 text-xs">Menu Items</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-white">5+</div>
+              <div className="text-2xl font-bold text-white">
+                {yearsExperience}+
+              </div>
               <div className="text-gray-300 text-xs">Years Experience</div>
             </div>
           </div>

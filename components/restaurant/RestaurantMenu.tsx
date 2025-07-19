@@ -13,7 +13,8 @@ import {
   Sparkles,
   Heart,
 } from "lucide-react";
-import OrderModal from "./OrderModal";
+import { useCart } from "./CartProvider";
+import CartModal from "./CartModal";
 
 interface RestaurantMenuProps {
   business: Business & {
@@ -36,10 +37,8 @@ interface RestaurantMenuProps {
 
 const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [cart, setCart] = useState<
-    Array<{ id: string; name: string; price: number; quantity: number }>
-  >([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const { cart, addToCart, updateQuantity, getTotal } = useCart();
 
   const allCategories = business.categories || [];
   const allMenuItems = allCategories.flatMap((category) =>
@@ -51,51 +50,6 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
       ? allMenuItems
       : allCategories.find((cat) => cat.title === selectedCategory)?.menues ||
         [];
-
-  const addToCart = (item: any) => {
-    const existingItem = cart.find((cartItem) => cartItem.id === item.id);
-
-    if (existingItem) {
-      setCart(
-        cart.map((cartItem) =>
-          cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem
-        )
-      );
-    } else {
-      setCart([
-        ...cart,
-        {
-          id: item.id,
-          name: item.title,
-          price: parseFloat(item.price),
-          quantity: 1,
-        },
-      ]);
-    }
-  };
-
-  const removeFromCart = (itemId: string) => {
-    setCart(cart.filter((item) => item.id !== itemId));
-  };
-
-  const updateQuantity = (itemId: string, newQuantity: number) => {
-    if (newQuantity <= 0) {
-      removeFromCart(itemId);
-      return;
-    }
-
-    setCart(
-      cart.map((item) =>
-        item.id === itemId ? { ...item, quantity: newQuantity } : item
-      )
-    );
-  };
-
-  const getTotal = () => {
-    return cart.reduce((total, item) => total + item.price * item.quantity, 0);
-  };
 
   const toggleFavorite = (itemId: string) => {
     const newFavorites = new Set(favorites);
@@ -357,10 +311,14 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                       </span>
                     </div>
 
-                    <OrderModal
+                    <CartModal
                       business={business}
-                      cart={cart}
-                      onUpdateCart={setCart}
+                      trigger={
+                        <Button className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-semibold py-3 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300">
+                          <ShoppingCart className="h-5 w-5 mr-2" />
+                          Checkout
+                        </Button>
+                      }
                     />
                   </div>
                 </div>

@@ -15,12 +15,24 @@ import {
   Activity,
 } from "lucide-react";
 
-export const AnalyticsTiles = () => {
+interface AnalyticsTilesProps {
+  totalRevenue: number;
+  totalOrders: number;
+  pendingOrders: number;
+  todayRevenue: number;
+}
+
+export const AnalyticsTiles = ({
+  totalRevenue,
+  totalOrders,
+  pendingOrders,
+  todayRevenue,
+}: AnalyticsTilesProps) => {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mt-6">
       <AnalyticsTile
         title="Total Revenue"
-        value="Rs. 0"
+        value={`$${totalRevenue.toFixed(2)}`}
         change="+12.5%"
         icon={<DollarSign className="h-5 w-5" />}
         gradient="from-green-500 to-emerald-600"
@@ -29,7 +41,7 @@ export const AnalyticsTiles = () => {
       />
       <AnalyticsTile
         title="Total Orders"
-        value="0"
+        value={totalOrders.toString()}
         change="+8.2%"
         icon={<Receipt className="h-5 w-5" />}
         gradient="from-blue-500 to-indigo-600"
@@ -37,21 +49,21 @@ export const AnalyticsTiles = () => {
         trend="up"
       />
       <AnalyticsTile
-        title="Total Bookings"
-        value="0"
-        change="+15.3%"
-        icon={<Calendar className="h-5 w-5" />}
-        gradient="from-purple-500 to-violet-600"
-        bgGradient="from-purple-50 to-violet-50"
+        title="Pending Orders"
+        value={pendingOrders.toString()}
+        change="Requires attention"
+        icon={<Clock className="h-5 w-5" />}
+        gradient="from-orange-500 to-red-600"
+        bgGradient="from-orange-50 to-red-50"
         trend="up"
       />
       <AnalyticsTile
-        title="Total Customers"
-        value="0"
-        change="+5.7%"
-        icon={<UserCheck className="h-5 w-5" />}
-        gradient="from-orange-500 to-red-600"
-        bgGradient="from-orange-50 to-red-50"
+        title="Today's Revenue"
+        value={`$${todayRevenue.toFixed(2)}`}
+        change="Real-time data"
+        icon={<TrendingUp className="h-5 w-5" />}
+        gradient="from-purple-500 to-violet-600"
+        bgGradient="from-purple-50 to-violet-50"
         trend="up"
       />
     </div>

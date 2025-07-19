@@ -8,6 +8,7 @@ export async function POST(request: NextRequest) {
     // Validate required fields
     const {
       businessId,
+      orderType,
       customerName,
       customerEmail,
       customerPhone,
@@ -18,15 +19,31 @@ export async function POST(request: NextRequest) {
 
     if (
       !businessId ||
+      !orderType ||
       !customerName ||
       !customerEmail ||
       !customerPhone ||
-      !deliveryAddress ||
       !items ||
       !Array.isArray(items)
     ) {
       return NextResponse.json(
         { error: "Missing required fields" },
+        { status: 400 }
+      );
+    }
+
+    // Validate order type
+    if (!["DINE_IN", "TAKEAWAY", "DELIVERY"].includes(orderType)) {
+      return NextResponse.json(
+        { error: "Invalid order type" },
+        { status: 400 }
+      );
+    }
+
+    // Validate delivery address for delivery orders
+    if (orderType === "DELIVERY" && !deliveryAddress) {
+      return NextResponse.json(
+        { error: "Delivery address is required for delivery orders" },
         { status: 400 }
       );
     }
@@ -42,6 +59,7 @@ export async function POST(request: NextRequest) {
     // Create order
     const order = await createOrder({
       businessId,
+      orderType,
       customerName,
       customerEmail,
       customerPhone,

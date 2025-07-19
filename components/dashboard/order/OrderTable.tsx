@@ -36,6 +36,7 @@ import {
   DialogTitle,
 } from "@restura/components/ui/dialog";
 import { Badge } from "@restura/components/ui/badge";
+import { Skeleton } from "@restura/components/ui/skeleton";
 import {
   MoreHorizontal,
   Eye,
@@ -69,11 +70,14 @@ interface Order {
   id: string;
   orderNumber: string;
   status: OrderStatus;
+  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+  subtotal: number;
+  deliveryCharge: number;
   total: number;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  deliveryAddress: string;
+  deliveryAddress?: string;
   deliveryInstructions?: string;
   createdAt: Date;
   orderItems: Array<{
@@ -169,6 +173,30 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
           #{row.getValue("orderNumber")}
         </div>
       ),
+    },
+    {
+      accessorKey: "orderType",
+      header: "Type",
+      cell: ({ row }) => {
+        const orderType = row.getValue("orderType") as string;
+        const getOrderTypeColor = (type: string) => {
+          switch (type) {
+            case "DINE_IN":
+              return "bg-blue-100 text-blue-800";
+            case "TAKEAWAY":
+              return "bg-yellow-100 text-yellow-800";
+            case "DELIVERY":
+              return "bg-green-100 text-green-800";
+            default:
+              return "bg-gray-100 text-gray-800";
+          }
+        };
+        return (
+          <Badge className={getOrderTypeColor(orderType)}>
+            {orderType.replace("_", " ")}
+          </Badge>
+        );
+      },
     },
     {
       accessorKey: "customerName",
@@ -267,6 +295,8 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       },
       cell: ({ row }) => {
         const total = parseFloat(row.getValue("total"));
+        const subtotal = row.original.subtotal;
+        const deliveryCharge = row.original.deliveryCharge;
         const formatted = new Intl.NumberFormat("en-US", {
           style: "currency",
           currency: "USD",
@@ -275,6 +305,11 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         return (
           <div className="text-right">
             <div className="font-semibold text-gray-900">{formatted}</div>
+            {deliveryCharge > 0 && (
+              <div className="text-xs text-gray-500">
+                +${deliveryCharge.toFixed(2)} delivery
+              </div>
+            )}
           </div>
         );
       },
@@ -511,7 +546,37 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {loading ? (
+                // Skeleton loading rows
+                Array.from({ length: 5 }).map((_, index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

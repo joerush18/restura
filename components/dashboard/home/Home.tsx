@@ -35,11 +35,14 @@ interface Order {
   id: string;
   orderNumber: string;
   status: OrderStatus;
+  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+  subtotal: number;
+  deliveryCharge: number;
   total: number;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  deliveryAddress: string;
+  deliveryAddress?: string;
   deliveryInstructions?: string;
   createdAt: Date;
   orderItems: Array<{
@@ -182,7 +185,12 @@ const Home = ({ business }: { business: any }) => {
 
       {/* Analytics Tiles */}
       <div className="mt-4">
-        <AnalyticsTiles />
+        <AnalyticsTiles
+          totalRevenue={orders.reduce((total, order) => total + order.total, 0)}
+          totalOrders={orders.length}
+          pendingOrders={pendingOrders}
+          todayRevenue={todayRevenue}
+        />
       </div>
 
       {/* Modern Charts Section */}
@@ -195,14 +203,14 @@ const Home = ({ business }: { business: any }) => {
                 <h3 className="text-lg font-bold text-gray-900 mb-1">
                   Revenue Overview
                 </h3>
-                <p className="text-xs text-gray-500">Monthly revenue trends</p>
+                <p className="text-xs text-gray-500">Real revenue trends</p>
               </div>
               <div className="p-3 bg-blue-100 rounded-xl">
                 <BarChart3 className="h-6 w-6 text-blue-600" />
               </div>
             </div>
             <div className="h-[320px] w-full">
-              <LChart />
+              <LChart orders={orders} />
             </div>
           </Card>
         </div>
@@ -215,7 +223,7 @@ const Home = ({ business }: { business: any }) => {
                   Sales Distribution
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Category-wise sales breakdown
+                  Real category-wise breakdown
                 </p>
               </div>
               <div className="p-3 bg-blue-100 rounded-xl">
@@ -223,7 +231,7 @@ const Home = ({ business }: { business: any }) => {
               </div>
             </div>
             <div className="h-[320px] w-full">
-              <DChart />
+              <DChart orders={orders} />
             </div>
           </Card>
         </div>

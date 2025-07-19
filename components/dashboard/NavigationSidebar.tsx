@@ -99,11 +99,14 @@ interface Order {
   id: string;
   orderNumber: string;
   status: OrderStatus;
+  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+  subtotal: number;
+  deliveryCharge: number;
   total: number;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  deliveryAddress: string;
+  deliveryAddress?: string;
   deliveryInstructions?: string;
   createdAt: Date;
   orderItems: Array<{
@@ -167,10 +170,15 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
       iconGradient: "from-blue-500 to-indigo-600",
     },
     {
+      label: "Table Status",
+      href: "table-status",
+      icon: <Activity className="h-5 w-5" />,
+      iconGradient: "from-orange-500 to-red-600",
+    },
+    {
       label: "Orders",
       href: "orders",
       icon: <Receipt className="h-5 w-5" />,
-      badge: loading ? "..." : pendingOrders.toString(),
       notification: pendingOrders > 0,
       iconGradient: "from-green-500 to-emerald-600",
     },
@@ -178,21 +186,18 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
       label: "Bookings",
       href: "bookings",
       icon: <Calendar className="h-5 w-5" />,
-      badge: "0", // Will be updated when booking system is implemented
       iconGradient: "from-purple-500 to-violet-600",
     },
     {
       label: "Reviews",
       href: "reviews",
       icon: <Star className="h-5 w-5" />,
-      badge: "0", // Will be updated when review system is implemented
       iconGradient: "from-yellow-500 to-orange-500",
     },
     {
       label: "Messages",
       href: "messages",
       icon: <MessageSquare className="h-5 w-5" />,
-      badge: "0", // Will be updated when messaging system is implemented
       notification: false,
       iconGradient: "from-purple-500 to-pink-600",
       premium: true,
@@ -201,7 +206,6 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
       label: "Notifications",
       href: "notifications",
       icon: <Bell className="h-5 w-5" />,
-      badge: loading ? "..." : pendingOrders.toString(),
       notification: pendingOrders > 0,
       iconGradient: "from-orange-500 to-red-500",
     },
@@ -228,7 +232,6 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
           label: "Menues",
           href: "menues",
           icon: <Utensils className="h-4 w-4" />,
-          badge: "New",
           iconGradient: "from-green-500 to-teal-500",
         },
         {
@@ -372,7 +375,7 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
             </Accordion>
           </div>
 
-          {/* Status Overview */}
+          {/* System Status */}
           <div className="space-y-3 pt-6 border-t border-gray-100">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -394,38 +397,6 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
                   className="bg-green-100 text-green-700 text-xs border-green-200"
                 >
                   Active
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
-                <div className="flex items-center space-x-2">
-                  <div className="p-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full">
-                    <Clock className="h-3 w-3 text-white" />
-                  </div>
-                  <span className="text-xs font-medium text-blue-700">
-                    Pending Orders
-                  </span>
-                </div>
-                <Badge
-                  variant="secondary"
-                  className="bg-blue-100 text-blue-700 text-xs border-blue-200"
-                >
-                  {loading ? "..." : pendingOrders}
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg border border-orange-200">
-                <div className="flex items-center space-x-2">
-                  <div className="p-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-full">
-                    <Activity className="h-3 w-3 text-white" />
-                  </div>
-                  <span className="text-xs font-medium text-orange-700">
-                    Today&apos;s Orders
-                  </span>
-                </div>
-                <Badge
-                  variant="secondary"
-                  className="bg-orange-100 text-orange-700 text-xs border-orange-200"
-                >
-                  {loading ? "..." : todayOrders}
                 </Badge>
               </div>
             </div>
