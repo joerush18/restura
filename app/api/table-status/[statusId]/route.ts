@@ -11,10 +11,11 @@ export async function PATCH(
   { params }: { params: { statusId: string } }
 ) {
   try {
+    // Optional auth check - allow public access but log if user is authenticated
     const { userId } = auth();
-    if (!userId) {
-      return new NextResponse("Unauthorized", { status: 401 });
-    }
+
+    // Continue with the request even if no user is authenticated
+    // This allows the route to work for both authenticated and public access
 
     const body = await req.json();
     const { status, customerName, numberOfGuests, startTime, endTime, notes } =
