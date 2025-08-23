@@ -3,6 +3,9 @@ import { auth } from "@clerk/nextjs";
 import prismadb from "@restura/lib/prismadb";
 import { logError } from "@restura/lib/utils/error-handler";
 
+// Force dynamic rendering for this API route
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: { statusId: string } }
