@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import prismadb from "@restura/lib/prismadb";
-import { logError } from "@restura/lib/utils/error-handler";
 
 // Force dynamic rendering for this API route
 export const dynamic = "force-dynamic";
@@ -26,7 +25,7 @@ export async function PATCH(
 
     return NextResponse.json({ availability });
   } catch (error) {
-    logError(error, "Availability update error");
+    console.error("Availability update error:", error);
     return NextResponse.json(
       { error: "Failed to update availability" },
       { status: 500 }
@@ -47,7 +46,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Availability deleted successfully" });
   } catch (error) {
-    logError(error, "Availability deletion error");
+    console.error("Availability deletion error:", error);
     return NextResponse.json(
       { error: "Failed to delete availability" },
       { status: 500 }
