@@ -52,7 +52,10 @@ const CustomTypeSelect = ({
             </FormControl>
             <SelectContent>
               {options.map((item, index) => (
-                <SelectItem key={`type-${index}`} value={item.value}>
+                <SelectItem
+                  key={`type-${item.value}-${index}`}
+                  value={item.value}
+                >
                   {item.label}
                 </SelectItem>
               ))}

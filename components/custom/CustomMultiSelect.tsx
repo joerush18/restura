@@ -8,21 +8,22 @@ import {
   FormMessage,
 } from "@restura/components/ui/form";
 import { MultiSelect } from "@restura/components/ui/multi-select";
+import { Control, FieldValues, Path } from "react-hook-form";
 
-interface CustomMultiSelectProps {
-  control: any;
-  name: string;
+interface CustomMultiSelectProps<T extends FieldValues> {
+  control: Control<T>;
+  name: Path<T>;
   options: { label: string; value: string }[];
   label?: string;
   placeHolder?: string;
 }
 
-const CustomMultiSelect = ({
+const CustomMultiSelect = <T extends FieldValues>({
   control,
   name,
   label,
   options,
-}: CustomMultiSelectProps) => {
+}: CustomMultiSelectProps<T>) => {
   return (
     <FormField
       control={control}

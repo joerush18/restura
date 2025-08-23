@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ availability }, { status: 201 });
   } catch (error) {
-    console.error("Availability creation error:", error);
+    logError(error, "Availability creation error");
     return NextResponse.json(
       { error: "Failed to create availability" },
       { status: 500 }
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ availabilities });
   } catch (error) {
-    console.error("Availability fetch error:", error);
+    logError(error, "Availability fetch error");
     return NextResponse.json(
       { error: "Failed to fetch availabilities" },
       { status: 500 }

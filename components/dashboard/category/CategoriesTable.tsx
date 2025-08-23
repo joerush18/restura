@@ -22,7 +22,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { Button } from "@restura/components/ui/button";
-import { ICategory } from "@restura/types/type";
+import { ICategory } from "@restura/types";
 import { getMnemonic } from "@restura/lib/utils";
 import { Input } from "@restura/components/ui/input";
 import { Badge } from "@restura/components/ui/badge";
@@ -126,7 +126,7 @@ const CategoriesTable = ({ categories }: { categories: ICategory[] }) => {
               {table.getHeaderGroups()?.map((group, index) => {
                 return (
                   <TableRow
-                    key={`header-${index}`}
+                    key={`header-${group.id || index}`}
                     className="bg-gray-50 hover:bg-gray-50"
                   >
                     {group.headers.map((header) => {

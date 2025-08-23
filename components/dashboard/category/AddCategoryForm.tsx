@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { Category } from "@prisma/client";
+
 import { createCategory } from "@restura/actions/category/action";
 import SubmitButton from "@restura/components/custom/SubmitButton";
 import TextInput from "@restura/components/custom/TextInput";

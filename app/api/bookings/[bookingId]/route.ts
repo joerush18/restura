@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function PATCH(
   request: NextRequest,
@@ -20,7 +21,7 @@ export async function PATCH(
 
     return NextResponse.json({ booking });
   } catch (error) {
-    console.error("Booking update error:", error);
+    logError(error, "Booking update error");
     return NextResponse.json(
       { error: "Failed to update booking" },
       { status: 500 }

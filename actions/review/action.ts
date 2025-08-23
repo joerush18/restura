@@ -1,4 +1,5 @@
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function createReview({
   businessId,
@@ -24,7 +25,7 @@ export async function createReview({
       },
     });
   } catch (error) {
-    console.error("Error creating review:", error);
+    logError(error, "Error creating review");
     throw error;
   }
 }

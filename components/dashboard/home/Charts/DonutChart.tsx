@@ -11,32 +11,10 @@ import {
 } from "recharts";
 import { OrderStatus } from "@prisma/client";
 
-interface Order {
-  id: string;
-  orderNumber: string;
-  status: OrderStatus;
-  total: number;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  deliveryAddress: string;
-  deliveryInstructions?: string;
-  createdAt: Date;
-  orderItems: Array<{
-    id: string;
-    quantity: number;
-    price: number;
-    total: number;
-    menu: {
-      id: string;
-      title: string;
-      price: string;
-    };
-  }>;
-}
+import type { IOrder } from "@restura/types";
 
 interface DChartProps {
-  orders: Order[];
+  orders: IOrder[];
 }
 
 export function DChart({ orders }: DChartProps) {
@@ -151,7 +129,10 @@ export function DChart({ orders }: DChartProps) {
       <div className="mt-6 pt-4 border-t border-gray-100">
         <div className="grid grid-cols-2 gap-3">
           {chartData.map((item: any, index: number) => (
-            <div key={index} className="flex items-center gap-2">
+            <div
+              key={`chart-legend-${item.category || index}`}
+              className="flex items-center gap-2"
+            >
               <div
                 className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: item.color }}

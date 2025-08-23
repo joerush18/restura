@@ -23,15 +23,9 @@ import { Textarea } from "@restura/components/ui/textarea";
 import { Input } from "@restura/components/ui/input";
 import { Label } from "@restura/components/ui/label";
 
-interface Review {
-  id: string;
-  customerName: string;
-  rating: number;
-  comment: string;
-  createdAt: Date | string;
-  businessId: string;
-  orderId?: string;
-}
+import type { IReview } from "@restura/types";
+
+type Review = IReview;
 
 interface ReviewsSectionProps {
   businessId: string;

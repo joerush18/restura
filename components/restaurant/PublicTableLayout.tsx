@@ -30,7 +30,7 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
 
   const handleBookingSuccess = () => {
     // No additional popup needed - just the toast from BookingModal is sufficient
-    console.log("Booking completed successfully");
+    // Booking completed successfully
   };
 
   return (
@@ -58,7 +58,7 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
             </span>
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Choose your preferred date, time, and number of guests. We'll
+            Choose your preferred date, time, and number of guests. We&apos;ll
             allocate the perfect table when you arrive.
           </p>
         </div>
@@ -73,7 +73,7 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
               Easy Booking
             </h3>
             <p className="text-gray-600">
-              Select your preferences and we'll handle the rest
+              Select your preferences and we&apos;ll handle the rest
             </p>
           </div>
 
@@ -97,7 +97,7 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
               Special Requests
             </h3>
             <p className="text-gray-600">
-              Let us know your preferences and we'll accommodate
+              Let us know your preferences and we&apos;ll accommodate
             </p>
           </div>
         </div>
@@ -153,7 +153,7 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
                 </div>
                 <h4 className="font-semibold text-gray-900">Get Confirmed</h4>
                 <p className="text-gray-600">
-                  We'll confirm and allocate your table
+                  We&apos;ll confirm and allocate your table
                 </p>
               </div>
             </div>
@@ -171,7 +171,9 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
                   <ul className="text-sm text-blue-700 space-y-2">
                     <li>• Bookings must be made at least 2 hours in advance</li>
                     <li>• Table allocation happens when you arrive</li>
-                    <li>• We'll do our best to accommodate your preferences</li>
+                    <li>
+                      • We&apos;ll do our best to accommodate your preferences
+                    </li>
                     <li>• Please arrive 5 minutes before your booking time</li>
                     <li>• For same-day bookings, please call us directly</li>
                   </ul>
@@ -222,7 +224,7 @@ const PublicTableLayout = ({ business }: PublicTableLayoutProps) => {
                       Flexible Seating
                     </h4>
                     <p className="text-gray-600">
-                      We'll find the perfect table for your group size and
+                      We&apos;ll find the perfect table for your group size and
                       preferences
                     </p>
                   </div>

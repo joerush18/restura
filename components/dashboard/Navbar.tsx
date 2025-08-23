@@ -98,7 +98,10 @@ const Navbar = () => {
 
   // Polling for new orders and notifications
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    const interval: NodeJS.Timeout = setInterval(() => {
+      fetchOrders();
+      fetchBookings();
+    }, 5000);
 
     const fetchOrders = async () => {
       if (!businessId) return;
@@ -198,11 +201,6 @@ const Navbar = () => {
 
     fetchOrders();
     fetchBookings();
-    interval = setInterval(() => {
-      fetchOrders();
-      fetchBookings();
-    }, 5000);
-
     return () => clearInterval(interval);
   }, [businessId, lastOrderId, lastBookingId, soundEnabled]);
 

@@ -10,6 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@restura/components/ui/form";
+import { Control, FieldValues, Path } from "react-hook-form";
 
 import { Input } from "@restura/components/ui/input";
 import Image from "next/image";
@@ -161,18 +162,18 @@ function ImageSelector({
   );
 }
 
-interface CustomImageSelectorProps {
-  control: any;
-  name: string;
+interface CustomImageSelectorProps<T extends FieldValues> {
+  control: Control<T>;
+  name: Path<T>;
   label?: string;
   placeHolder: string;
 }
-export default function CustomImageSelector({
+export default function CustomImageSelector<T extends FieldValues>({
   control,
   name,
   label,
   placeHolder,
-}: CustomImageSelectorProps) {
+}: CustomImageSelectorProps<T>) {
   return (
     <FormField
       control={control}

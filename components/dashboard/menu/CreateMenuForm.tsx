@@ -7,7 +7,6 @@ import useMenu from "@restura/hooks/useMenu";
 import { useState } from "react";
 import SubmitButton from "@restura/components/custom/SubmitButton";
 import TextArea from "@restura/components/custom/TextArea";
-import { Category, Menu } from "@prisma/client";
 import CustomMultiSelect from "@restura/components/custom/CustomMultiSelect";
 import { useUser } from "@clerk/nextjs";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -18,7 +17,7 @@ import CustomImageSelector from "@restura/components/custom/CustomImageSelector"
 import { createMenu, updateMenu } from "@restura/actions/menu/action";
 import { ToastAction } from "@restura/components/ui/toast";
 import { IMenuValue } from "@restura/lib/schema/MenuSchema";
-import { ICategory, IMenu } from "@restura/types/type";
+import { ICategory, IMenu } from "@restura/types";
 import { Card } from "@restura/components/ui/card";
 
 const CreateMenuForm = ({
@@ -86,7 +85,7 @@ const CreateMenuForm = ({
   return (
     <Card className="p-4 mt-2">
       <Form {...form}>
-        <form action={action} className="w-full space-y-2 ">
+        <form onSubmit={action} className="w-full space-y-2 " noValidate>
           <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-4">
             <div className="w-full space-y-4 ">
               <TextInput

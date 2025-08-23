@@ -150,7 +150,7 @@ const BookingModal = ({
         // No tableId - will be allocated when they arrive
       };
 
-      console.log("Submitting booking:", bookingData);
+      // Submitting booking
 
       const response = await fetch("/api/bookings", {
         method: "POST",
@@ -158,11 +158,11 @@ const BookingModal = ({
         body: JSON.stringify(bookingData),
       });
 
-      console.log("Response status:", response.status);
+      // Response received
 
       if (response.ok) {
         const result = await response.json();
-        console.log("Booking result:", result);
+        // Booking successful
 
         // Show success toast
         toast({

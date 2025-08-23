@@ -27,8 +27,12 @@ import React from "react";
 import { LChart } from "@restura/components/dashboard/home/Charts/LineChart";
 import { DChart } from "@restura/components/dashboard/home/Charts/DonutChart";
 import { BChart } from "@restura/components/dashboard/home/Charts/BarChart";
+import { mockOrders } from "@restura/data/Mock";
+import { IOrder } from "@restura/types";
 
 const AnalyticsPage = () => {
+  const orders: IOrder[] = mockOrders;
+
   const analyticsData = {
     revenue: {
       current: 45230,
@@ -259,7 +263,7 @@ const AnalyticsPage = () => {
             </Badge>
           </div>
           <div className="h-64">
-            <LChart />
+            <LChart orders={orders} />
           </div>
         </Card>
         <Card className="p-8 bg-white border border-gray-100 shadow-md rounded-2xl">
@@ -272,7 +276,7 @@ const AnalyticsPage = () => {
             </Badge>
           </div>
           <div className="h-64">
-            <DChart />
+            <DChart orders={orders} />
           </div>
         </Card>
       </div>
@@ -296,7 +300,7 @@ const AnalyticsPage = () => {
           <div className="space-y-4">
             {topMenuItems.map((item, index) => (
               <div
-                key={index}
+                key={`menu-item-${item.name || index}`}
                 className="flex items-center justify-between p-3 bg-blue-50 rounded-lg"
               >
                 <div className="flex-1">
@@ -343,7 +347,7 @@ const AnalyticsPage = () => {
           <div className="space-y-4">
             {customerInsights.map((insight, index) => (
               <div
-                key={index}
+                key={`insight-${index + 1}`}
                 className="flex items-center justify-between p-3 bg-blue-50 rounded-lg"
               >
                 <div>

@@ -118,8 +118,6 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
 
   // Real-time polling for new bookings
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-
     const fetchBookings = async () => {
       if (!businessId) return;
       try {
@@ -160,9 +158,8 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       }
     };
 
+    const interval: NodeJS.Timeout = setInterval(fetchBookings, 5000); // Poll every 5 seconds
     fetchBookings();
-    interval = setInterval(fetchBookings, 5000); // Poll every 5 seconds
-
     return () => clearInterval(interval);
   }, [businessId, lastBookingId, toast]);
 
@@ -624,7 +621,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
                 {loading ? (
                   // Skeleton loading rows
                   Array.from({ length: 5 }).map((_, index) => (
-                    <TableRow key={index}>
+                    <TableRow key={`booking-skeleton-${index}`}>
                       <TableCell>
                         <Skeleton className="h-4 w-20" />
                       </TableCell>

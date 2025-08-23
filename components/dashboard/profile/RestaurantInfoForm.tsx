@@ -16,7 +16,7 @@ import { useToast } from "@restura/components/ui/use-toast";
 import { useRouter } from "nextjs-toploader/app";
 import { ToastAction } from "@restura/components/ui/toast";
 import useBusiness from "@restura/hooks/useBusiness";
-import { IProfileValue } from "@restura/lib/schema/ProfileSchema";
+import { IProfileValue } from "@restura/types";
 import { updateBusiness } from "@restura/actions/business/action";
 import TextArea from "@restura/components/custom/TextArea";
 import { Card } from "@restura/components/ui/card";
@@ -67,9 +67,10 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
     <Card className="w-full p-4">
       <Form {...form}>
         <form
-          action={action}
+          onSubmit={action}
           aria-disabled={loading}
           className="w-full space-y-2 "
+          noValidate
         >
           <div className="flex gap-4 w-full items-center ">
             <TextInput

@@ -10,7 +10,7 @@ import { UseFormReturn, FieldValues, Path } from "react-hook-form";
 import { Textarea } from "@restura/components/ui/textarea";
 
 interface TextAreaProps<T extends FieldValues> {
-  form: UseFormReturn<T, any, undefined>;
+  form: UseFormReturn<T, any, any>;
   name: Path<T>;
   label?: string;
   placeHolder: string;

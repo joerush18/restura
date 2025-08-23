@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs";
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function GET(req: NextRequest) {
   try {
@@ -37,12 +38,12 @@ export async function GET(req: NextRequest) {
       startTime: table.status?.startTime || "",
       endTime: table.status?.endTime || "",
       notes: table.status?.notes || "",
-      updatedAt: table.status?.updatedAt || table.updatedAt,
+      updatedAt: table.status?.updatedAt || new Date(),
     }));
 
     return NextResponse.json({ statuses });
   } catch (error) {
-    console.error("[TABLE_STATUS_GET]", error);
+    logError(error, "TABLE_STATUS_GET");
     return new NextResponse("Internal Error", { status: 500 });
   }
 }
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(tableStatus);
   } catch (error) {
-    console.error("[TABLE_STATUS_POST]", error);
+    logError(error, "TABLE_STATUS_POST");
     return new NextResponse("Internal Error", { status: 500 });
   }
 }

@@ -18,32 +18,10 @@ import {
 } from "recharts";
 import { OrderStatus } from "@prisma/client";
 
-interface Order {
-  id: string;
-  orderNumber: string;
-  status: OrderStatus;
-  total: number;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  deliveryAddress: string;
-  deliveryInstructions?: string;
-  createdAt: Date;
-  orderItems: Array<{
-    id: string;
-    quantity: number;
-    price: number;
-    total: number;
-    menu: {
-      id: string;
-      title: string;
-      price: string;
-    };
-  }>;
-}
+import type { IOrder } from "@restura/types";
 
 interface LChartProps {
-  orders: Order[];
+  orders: IOrder[];
 }
 
 export function LChart({ orders }: LChartProps) {

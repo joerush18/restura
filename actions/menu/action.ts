@@ -1,6 +1,7 @@
 "use server";
 
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 import { IMenuValue } from "@restura/lib/schema/MenuSchema";
 
 export async function createMenu(data: IMenuValue) {
@@ -126,7 +127,7 @@ export const getMostOrderedDishes = async (restaurantId: string) => {
 
     return result;
   } catch (error) {
-    console.error("Error getting most ordered dishes:", error);
+    logError(error, "Error getting most ordered dishes");
     return [];
   }
 };

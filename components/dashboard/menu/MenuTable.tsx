@@ -22,7 +22,7 @@ import { Button } from "@restura/components/ui/button";
 import MenuActions from "./MenuActions";
 import Image from "next/image";
 import useBusiness from "@restura/hooks/useBusiness";
-import { IMenu } from "@restura/types/type";
+import { IMenu } from "@restura/types";
 import { getMnemonic } from "@restura/lib/utils";
 import { Input } from "@restura/components/ui/input";
 import { Badge } from "@restura/components/ui/badge";

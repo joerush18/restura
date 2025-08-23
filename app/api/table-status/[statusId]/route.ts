@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs";
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function PATCH(
   req: NextRequest,
@@ -38,7 +39,7 @@ export async function PATCH(
 
     return NextResponse.json(updatedStatus);
   } catch (error) {
-    console.error("[TABLE_STATUS_PATCH]", error);
+    logError(error, "TABLE_STATUS_PATCH");
     return new NextResponse("Internal Error", { status: 500 });
   }
 }

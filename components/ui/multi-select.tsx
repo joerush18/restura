@@ -65,7 +65,7 @@ function MultiSelect({
             <div className="flex gap-1 flex-wrap">
               {selected?.map((item) => {
                 let mappedValue;
-                for (let o of options) {
+                for (const o of options) {
                   if (o.value === item) {
                     mappedValue = o.label;
                   }

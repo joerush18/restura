@@ -1,7 +1,7 @@
 import GoBackButton from "@restura/components/custom/GoBackButton";
 import CreateMenuForm from "@restura/components/dashboard/menu/CreateMenuForm";
 import prismadb from "@restura/lib/prismadb";
-import { ICategory, IMenu } from "@restura/types/type";
+import { ICategory, IMenu } from "@restura/types";
 import React from "react";
 
 const CreateMenuPage = async ({

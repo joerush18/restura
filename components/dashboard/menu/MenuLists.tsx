@@ -1,6 +1,6 @@
 import React from "react";
 import MenuTable from "./MenuTable";
-import { IMenu } from "@restura/types/type";
+import { IMenu } from "@restura/types";
 import { Card } from "@restura/components/ui/card";
 
 const MenuLists = ({ menues }: { menues: IMenu[] }) => {

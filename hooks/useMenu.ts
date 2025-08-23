@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import MenuSchema, { IMenuValue } from "@restura/lib/schema/MenuSchema";
-import { IMenu } from "@restura/types/type";
+import { IMenu } from "@restura/types";
 import { useForm } from "react-hook-form";
 
 const useMenu = (menu?: IMenu) => {
@@ -16,9 +16,7 @@ const useMenu = (menu?: IMenu) => {
 
   const form = useForm<IMenuValue>({
     resolver: zodResolver(MenuSchema),
-    defaultValues: {
-      ...defaultValues,
-    },
+    defaultValues,
   });
   return {
     form,

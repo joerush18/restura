@@ -106,10 +106,17 @@ const RestaurantPage = async ({ params }: RestaurantPageProps) => {
 
           {/* Most Ordered Dishes Section */}
           <MostOrderedDishes
-            dishes={mostOrderedDishes.map((dish) => ({
-              ...dish,
-              image: dish.image || undefined,
-            }))}
+            dishes={mostOrderedDishes
+              .filter((dish): dish is NonNullable<typeof dish> => dish !== null)
+              .map((dish) => ({
+                id: dish.id,
+                title: dish.title,
+                description: dish.description,
+                price: dish.price,
+                image: dish.image || undefined,
+                categories: dish.categories?.map(cat => ({ id: cat.id, title: cat.title })),
+                orderCount: dish.orderCount || 0,
+              }))}
           />
 
           {/* Gallery Section */}

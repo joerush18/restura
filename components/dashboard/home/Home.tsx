@@ -1,7 +1,6 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { Business } from "@prisma/client";
 import Heading from "@restura/components/custom/Heading";
 import { getTimeOfDay, getToday } from "@restura/lib/utils/time";
 import React, { useEffect, useState } from "react";
@@ -29,39 +28,12 @@ import {
 } from "lucide-react";
 import { getOrdersByBusiness } from "@restura/actions/order/action";
 import useBusiness from "@restura/hooks/useBusiness";
-import { OrderStatus } from "@prisma/client";
-
-interface Order {
-  id: string;
-  orderNumber: string;
-  status: OrderStatus;
-  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
-  subtotal: number;
-  deliveryCharge: number;
-  total: number;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  deliveryAddress?: string;
-  deliveryInstructions?: string;
-  createdAt: Date;
-  orderItems: Array<{
-    id: string;
-    quantity: number;
-    price: number;
-    total: number;
-    menu: {
-      id: string;
-      title: string;
-      price: string;
-    };
-  }>;
-}
+import { IOrder } from "@restura/types";
 
 const Home = ({ business }: { business: any }) => {
   const { user } = useUser();
   const { businessId } = useBusiness();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Fetch orders from database
@@ -72,7 +44,7 @@ const Home = ({ business }: { business: any }) => {
       try {
         setLoading(true);
         const fetchedOrders = await getOrdersByBusiness(businessId);
-        setOrders(fetchedOrders as Order[]);
+        setOrders(fetchedOrders as IOrder[]);
       } catch (error) {
         console.error("Failed to fetch orders:", error);
       } finally {

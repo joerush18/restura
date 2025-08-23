@@ -363,8 +363,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
   });
 
   // Debug: log data passed to table and table rows
-  console.log("OrderTable data passed to table", orders);
-  console.log("Table rows", table.getRowModel().rows);
+  // Debug logging removed for production
 
   useEffect(() => {
     // This useEffect is now redundant as filtering is done in React.useMemo
@@ -549,7 +548,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
               {loading ? (
                 // Skeleton loading rows
                 Array.from({ length: 5 }).map((_, index) => (
-                  <TableRow key={index}>
+                  <TableRow key={`order-skeleton-${index}`}>
                     <TableCell>
                       <Skeleton className="h-4 w-20" />
                     </TableCell>

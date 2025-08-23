@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOrder } from "@restura/actions/order/action";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function POST(request: NextRequest) {
   try {
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Order creation error:", error);
+    logError(error, "Order creation error");
     return NextResponse.json(
       { error: "Failed to create order" },
       { status: 500 }

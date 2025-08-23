@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { IBusiness } from "@restura/types/type";
+import { IBusiness } from "@restura/types";
 import RestaurantInfoForm from "@restura/components/dashboard/profile/RestaurantInfoForm";
 import { Building2, Settings } from "lucide-react";
 import {

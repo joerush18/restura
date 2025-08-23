@@ -29,6 +29,7 @@ import {
 import { getOrdersByBusiness } from "@restura/actions/order/action";
 import useBusiness from "@restura/hooks/useBusiness";
 import { useToast } from "@restura/components/ui/use-toast";
+import { logError } from "@restura/lib/utils/error-handler";
 import { useRouter } from "next/navigation";
 
 interface Notification {
@@ -57,8 +58,6 @@ const NotificationsPage = () => {
 
   // Polling for new orders and creating notifications
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-
     const fetchOrders = async () => {
       if (!businessId) return;
       try {
@@ -88,13 +87,12 @@ const NotificationsPage = () => {
           setLastOrderId(fetchedOrders[0].id);
         }
       } catch (error) {
-        console.error("Error fetching orders:", error);
+        logError(error, "Error fetching orders");
       }
     };
 
+    const interval: NodeJS.Timeout = setInterval(fetchOrders, 5000);
     fetchOrders();
-    interval = setInterval(fetchOrders, 5000);
-
     return () => clearInterval(interval);
   }, [businessId, lastOrderId]);
 

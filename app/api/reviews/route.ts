@@ -4,6 +4,7 @@ import {
   getReviewsByBusiness,
   getReviewStats,
 } from "@restura/actions/review/action";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, review });
   } catch (error: any) {
-    console.error("API Error creating review:", error);
+    logError(error, "API Error creating review");
     return NextResponse.json(
       { error: error.message || "Failed to submit review" },
       { status: 500 }
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
       stats,
     });
   } catch (error: any) {
-    console.error("API Error fetching reviews:", error);
+    logError(error, "API Error fetching reviews");
     return NextResponse.json(
       { error: error.message || "Failed to fetch reviews" },
       { status: 500 }

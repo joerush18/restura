@@ -161,7 +161,7 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
   const handleSendMessage = () => {
     if (newMessage.trim() && selectedConversation) {
       // Here you would typically send the message to your backend
-      console.log("Sending message:", newMessage);
+      // Message sent
       setNewMessage("");
     }
   };

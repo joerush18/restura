@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prismadb from "@restura/lib/prismadb";
+import { logError } from "@restura/lib/utils/error-handler";
 
 export async function POST(request: NextRequest) {
   try {
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ booking }, { status: 201 });
   } catch (error) {
-    console.error("Booking creation error:", error);
+    logError(error, "Booking creation error");
     return NextResponse.json(
       { error: "Failed to create booking" },
       { status: 500 }
@@ -81,7 +82,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ bookings });
   } catch (error) {
-    console.error("Booking fetch error:", error);
+    logError(error, "Booking fetch error");
     return NextResponse.json(
       { error: "Failed to fetch bookings" },
       { status: 500 }

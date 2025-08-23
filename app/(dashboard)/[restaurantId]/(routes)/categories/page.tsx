@@ -9,7 +9,7 @@ import {
 import { Skeleton } from "@restura/components/ui/skeleton";
 import { FolderOpen, Plus, Grid3X3, Tag } from "lucide-react";
 import prismadb from "@restura/lib/prismadb";
-import { ICategory } from "@restura/types/type";
+import { ICategory } from "@restura/types";
 import React from "react";
 
 const CategoriesPage = async ({
@@ -50,7 +50,7 @@ const CategoriesPage = async ({
           <p className="text-gray-600 mt-2">
             Organize your menu items into categories for better customer
             experience. Create, edit, and manage categories to structure your
-            restaurant's menu effectively.
+            restaurant&apos;s menu effectively.
           </p>
         </div>
       </div>

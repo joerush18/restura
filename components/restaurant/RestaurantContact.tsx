@@ -36,7 +36,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Handle form submission
-    console.log("Form submitted:", formData);
+    // Form data would be sent to backend here
     // Reset form
     setFormData({ name: "", email: "", phone: "", message: "" });
   };

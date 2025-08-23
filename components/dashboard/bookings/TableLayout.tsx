@@ -623,7 +623,6 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
             </DialogHeader>
             <BookingModal
               business={business}
-              selectedTable={selectedTable}
               selectedDate={selectedDate}
               selectedTime={selectedTime}
               onSuccess={handleBookingSuccess}

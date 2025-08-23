@@ -1,4 +1,5 @@
 // Notification sound utility using Web Audio API
+import { logError } from "@restura/lib/utils/error-handler";
 export const createNotificationSound = () => {
   if (typeof window === "undefined") return null;
 
@@ -26,7 +27,7 @@ export const createNotificationSound = () => {
 
     return true;
   } catch (error) {
-    console.error("Error creating notification sound:", error);
+    logError(error, "Error creating notification sound");
     return false;
   }
 };
@@ -59,6 +60,6 @@ export const playNotificationSound = () => {
     oscillator.start(audioContext.currentTime);
     oscillator.stop(audioContext.currentTime + 0.3);
   } catch (error) {
-    console.error("Error playing notification sound:", error);
+    logError(error, "Error playing notification sound");
   }
 };

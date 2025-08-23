@@ -67,7 +67,6 @@ const OrdersPage = () => {
 
   // Polling for new orders
   useEffect(() => {
-    let interval: NodeJS.Timeout;
     const fetchOrders = async () => {
       if (!businessId) return;
       try {
@@ -91,8 +90,8 @@ const OrdersPage = () => {
         setLoading(false);
       }
     };
+    const interval: NodeJS.Timeout = setInterval(fetchOrders, 5000);
     fetchOrders();
-    interval = setInterval(fetchOrders, 5000);
     return () => clearInterval(interval);
   }, [businessId, lastOrderId]);
 

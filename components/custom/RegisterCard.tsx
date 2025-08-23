@@ -32,7 +32,7 @@ import { RadioGroup, RadioGroupItem } from "@restura/components/ui/radio-group";
 import { cn } from "@restura/lib/utils";
 
 import useRegister from "@restura/hooks/useRegister";
-import { IRegisterValue } from "@restura/lib/schema/RegisterSchema";
+import { IRegisterValue } from "@restura/types";
 
 import { UseFormReturn } from "react-hook-form";
 
@@ -143,7 +143,7 @@ export function RegisterCard() {
         <Progress value={progressValue()} />
       </div>
       <Form {...form}>
-        <form action={action} aria-disabled={loading}>
+        <form onSubmit={action} aria-disabled={loading} noValidate>
           {step}
           {stepCount === steps.length - 1 && (
             <Button className="mb-6 mx-6" type="submit" disabled={loading}>
@@ -181,7 +181,7 @@ export function RegisterCard() {
 const RegisterFormStepOne = ({
   form,
 }: {
-  form: UseFormReturn<IRegisterValue, any, undefined>;
+  form: UseFormReturn<IRegisterValue, any, any>;
 }) => {
   return (
     <>
@@ -233,7 +233,7 @@ const RegisterFormStepOne = ({
 const RegisterFormStepTwo = ({
   form,
 }: {
-  form: UseFormReturn<IRegisterValue, any, undefined>;
+  form: UseFormReturn<IRegisterValue, any, any>;
 }) => {
   return (
     <>
@@ -256,7 +256,10 @@ const RegisterFormStepTwo = ({
                 </FormControl>
                 <SelectContent>
                   {RestaurantTypes.map((type, index) => (
-                    <SelectItem key={`type-${index}`} value={type.value}>
+                    <SelectItem
+                      key={`type-${type.value}-${index}`}
+                      value={type.value}
+                    >
                       {type.label}
                     </SelectItem>
                   ))}
@@ -274,7 +277,7 @@ const RegisterFormStepTwo = ({
 const RegisterFormStepThree = ({
   form,
 }: {
-  form: UseFormReturn<IRegisterValue, any, undefined>;
+  form: UseFormReturn<IRegisterValue, any, any>;
 }) => {
   return (
     <>
@@ -323,7 +326,7 @@ const RegisterFormStepThree = ({
 };
 
 const RegisterFormStepFour = ({}: {
-  form: UseFormReturn<IRegisterValue, any, undefined>;
+  form: UseFormReturn<IRegisterValue, any, any>;
 }) => {
   return (
     <>

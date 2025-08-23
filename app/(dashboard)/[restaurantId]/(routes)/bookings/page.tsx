@@ -37,7 +37,6 @@ const BookingsPage = () => {
 
   // Polling for new bookings
   useEffect(() => {
-    let interval: NodeJS.Timeout;
     const fetchBookings = async () => {
       if (!businessId) return;
       try {
@@ -66,8 +65,9 @@ const BookingsPage = () => {
         setLoading(false);
       }
     };
+
+    const interval: NodeJS.Timeout = setInterval(fetchBookings, 5000);
     fetchBookings();
-    interval = setInterval(fetchBookings, 5000);
     return () => clearInterval(interval);
   }, [businessId, lastBookingId]);
 

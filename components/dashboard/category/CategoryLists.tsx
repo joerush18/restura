@@ -1,6 +1,6 @@
 import React from "react";
 import CategoriesTable from "./CategoriesTable";
-import { ICategory } from "@restura/types/type";
+import { ICategory } from "@restura/types";
 import { Card } from "@restura/components/ui/card";
 
 const CategoryLists = ({ categories }: { categories: ICategory[] }) => {

@@ -396,7 +396,7 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
           {loading ? (
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
               {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="space-y-3">
+                <div key={`table-skeleton-${index}`} className="space-y-3">
                   <Skeleton className="h-16 w-16 rounded-full mx-auto" />
                   <Skeleton className="h-6 w-6 mx-auto" />
                   <Skeleton className="h-4 w-20 mx-auto" />

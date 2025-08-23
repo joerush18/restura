@@ -4,7 +4,7 @@ import RestaurantInfoForm from "@restura/components/dashboard/profile/Restaurant
 import AvailabilityForm from "@restura/components/dashboard/profile/AvailabilityForm";
 import SoundSettingsForm from "@restura/components/dashboard/profile/SoundSettingsForm";
 import Heading from "@restura/components/custom/Heading";
-import { IBusiness } from "@restura/types/type";
+import { IBusiness } from "@restura/types";
 import { Card } from "@restura/components/ui/card";
 import {
   Building2,

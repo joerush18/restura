@@ -1,21 +1,9 @@
 import MenuLists from "@restura/components/dashboard/menu/MenuLists";
 import MenuPageClient from "@restura/components/dashboard/menu/MenuPageClient";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@restura/components/ui/card";
-import { Skeleton } from "@restura/components/ui/skeleton";
-import {
-  Utensils,
-  Plus,
-  CheckCircle,
-  AlertCircle,
-  DollarSign,
-} from "lucide-react";
+import { Card } from "@restura/components/ui/card";
+import { Utensils, CheckCircle, AlertCircle, DollarSign } from "lucide-react";
 import prismadb from "@restura/lib/prismadb";
-import { IMenu } from "@restura/types/type";
+import { IMenu } from "@restura/types";
 import React from "react";
 
 const MenuesPage = async ({
@@ -59,7 +47,7 @@ const MenuesPage = async ({
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Restaurant Menu</h1>
           <p className="text-gray-600 mt-2">
-            Create and manage your restaurant's menu items. Add new dishes,
+            Create and manage your restaurant&apos;s menu items. Add new dishes,
             update prices, manage availability, and organize items by categories
             for better customer experience.
           </p>

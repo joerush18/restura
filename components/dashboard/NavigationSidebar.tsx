@@ -71,6 +71,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@restura/lib/utils";
+import Image from "next/image";
 import "@restura/components/styles/customize.css";
 import { Business } from "@prisma/client";
 import { Sidebar, SidebarContent, SidebarHeader } from "../ui/sidebar";
@@ -129,8 +130,7 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
   const [loading, setLoading] = useState(true);
 
   // Debug: log businessId and orders in sidebar
-  console.log("Sidebar businessId", businessId);
-  console.log("Sidebar orders", orders);
+  // Debug logging removed for production
 
   // Fetch orders for real-time data
   useEffect(() => {
@@ -142,7 +142,7 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
         const fetchedOrders = await getOrdersByBusiness(businessId);
         setOrders(fetchedOrders as Order[]);
       } catch (error) {
-        console.error("Failed to fetch orders:", error);
+        // Error handled silently in sidebar to avoid disrupting navigation
       } finally {
         setLoading(false);
       }
@@ -283,9 +283,11 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
             {business.logo ? (
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full blur-sm"></div>
-                <img
+                <Image
                   src={business.logo}
                   alt={business.name || "Restaurant"}
+                  width={48}
+                  height={48}
                   className="relative h-12 w-12 rounded-full object-cover border-2 border-white shadow-lg"
                 />
               </div>

@@ -12,7 +12,7 @@ import { Clock } from "lucide-react";
 import { cn } from "@restura/lib/utils";
 import { useToast } from "@restura/components/ui/use-toast";
 import { useRouter } from "nextjs-toploader/app";
-import { IBusiness } from "@restura/types/type";
+import { IBusiness } from "@restura/types";
 import { Availability } from "@prisma/client";
 import {
   createBusinessAvailability,
