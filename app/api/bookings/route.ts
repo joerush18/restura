@@ -4,6 +4,7 @@ import { logError } from "@restura/lib/utils/error-handler";
 
 // Force dynamic rendering for this API route
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {

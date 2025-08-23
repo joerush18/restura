@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import prismadb from "@restura/lib/prismadb";
 
 // Force dynamic rendering for this API route
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+import prismadb from "@restura/lib/prismadb";
 
 export async function PATCH(
   request: NextRequest,
