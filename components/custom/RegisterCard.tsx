@@ -257,7 +257,7 @@ const RegisterFormStepTwo = ({
                 <SelectContent>
                   {RestaurantTypes.map((type, index) => (
                     <SelectItem
-                      key={`type-${type.value}-${index}`}
+                      key={`type-${type.value}-${index + 1}`}
                       value={type.value}
                     >
                       {type.label}
