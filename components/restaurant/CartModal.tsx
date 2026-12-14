@@ -11,8 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@restura/components/ui/dialog";
-import { Badge } from "@restura/components/ui/badge";
-import { ShoppingCart, Plus, Minus, X, CheckCircle } from "lucide-react";
+import { ShoppingCart, Plus, Minus, CheckCircle } from "lucide-react";
 import { useToast } from "@restura/components/ui/use-toast";
 import { useCart } from "./CartProvider";
 
@@ -34,7 +33,7 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
     deliveryInstructions: "",
   });
 
-  const { cart, updateQuantity, clearCart, getTotal, getItemCount } = useCart();
+  const { cart, updateQuantity, clearCart } = useCart();
   const { toast } = useToast();
 
   const getSubtotal = () => {
@@ -137,20 +136,20 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
 
         {isSuccess ? (
           <div className="text-center py-8">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            <CheckCircle className="h-16 w-16 text-primary mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-foreground mb-2">
               Order Placed Successfully!
             </h3>
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               Thank you for your order. We&apos;ll contact you soon with
               updates.
             </p>
           </div>
         ) : cart.length === 0 ? (
           <div className="text-center py-8">
-            <ShoppingCart className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-500">Your cart is empty</p>
-            <p className="text-sm text-gray-400">
+            <ShoppingCart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">Your cart is empty</p>
+            <p className="text-sm text-muted-foreground/70">
               Add items from the menu to place an order
             </p>
           </div>
@@ -163,11 +162,15 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
                 {cart.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded"
+                    className="flex items-center justify-between p-3 bg-muted rounded"
                   >
                     <div className="flex-1">
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-sm text-gray-600">${item.price}</p>
+                      <p className="font-medium text-foreground">
+                        {item.name}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        ${item.price}
+                      </p>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Button
@@ -199,14 +202,16 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
               </div>
               <div className="border-t pt-3 mt-3 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Subtotal:</span>
-                  <span className="font-medium">
+                  <span className="text-muted-foreground">Subtotal:</span>
+                  <span className="font-medium text-foreground">
                     ${getSubtotal().toFixed(2)}
                   </span>
                 </div>
                 {formData.orderType === "DELIVERY" && (
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Delivery Charge:</span>
+                    <span className="text-muted-foreground">
+                      Delivery Charge:
+                    </span>
                     <span className="font-medium text-primary">
                       ${getDeliveryCharge().toFixed(2)}
                     </span>
@@ -233,13 +238,13 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
                   className={`p-3 rounded-lg border-2 transition-all ${
                     formData.orderType === "DINE_IN"
                       ? "border-primary bg-primary/10 text-primary"
-                      : "border-gray-200 hover:border-gray-300"
+                      : "border-border hover:border-muted-foreground/40"
                   }`}
                   disabled={isSubmitting}
                 >
                   <div className="text-center">
                     <div className="font-medium">Dine In</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-muted-foreground">
                       Eat at restaurant
                     </div>
                   </div>
@@ -252,13 +257,15 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
                   className={`p-3 rounded-lg border-2 transition-all ${
                     formData.orderType === "TAKEAWAY"
                       ? "border-primary bg-primary/10 text-primary"
-                      : "border-gray-200 hover:border-gray-300"
+                      : "border-border hover:border-muted-foreground/40"
                   }`}
                   disabled={isSubmitting}
                 >
                   <div className="text-center">
                     <div className="font-medium">Takeaway</div>
-                    <div className="text-xs text-gray-500">Pick up order</div>
+                    <div className="text-xs text-muted-foreground">
+                      Pick up order
+                    </div>
                   </div>
                 </button>
                 <button
@@ -269,13 +276,15 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
                   className={`p-3 rounded-lg border-2 transition-all ${
                     formData.orderType === "DELIVERY"
                       ? "border-primary bg-primary/10 text-primary"
-                      : "border-gray-200 hover:border-gray-300"
+                      : "border-border hover:border-muted-foreground/40"
                   }`}
                   disabled={isSubmitting}
                 >
                   <div className="text-center">
                     <div className="font-medium">Delivery</div>
-                    <div className="text-xs text-gray-500">Home delivery</div>
+                    <div className="text-xs text-muted-foreground">
+                      Home delivery
+                    </div>
                   </div>
                 </button>
               </div>
@@ -353,7 +362,7 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
                   onChange={handleChange}
                   rows={3}
                   disabled={isSubmitting}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                   placeholder={`Any special ${
                     formData.orderType === "DELIVERY" ? "delivery" : "pickup"
                   } instructions...`}
@@ -374,7 +383,7 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
               <Button type="submit" className="flex-1" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground mr-2"></div>
                     Placing Order...
                   </>
                 ) : (

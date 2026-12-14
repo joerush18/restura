@@ -1,15 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { TrendingUp, PieChart, Activity, Award } from "lucide-react";
-import {
-  Cell,
-  Pie,
-  PieChart as RechartsPieChart,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
-import { OrderStatus } from "@prisma/client";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import type { IOrder } from "@restura/types";
 
@@ -17,146 +9,129 @@ interface DChartProps {
   orders: IOrder[];
 }
 
+// Fixed order, never cycled. Slices past the top 4 fold into "Other".
+const SERIES_COLORS = [
+  "hsl(var(--chart-1))",
+  "hsl(var(--chart-2))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--chart-5))",
+];
+const OTHER_COLOR = "hsl(var(--muted-foreground) / 0.45)";
+
+const formatMoney = (value: number) =>
+  `$${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+
+function buildTopDishes(orders: IOrder[]) {
+  const byDish = new Map<string, number>();
+  orders.forEach((order) =>
+    order.orderItems.forEach((item) => {
+      const name = item.menu?.title || "Unknown item";
+      byDish.set(name, (byDish.get(name) || 0) + item.total);
+    }),
+  );
+
+  const sorted = Array.from(byDish.entries()).sort((a, b) => b[1] - a[1]);
+  const total = sorted.reduce((sum, [, v]) => sum + v, 0);
+  const top = sorted.slice(0, SERIES_COLORS.length);
+  const otherTotal = sorted
+    .slice(SERIES_COLORS.length)
+    .reduce((sum, [, v]) => sum + v, 0);
+
+  const rows = top.map(([name, sales], i) => ({
+    name,
+    sales,
+    color: SERIES_COLORS[i],
+  }));
+  if (otherTotal > 0) rows.push({ name: "Other", sales: otherTotal, color: OTHER_COLOR });
+
+  return {
+    total,
+    rows: rows.map((r) => ({
+      ...r,
+      percentage: total > 0 ? Math.round((r.sales / total) * 100) : 0,
+    })),
+  };
+}
+
+const SliceTooltip = ({ active, payload }: any) => {
+  if (!active || !payload?.length) return null;
+  const d = payload[0].payload;
+  return (
+    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-sm shadow-elevated">
+      <p className="font-semibold text-foreground">{d.name}</p>
+      <p className="text-muted-foreground">
+        {formatMoney(d.sales)} · {d.percentage}%
+      </p>
+    </div>
+  );
+};
+
 export function DChart({ orders }: DChartProps) {
-  // Generate real chart data from orders
-  const generateChartData = () => {
-    const categoryMap = new Map<string, number>();
+  const { rows, total } = React.useMemo(() => buildTopDishes(orders), [orders]);
 
-    // Aggregate sales by category from order items
-    orders.forEach((order) => {
-      order.orderItems.forEach((item) => {
-        const category = item.menu.title.split(" ")[0]; // Simple category extraction
-        const currentTotal = categoryMap.get(category) || 0;
-        categoryMap.set(category, currentTotal + item.total);
-      });
-    });
-
-    // Convert to chart data format
-    const colors = [
-      "#3B82F6",
-      "#10B981",
-      "#F59E0B",
-      "#EF4444",
-      "#8B5CF6",
-      "#EC4899",
-      "#06B6D4",
-    ];
-    const totalSales = Array.from(categoryMap.values()).reduce(
-      (sum, sales) => sum + sales,
-      0
+  if (rows.length === 0) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center text-center">
+        <p className="text-sm font-medium text-foreground">No sales yet</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Your best-selling dishes will appear here.
+        </p>
+      </div>
     );
-
-    return Array.from(categoryMap.entries()).map(
-      ([category, sales], index) => ({
-        category: category || "Other",
-        sales: sales,
-        percentage: totalSales > 0 ? Math.round((sales / totalSales) * 100) : 0,
-        color: colors[index % colors.length],
-      })
-    );
-  };
-
-  const chartData = generateChartData();
-  const totalSales = React.useMemo(() => {
-    return chartData.reduce((acc, curr) => acc + curr.sales, 0);
-  }, [chartData]);
-
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
-          <p className="font-semibold text-gray-900">{data.category}</p>
-          <p className="text-sm text-gray-600">
-            Sales: ${data.sales.toLocaleString()}
-          </p>
-          <p className="text-sm text-gray-500">{data.percentage}% of total</p>
-        </div>
-      );
-    }
-    return null;
-  };
+  }
 
   return (
-    <div className="w-full h-full flex flex-col">
-      {/* Chart Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-purple-100 rounded-lg">
-            <Activity className="h-5 w-5 text-purple-600" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-gray-900">
-              Category Distribution
-            </h3>
-            <p className="text-sm text-gray-500">Sales by category</p>
-          </div>
-        </div>
-        <div className="text-right">
-          <p className="text-2xl font-bold text-purple-600">{totalSales}</p>
-          <p className="text-xs text-gray-500">Total Sales</p>
-        </div>
-      </div>
-
-      {/* Chart Container */}
-      <div className="flex-1 min-h-[280px] flex items-center justify-center">
+    <div className="flex h-full flex-col gap-5">
+      <div className="relative h-[180px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
-          <RechartsPieChart>
+          <PieChart>
             <Pie
-              data={chartData}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={100}
-              paddingAngle={2}
+              data={rows}
               dataKey="sales"
+              nameKey="name"
+              innerRadius="68%"
+              outerRadius="100%"
+              paddingAngle={rows.length > 1 ? 2 : 0}
+              cornerRadius={4}
+              stroke="hsl(var(--card))"
+              strokeWidth={2}
             >
-              {chartData.map((entry: any, index: number) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={entry.color}
-                  stroke="white"
-                  strokeWidth={2}
-                />
+              {rows.map((row) => (
+                <Cell key={row.name} fill={row.color} />
               ))}
             </Pie>
-            <Tooltip content={<CustomTooltip />} />
-          </RechartsPieChart>
+            <Tooltip content={<SliceTooltip />} />
+          </PieChart>
         </ResponsiveContainer>
-      </div>
-
-      {/* Chart Legend */}
-      <div className="mt-6 pt-4 border-t border-gray-100">
-        <div className="grid grid-cols-2 gap-3">
-          {chartData.map((item: any, index: number) => (
-            <div
-              key={`chart-legend-${item.category || index}`}
-              className="flex items-center gap-2"
-            >
-              <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: item.color }}
-              ></div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
-                  {item.category}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {item.percentage}% • ${item.sales.toLocaleString()}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Performance Indicator */}
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-green-600">
-            <TrendingUp className="h-4 w-4" />
-            <span className="text-sm font-medium">+8.3% from last month</span>
-          </div>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xs text-muted-foreground">Total</span>
+          <span className="text-xl font-bold text-foreground">
+            {formatMoney(total)}
+          </span>
         </div>
       </div>
+
+      {/* Legend doubles as the data table: name, value and share for every slice */}
+      <ul className="space-y-2.5">
+        {rows.map((row) => (
+          <li key={row.name} className="flex items-center gap-3 text-sm">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: row.color }}
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1 truncate text-foreground">
+              {row.name}
+            </span>
+            <span className="font-semibold tabular-nums text-foreground">
+              {formatMoney(row.sales)}
+            </span>
+            <span className="w-10 text-right tabular-nums text-muted-foreground">
+              {row.percentage}%
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

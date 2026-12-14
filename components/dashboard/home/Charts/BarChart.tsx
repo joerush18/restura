@@ -2,10 +2,7 @@
 
 import {
   TrendingUp,
-  Calendar,
-  BarChart3,
   Activity,
-  Receipt,
 } from "lucide-react";
 import {
   Bar,
@@ -20,27 +17,27 @@ import { bchartData } from "@restura/data/Mock";
 
 export function BChart() {
   const totalOrders = bchartData.reduce((sum, item) => sum + item.orders, 0);
-  const totalRevenue = bchartData.reduce((sum, item) => sum + item.revenue, 0);
-  const avgOrders = Math.round(totalOrders / bchartData.length);
 
   return (
     <div className="w-full h-full flex flex-col">
       {/* Chart Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-green-100 rounded-lg">
-            <Activity className="h-5 w-5 text-green-600" />
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <Activity className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-900">
+            <h3 className="text-lg font-bold text-foreground">
               Daily Performance
             </h3>
-            <p className="text-sm text-gray-500">Orders & revenue by day</p>
+            <p className="text-sm text-muted-foreground">
+              Orders & revenue by day
+            </p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-bold text-green-600">{totalOrders}</p>
-          <p className="text-xs text-gray-500">Total Orders</p>
+          <p className="text-2xl font-bold text-primary">{totalOrders}</p>
+          <p className="text-xs text-muted-foreground">Total Orders</p>
         </div>
       </div>
 
@@ -53,27 +50,27 @@ export function BChart() {
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#E5E7EB"
+              stroke="hsl(var(--border))"
               vertical={false}
             />
             <XAxis
               dataKey="day"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: "#6B7280" }}
+              tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
               tickMargin={8}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: "#6B7280" }}
+              tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
               tickFormatter={(value) => value}
             />
 
             <Tooltip
               contentStyle={{
-                backgroundColor: "white",
-                border: "1px solid #E5E7EB",
+                backgroundColor: "hsl(var(--card))",
+                border: "1px solid hsl(var(--border))",
                 borderRadius: "8px",
                 boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
               }}
@@ -81,18 +78,18 @@ export function BChart() {
                 name === "revenue" ? `$${value.toLocaleString()}` : value,
                 name === "revenue" ? "Revenue" : "Orders",
               ]}
-              labelStyle={{ fontWeight: "bold", color: "#374151" }}
+              labelStyle={{ fontWeight: "bold", color: "hsl(var(--foreground))" }}
             />
 
             <Bar
               dataKey="orders"
-              fill="#10B981"
+              fill="hsl(var(--chart-1))"
               radius={[4, 4, 0, 0]}
               maxBarSize={50}
             />
             <Bar
               dataKey="revenue"
-              fill="#3B82F6"
+              fill="hsl(var(--chart-3))"
               radius={[4, 4, 0, 0]}
               maxBarSize={50}
             />
@@ -101,19 +98,25 @@ export function BChart() {
       </div>
 
       {/* Chart Footer */}
-      <div className="mt-6 pt-4 border-t border-gray-100">
+      <div className="mt-6 pt-4 border-t border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-              <span className="text-sm text-gray-600">Orders</span>
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: "hsl(var(--chart-1))" }}
+              ></div>
+              <span className="text-sm text-muted-foreground">Orders</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-              <span className="text-sm text-gray-600">Revenue</span>
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: "hsl(var(--chart-3))" }}
+              ></div>
+              <span className="text-sm text-muted-foreground">Revenue</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-green-600">
+          <div className="flex items-center gap-2 text-primary">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm font-medium">+15.2% from last week</span>
           </div>

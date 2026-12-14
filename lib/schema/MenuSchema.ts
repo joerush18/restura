@@ -1,4 +1,3 @@
-import { Menu } from "@prisma/client";
 import * as z from "zod";
 
 const MenuSchema = z.object({

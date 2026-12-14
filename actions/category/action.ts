@@ -1,38 +1,20 @@
 "use server";
 
-import prismadb from "@restura/lib/prismadb";
 import { CategoryValue } from "@restura/lib/schema/categorySchema";
+import * as categoryService from "@restura/services/category.service";
 
 export async function createCategory(data: CategoryValue) {
   try {
-    const category = await prismadb.category.create({
-      data: {
-        ...data,
-      },
-    });
-    return category;
+    return await categoryService.createCategory(data);
   } catch (e) {
-    throw new Error(
-      `[ERROR_CATEGORY] : ${(e as Error).message.split(":")[1]} on ${
-        (e as Error).cause
-      }`
-    );
+    throw new Error(`[ERROR_CATEGORY] : ${(e as Error).message}`);
   }
 }
 
 export async function deleteCategory(categoryId: string) {
   try {
-    const category = await prismadb.category.delete({
-      where: {
-        id: categoryId,
-      },
-    });
-    return category;
+    return await categoryService.deleteCategory(categoryId);
   } catch (e) {
-    throw new Error(
-      `[ERROR_CATEGORY] : ${(e as Error).message.split(":")[1]} on ${
-        (e as Error).cause
-      }`
-    );
+    throw new Error(`[ERROR_CATEGORY] : ${(e as Error).message}`);
   }
 }

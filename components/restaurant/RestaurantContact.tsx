@@ -51,10 +51,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
   };
 
   return (
-    <section
-      id="contact"
-      className="py-20 bg-gradient-to-br from-gray-50 via-white to-gray-50"
-    >
+    <section id="contact" className="py-20 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Enhanced Section Header */}
         <div className="text-center mb-16">
@@ -62,10 +59,10 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
             <Sparkles className="h-6 w-6 text-primary" />
             <span className="text-primary font-semibold">Contact Us</span>
           </div>
-          <h2 className="text-5xl font-bold text-gray-900 mb-6 bg-gradient-to-r from-gray-900 via-primary to-gray-900 bg-clip-text text-transparent">
+          <h2 className="text-5xl font-bold text-foreground mb-6">
             Get in Touch
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Get in touch with us for reservations, questions, or feedback.
             We&apos;d love to hear from you and make your dining experience
             exceptional!
@@ -83,7 +80,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   className="absolute top-8 left-8 animate-bounce"
                   style={{ animationDelay: "0s" }}
                 >
-                  <div className="p-3 bg-white/80 backdrop-blur-sm rounded-full shadow-lg">
+                  <div className="p-3 bg-card/80 backdrop-blur-sm rounded-full shadow-soft">
                     <Utensils className="h-6 w-6 text-primary" />
                   </div>
                 </div>
@@ -92,8 +89,8 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   className="absolute top-16 right-12 animate-bounce"
                   style={{ animationDelay: "0.5s" }}
                 >
-                  <div className="p-3 bg-white/80 backdrop-blur-sm rounded-full shadow-lg">
-                    <Heart className="h-6 w-6 text-red-400" />
+                  <div className="p-3 bg-card/80 backdrop-blur-sm rounded-full shadow-soft">
+                    <Heart className="h-6 w-6 text-[hsl(var(--chart-4))]" />
                   </div>
                 </div>
 
@@ -101,8 +98,8 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   className="absolute bottom-20 left-16 animate-bounce"
                   style={{ animationDelay: "1s" }}
                 >
-                  <div className="p-3 bg-white/80 backdrop-blur-sm rounded-full shadow-lg">
-                    <Star className="h-6 w-6 text-yellow-400" />
+                  <div className="p-3 bg-card/80 backdrop-blur-sm rounded-full shadow-soft">
+                    <Star className="h-6 w-6 text-amber-400" />
                   </div>
                 </div>
 
@@ -110,24 +107,24 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   className="absolute bottom-12 right-8 animate-bounce"
                   style={{ animationDelay: "1.5s" }}
                 >
-                  <div className="p-3 bg-white/80 backdrop-blur-sm rounded-full shadow-lg">
-                    <Sparkles className="h-6 w-6 text-purple-400" />
+                  <div className="p-3 bg-card/80 backdrop-blur-sm rounded-full shadow-soft">
+                    <Sparkles className="h-6 w-6 text-[hsl(var(--chart-5))]" />
                   </div>
                 </div>
 
                 {/* Central Message Bubble */}
-                <div className="relative bg-white/90 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-white/50 transform hover:scale-105 transition-all duration-500">
+                <div className="relative bg-card/90 backdrop-blur-sm rounded-3xl p-8 shadow-elevated border border-border/50 transform hover:scale-105 transition-all duration-500">
                   <div className="text-center space-y-4">
-                    <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-primary/80 rounded-full flex items-center justify-center shadow-lg">
-                      <MessageSquare className="h-8 w-8 text-white" />
+                    <div className="mx-auto w-16 h-16 bg-primary rounded-full flex items-center justify-center shadow-soft">
+                      <MessageSquare className="h-8 w-8 text-primary-foreground" />
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-900">
+                    <h3 className="text-2xl font-bold text-foreground">
                       Let&apos;s Chat!
                     </h3>
-                    <p className="text-gray-600 text-sm leading-relaxed">
+                    <p className="text-muted-foreground text-sm leading-relaxed">
                       We&apos;re here to make your dining experience perfect.
                       Drop us a message and we&apos;ll get back to you with
-                      love! 💕
+                      love!
                     </p>
                   </div>
                 </div>
@@ -137,28 +134,28 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   className="absolute top-4 left-1/4 animate-pulse"
                   style={{ animationDelay: "0.3s" }}
                 >
-                  <div className="w-4 h-4 bg-orange-400 rounded-full shadow-lg"></div>
+                  <div className="w-4 h-4 bg-[hsl(var(--chart-4))] rounded-full shadow-soft"></div>
                 </div>
 
                 <div
                   className="absolute top-12 right-1/3 animate-pulse"
                   style={{ animationDelay: "0.7s" }}
                 >
-                  <div className="w-3 h-3 bg-green-400 rounded-full shadow-lg"></div>
+                  <div className="w-3 h-3 bg-primary rounded-full shadow-soft"></div>
                 </div>
 
                 <div
                   className="absolute bottom-8 left-1/3 animate-pulse"
                   style={{ animationDelay: "1.2s" }}
                 >
-                  <div className="w-5 h-5 bg-red-400 rounded-full shadow-lg"></div>
+                  <div className="w-5 h-5 bg-[hsl(var(--chart-3))] rounded-full shadow-soft"></div>
                 </div>
 
                 <div
                   className="absolute bottom-16 right-1/4 animate-pulse"
                   style={{ animationDelay: "0.9s" }}
                 >
-                  <div className="w-3 h-3 bg-yellow-400 rounded-full shadow-lg"></div>
+                  <div className="w-3 h-3 bg-[hsl(var(--chart-2))] rounded-full shadow-soft"></div>
                 </div>
 
                 {/* Decorative Elements */}
@@ -179,7 +176,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
             {/* Enhanced Social Media */}
             {business.SocialAccount && (
               <div className="mt-8 text-center">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">
+                <h3 className="text-xl font-bold text-foreground mb-4">
                   Follow Our Journey
                 </h3>
                 <div className="flex justify-center space-x-4">
@@ -188,7 +185,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                       href={business.SocialAccount.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group p-3 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-110 shadow-lg"
+                      className="group p-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-300 transform hover:scale-110 shadow-soft"
                     >
                       <Facebook className="h-5 w-5" />
                     </a>
@@ -199,7 +196,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                       href={business.SocialAccount.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group p-3 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 text-white rounded-xl hover:from-purple-600 hover:via-pink-600 hover:to-orange-600 transition-all duration-300 transform hover:scale-110 shadow-lg"
+                      className="group p-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-300 transform hover:scale-110 shadow-soft"
                     >
                       <Instagram className="h-5 w-5" />
                     </a>
@@ -210,7 +207,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                       href={business.SocialAccount.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group p-3 bg-gradient-to-br from-blue-400 to-blue-500 text-white rounded-xl hover:from-blue-500 hover:to-blue-600 transition-all duration-300 transform hover:scale-110 shadow-lg"
+                      className="group p-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-300 transform hover:scale-110 shadow-soft"
                     >
                       <Twitter className="h-5 w-5" />
                     </a>
@@ -221,7 +218,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                       href={business.SocialAccount.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group p-3 bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-300 transform hover:scale-110 shadow-lg"
+                      className="group p-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-300 transform hover:scale-110 shadow-soft"
                     >
                       <Linkedin className="h-5 w-5" />
                     </a>
@@ -232,16 +229,16 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
           </div>
 
           {/* Enhanced Contact Form */}
-          <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+          <div className="bg-card rounded-3xl shadow-elevated p-8 border border-border">
             <div className="flex items-center space-x-4 mb-8">
-              <div className="p-3 bg-gradient-to-br from-primary to-primary/80 rounded-xl shadow-lg">
-                <MessageSquare className="h-6 w-6 text-white" />
+              <div className="p-3 bg-primary rounded-xl shadow-soft">
+                <MessageSquare className="h-6 w-6 text-primary-foreground" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-gray-900">
+                <h3 className="text-2xl font-bold text-foreground">
                   Send us a Message
                 </h3>
-                <p className="text-gray-600 mt-1">
+                <p className="text-muted-foreground mt-1">
                   We&apos;ll get back to you as soon as possible
                 </p>
               </div>
@@ -252,7 +249,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                 <div>
                   <label
                     htmlFor="name"
-                    className="block text-sm font-semibold text-gray-700 mb-3"
+                    className="block text-sm font-semibold text-foreground mb-3"
                   >
                     Full Name
                   </label>
@@ -264,14 +261,13 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                     onChange={handleChange}
                     required
                     placeholder="Enter your full name"
-                    className="rounded-xl border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-sm font-semibold text-gray-700 mb-3"
+                    className="block text-sm font-semibold text-foreground mb-3"
                   >
                     Email Address
                   </label>
@@ -283,7 +279,6 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                     onChange={handleChange}
                     required
                     placeholder="your@email.com"
-                    className="rounded-xl border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300"
                   />
                 </div>
               </div>
@@ -291,7 +286,7 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
               <div>
                 <label
                   htmlFor="phone"
-                  className="block text-sm font-semibold text-gray-700 mb-3"
+                  className="block text-sm font-semibold text-foreground mb-3"
                 >
                   Phone Number (Optional)
                 </label>
@@ -302,14 +297,13 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="Enter your phone number"
-                  className="rounded-xl border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="message"
-                  className="block text-sm font-semibold text-gray-700 mb-3"
+                  className="block text-sm font-semibold text-foreground mb-3"
                 >
                   Message
                 </label>
@@ -321,13 +315,13 @@ const RestaurantContact = ({ business }: RestaurantContactProps) => {
                   required
                   placeholder="Tell us about your inquiry, reservation request, or feedback..."
                   rows={5}
-                  className="rounded-xl border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300 resize-none"
+                  className="resize-none"
                 />
               </div>
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-semibold py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-4 rounded-lg shadow-soft transform hover:scale-105 transition-all duration-300"
               >
                 <Send className="h-5 w-5 mr-3" />
                 Send Message

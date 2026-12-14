@@ -8,12 +8,14 @@ import {
 } from "@restura/components/ui/form";
 import { Input } from "@restura/components/ui/input";
 import { UseFormReturn, FieldValues, Path } from "react-hook-form";
+import { cn } from "@restura/lib/utils";
 
 interface TextInputProps<T extends FieldValues> {
   form: UseFormReturn<T, any, any>;
   name: Path<T>;
   label?: string;
   placeHolder: string;
+  icon?: React.ReactNode;
 }
 
 const TextInput = <T extends FieldValues>({
@@ -21,6 +23,7 @@ const TextInput = <T extends FieldValues>({
   name,
   label,
   placeHolder,
+  icon,
 }: TextInputProps<T>) => {
   return (
     <FormField
@@ -29,16 +32,23 @@ const TextInput = <T extends FieldValues>({
       render={({ field }) => (
         <FormItem className="flex-1">
           {label && (
-            <FormLabel className="mb-1 text-gray-700 font-semibold text-base">
+            <FormLabel className="mb-1 text-foreground font-semibold text-base">
               {label}
             </FormLabel>
           )}
           <FormControl>
-            <Input
-              placeholder={placeHolder}
-              {...field}
-              className="rounded-xl bg-gray-50 border border-gray-200 shadow-sm px-4 py-3 text-base focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 placeholder:text-gray-400"
-            />
+            <div className="relative">
+              {icon && (
+                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
+                  {icon}
+                </div>
+              )}
+              <Input
+                placeholder={placeHolder}
+                {...field}
+                className={cn(icon && "pl-10")}
+              />
+            </div>
           </FormControl>
           <FormMessage />
         </FormItem>

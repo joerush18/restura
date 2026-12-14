@@ -12,8 +12,6 @@ import {
   Image,
   Paperclip,
   Smile,
-  User,
-  Clock,
   Check,
   CheckCheck,
 } from "lucide-react";
@@ -50,7 +48,7 @@ interface MessagesClientProps {
   business: Business;
 }
 
-const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
+const MessagesClient: React.FC<MessagesClientProps> = ({ business: _ }) => {
   const [selectedConversation, setSelectedConversation] = useState<
     string | null
   >(null);
@@ -174,22 +172,24 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className="flex h-[calc(100vh-8rem)] surface overflow-hidden">
       {/* Conversations Sidebar */}
-      <div className="w-80 border-r border-gray-200 bg-gray-50">
-        <div className="p-4 border-b border-gray-200 bg-white">
+      <div className="w-80 border-r border-border bg-muted">
+        <div className="p-4 border-b border-border bg-card">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Messages</h2>
+            <h2 className="text-lg font-semibold text-foreground">
+              Messages
+            </h2>
             <Button size="sm" variant="outline">
               <MessageSquare className="h-4 w-4 mr-2" />
               New Chat
             </Button>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search conversations..."
-              className="pl-10 border-gray-200"
+              className="pl-10"
             />
           </div>
         </div>
@@ -199,34 +199,34 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
             <div
               key={conversation.id}
               className={cn(
-                "p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors",
+                "p-4 border-b border-border cursor-pointer hover:bg-accent transition-colors",
                 selectedConversation === conversation.id &&
-                  "bg-blue-50 border-blue-200"
+                  "bg-primary/5 border-primary/20"
               )}
               onClick={() => setSelectedConversation(conversation.id)}
             >
               <div className="flex items-center space-x-3">
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={conversation.avatar} />
-                  <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+                  <AvatarFallback className="bg-primary text-primary-foreground">
                     {conversation.customerName.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {conversation.customerName}
                     </p>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted-foreground">
                       {conversation.lastMessageTime}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600 truncate">
+                  <p className="text-sm text-muted-foreground truncate">
                     {conversation.lastMessage}
                   </p>
                 </div>
                 {conversation.unreadCount > 0 && (
-                  <Badge className="ml-2 bg-blue-500 text-white text-xs">
+                  <Badge className="ml-2 bg-primary text-primary-foreground text-xs">
                     {conversation.unreadCount}
                   </Badge>
                 )}
@@ -241,20 +241,20 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
         {currentConversation ? (
           <>
             {/* Chat Header */}
-            <div className="p-4 border-b border-gray-200 bg-white">
+            <div className="p-4 border-b border-border bg-card">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={currentConversation.avatar} />
-                    <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+                    <AvatarFallback className="bg-primary text-primary-foreground">
                       {currentConversation.customerName.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-medium text-gray-900">
+                    <h3 className="font-medium text-foreground">
                       {currentConversation.customerName}
                     </h3>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {currentConversation.customerEmail}
                     </p>
                   </div>
@@ -289,8 +289,8 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
                     className={cn(
                       "max-w-xs lg:max-w-md px-4 py-2 rounded-lg",
                       message.sender === "restaurant"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-900"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground"
                     )}
                   >
                     <p className="text-sm">{message.content}</p>
@@ -314,7 +314,7 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
             </div>
 
             {/* Message Input */}
-            <div className="p-4 border-t border-gray-200 bg-white">
+            <div className="p-4 border-t border-border bg-card">
               <div className="flex items-center space-x-2">
                 <Button size="sm" variant="ghost">
                   <Paperclip className="h-4 w-4" />
@@ -328,7 +328,6 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyPress={handleKeyPress}
-                    className="border-gray-200"
                   />
                 </div>
                 <Button size="sm" variant="ghost">
@@ -338,7 +337,7 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
                   size="sm"
                   onClick={handleSendMessage}
                   disabled={!newMessage.trim()}
-                  className="bg-blue-500 hover:bg-blue-600 text-white"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   <Send className="h-4 w-4" />
                 </Button>
@@ -348,11 +347,11 @@ const MessagesClient: React.FC<MessagesClientProps> = ({ business }) => {
         ) : (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
-              <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
+              <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-foreground mb-2">
                 Select a conversation
               </h3>
-              <p className="text-gray-500">
+              <p className="text-muted-foreground">
                 Choose a conversation from the sidebar to start messaging
               </p>
             </div>

@@ -33,9 +33,9 @@ const SubmitButton = ({
     <Button
       type="submit"
       className={cn(
-        "w-full mt-4 font-medium text-base rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm py-2.5 px-4 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2",
+        "w-full mt-4 font-medium text-base rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft py-2.5 px-4 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2",
         // Success state styling
-        showSuccess && "bg-green-600 hover:bg-green-700",
+        showSuccess && "bg-success hover:bg-success/90",
         className
       )}
       {...props}

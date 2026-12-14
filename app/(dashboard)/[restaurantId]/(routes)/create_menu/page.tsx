@@ -1,6 +1,7 @@
 import GoBackButton from "@restura/components/custom/GoBackButton";
 import CreateMenuForm from "@restura/components/dashboard/menu/CreateMenuForm";
-import prismadb from "@restura/lib/prismadb";
+import { getCategoriesByBusiness } from "@restura/services/category.service";
+import { getMenuById } from "@restura/services/menu.service";
 import { ICategory, IMenu } from "@restura/types";
 import React from "react";
 
@@ -13,22 +14,11 @@ const CreateMenuPage = async ({
   };
   searchParams?: { id: string };
 }) => {
-  const categories: ICategory[] = await prismadb.category.findMany({
-    where: {
-      businessId: params.restaurantId,
-    },
-  });
+  const categories: ICategory[] = await getCategoriesByBusiness(params.restaurantId) as ICategory[];
 
   let menu: IMenu | null | undefined;
   if (searchParams?.id) {
-    menu = await prismadb.menu.findUnique({
-      where: {
-        id: searchParams?.id,
-      },
-      include: {
-        categories: true,
-      },
-    });
+    menu = await getMenuById(searchParams.id) as IMenu;
   }
 
   return (

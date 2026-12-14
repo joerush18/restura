@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import prismadb from "@restura/lib/prismadb";
+import { getBusinessById } from "@restura/services/business.service";
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import MessagesClient from "@restura/components/dashboard/messages/MessagesClient";
@@ -22,12 +22,7 @@ const MessagesPage = async ({ params }: MessagesPageProps) => {
     redirect("/sign-in");
   }
 
-  const business = await prismadb.business.findFirst({
-    where: {
-      id: params.restaurantId,
-      ownerId: userId,
-    },
-  });
+  const business = await getBusinessById(params.restaurantId);
 
   if (!business) {
     redirect("/");

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 interface CartItem {
   id: string;
@@ -31,10 +31,34 @@ export const useCart = () => {
 
 interface CartProviderProps {
   children: ReactNode;
+  /** When set, the cart is kept in sessionStorage under this key (survives reloads in the tab). */
+  persistKey?: string;
 }
 
-export const CartProvider = ({ children }: CartProviderProps) => {
+export const CartProvider = ({ children, persistKey }: CartProviderProps) => {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  // Read after mount so server and client render the same (empty) cart first.
+  useEffect(() => {
+    if (!persistKey) return;
+    try {
+      const saved = sessionStorage.getItem(persistKey);
+      if (saved) setCart(JSON.parse(saved));
+    } catch {
+      /* corrupt or blocked storage: start empty */
+    }
+    setLoaded(true);
+  }, [persistKey]);
+
+  useEffect(() => {
+    if (!persistKey || !loaded) return;
+    try {
+      sessionStorage.setItem(persistKey, JSON.stringify(cart));
+    } catch {
+      /* storage full or blocked: cart still works in memory */
+    }
+  }, [cart, persistKey, loaded]);
 
   const addToCart = (item: any) => {
     const existingItem = cart.find((cartItem) => cartItem.id === item.id);

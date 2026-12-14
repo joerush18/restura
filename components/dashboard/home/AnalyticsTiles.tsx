@@ -1,136 +1,125 @@
 import { Card } from "@restura/components/ui/card";
 import { cn } from "@restura/lib/utils";
-import {
-  TrendingUp,
-  ShoppingBag,
-  Calendar,
-  Users,
-  DollarSign,
-  Package,
-  Clock,
-  Star,
-  Receipt,
-  UserCheck,
-  TrendingDown,
-  Activity,
-} from "lucide-react";
+import { Clock, DollarSign, Receipt, ShoppingBag } from "lucide-react";
 
 interface AnalyticsTilesProps {
   totalRevenue: number;
   totalOrders: number;
   pendingOrders: number;
   todayRevenue: number;
+  todayOrders: number;
+  loading?: boolean;
 }
+
+const money = (v: number) =>
+  `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const AnalyticsTiles = ({
   totalRevenue,
   totalOrders,
   pendingOrders,
   todayRevenue,
+  todayOrders,
+  loading,
 }: AnalyticsTilesProps) => {
+  const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mt-6">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <AnalyticsTile
-        title="Total Revenue"
-        value={`$${totalRevenue.toFixed(2)}`}
-        change="+12.5%"
-        icon={<DollarSign className="h-5 w-5" />}
-        gradient="from-green-500 to-emerald-600"
-        bgGradient="from-green-50 to-emerald-50"
-        trend="up"
+        title="Total revenue"
+        value={money(totalRevenue)}
+        detail={`${money(todayRevenue)} today`}
+        icon={DollarSign}
+        tone="chart-1"
+        loading={loading}
       />
       <AnalyticsTile
-        title="Total Orders"
-        value={totalOrders.toString()}
-        change="+8.2%"
-        icon={<Receipt className="h-5 w-5" />}
-        gradient="from-blue-500 to-indigo-600"
-        bgGradient="from-blue-50 to-indigo-50"
-        trend="up"
+        title="Total orders"
+        value={totalOrders.toLocaleString()}
+        detail={`${todayOrders} placed today`}
+        icon={Receipt}
+        tone="chart-3"
+        loading={loading}
       />
       <AnalyticsTile
-        title="Pending Orders"
+        title="Average order"
+        value={money(avgOrder)}
+        detail={`Across ${totalOrders} ${totalOrders === 1 ? "order" : "orders"}`}
+        icon={ShoppingBag}
+        tone="chart-5"
+        loading={loading}
+      />
+      <AnalyticsTile
+        title="Pending orders"
         value={pendingOrders.toString()}
-        change="Requires attention"
-        icon={<Clock className="h-5 w-5" />}
-        gradient="from-orange-500 to-red-600"
-        bgGradient="from-orange-50 to-red-50"
-        trend="up"
-      />
-      <AnalyticsTile
-        title="Today's Revenue"
-        value={`$${todayRevenue.toFixed(2)}`}
-        change="Real-time data"
-        icon={<TrendingUp className="h-5 w-5" />}
-        gradient="from-purple-500 to-violet-600"
-        bgGradient="from-purple-50 to-violet-50"
-        trend="up"
+        detail={pendingOrders > 0 ? "Waiting for confirmation" : "All caught up"}
+        icon={Clock}
+        tone="chart-2"
+        emphasis={pendingOrders > 0}
+        loading={loading}
       />
     </div>
   );
 };
 
-interface AnalyticsTileProps {
-  title: string;
-  value: string;
-  change: string;
-  icon: React.ReactNode;
-  gradient: string;
-  bgGradient: string;
-  trend: "up" | "down" | "neutral";
-}
+type Tone = "chart-1" | "chart-2" | "chart-3" | "chart-5";
+
+const toneClasses: Record<Tone, string> = {
+  "chart-1": "bg-chart-1/10 text-chart-1",
+  "chart-2": "bg-chart-2/10 text-chart-2",
+  "chart-3": "bg-chart-3/10 text-chart-3",
+  "chart-5": "bg-chart-5/10 text-chart-5",
+};
 
 const AnalyticsTile = ({
-  icon,
+  icon: Icon,
   title,
   value,
-  change,
-  gradient,
-  bgGradient,
-  trend,
-}: AnalyticsTileProps) => {
-  return (
-    <Card
+  detail,
+  tone,
+  emphasis,
+  loading,
+}: {
+  title: string;
+  value: string;
+  detail: string;
+  icon: React.ElementType;
+  tone: Tone;
+  emphasis?: boolean;
+  loading?: boolean;
+}) => (
+  <Card
+    className={cn(
+      "p-5 transition-shadow hover:shadow-elevated",
+      emphasis && "border-highlight/40 ring-1 ring-highlight/20",
+    )}
+  >
+    <div className="flex items-start justify-between gap-3">
+      <p className="text-sm font-medium text-muted-foreground">{title}</p>
+      <span
+        className={cn(
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+          toneClasses[tone],
+        )}
+      >
+        <Icon className="h-5 w-5" aria-hidden />
+      </span>
+    </div>
+    {loading ? (
+      <div className="mt-2 h-8 w-28 animate-pulse rounded-md bg-muted" />
+    ) : (
+      <p className="mt-1 text-[28px] font-bold leading-tight tracking-tight tabular-nums text-foreground">
+        {value}
+      </p>
+    )}
+    <p
       className={cn(
-        "p-6 border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1",
-        `bg-gradient-to-br ${bgGradient}`
+        "mt-2 text-xs font-medium",
+        emphasis ? "text-highlight" : "text-muted-foreground",
       )}
     >
-      <div className="flex items-center justify-between">
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
-          <div className="flex items-center space-x-1">
-            {trend === "up" ? (
-              <TrendingUp className="h-3 w-3 text-green-500" />
-            ) : trend === "down" ? (
-              <TrendingDown className="h-3 w-3 text-red-500" />
-            ) : (
-              <Activity className="h-3 w-3 text-gray-500" />
-            )}
-            <span
-              className={cn(
-                "text-xs font-medium",
-                trend === "up"
-                  ? "text-green-600"
-                  : trend === "down"
-                  ? "text-red-600"
-                  : "text-gray-600"
-              )}
-            >
-              {change}
-            </span>
-          </div>
-        </div>
-        <div
-          className={cn(
-            "p-3 rounded-xl shadow-md",
-            `bg-gradient-to-br ${gradient}`
-          )}
-        >
-          <div className="text-white">{icon}</div>
-        </div>
-      </div>
-    </Card>
-  );
-};
+      {detail}
+    </p>
+  </Card>
+);

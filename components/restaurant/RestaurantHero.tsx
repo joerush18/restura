@@ -1,19 +1,14 @@
-"use client";
-
 import { Business } from "@prisma/client";
-import React, { useState, useEffect } from "react";
-import { Button } from "@restura/components/ui/button";
+import React from "react";
 import {
-  Star,
+  CalendarDays,
   Clock,
   MapPin,
   Phone,
-  ShoppingCart,
-  Calendar,
-  Sparkles,
-  Heart,
+  ShoppingBag,
+  Star,
+  UtensilsCrossed,
 } from "lucide-react";
-import BookingModal from "./BookingModal";
 
 interface RestaurantHeroProps {
   business: Business & {
@@ -34,206 +29,167 @@ const RestaurantHero = ({
   averageRating,
   totalReviews,
 }: RestaurantHeroProps) => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  // Get today's availability
   const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const todayAvailability = business.availabilities?.find(
     (availability: any) =>
-      availability.day.toLowerCase() === today.toLowerCase()
+      availability.day.toLowerCase() === today.toLowerCase(),
   );
 
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
+  const stats = [
+    { label: "Happy customers", value: happyCustomers.toLocaleString() },
+    { label: "Menu items", value: menuItems.toLocaleString() },
+    {
+      label: yearsExperience === 1 ? "Year serving" : "Years serving",
+      value: `${yearsExperience}`,
+    },
+  ];
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Minimal Background */}
-      <div className="absolute inset-0">
-        {/* Primary Background */}
+    <section className="relative isolate overflow-hidden bg-[#0B1220]">
+      {/* Backdrop: the restaurant's own image, heavily dimmed for legible text */}
+      {business.logo ? (
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: business.logo
-              ? `url(${business.logo})`
-              : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          }}
-        >
-          {/* Clean Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/80"></div>
-        </div>
+          className="absolute inset-0 -z-10 scale-110 bg-cover bg-center opacity-40 blur-sm"
+          style={{ backgroundImage: `url(${business.logo})` }}
+          aria-hidden
+        />
+      ) : null}
+      <div
+        className="absolute inset-0 -z-10 bg-gradient-to-br from-[#0B1220] via-[#0B1220]/90 to-primary/40"
+        aria-hidden
+      />
 
-        {/* Subtle Particles */}
-        <div className="absolute inset-0">
-          {[...Array(8)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white/15 rounded-full animate-pulse"
-              style={{
-                left: `${15 + Math.random() * 70}%`,
-                top: `${15 + Math.random() * 70}%`,
-                animationDelay: `${Math.random() * 3}s`,
-                animationDuration: `${4 + Math.random() * 2}s`,
-              }}
-            />
-          ))}
-        </div>
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-32 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:px-8 lg:pb-28 lg:pt-40">
+        {/* Copy */}
+        <div className="animate-fade-in-up text-white">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/90 backdrop-blur">
+            <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden />
+            {business.type || "Restaurant"}
+          </span>
 
-        {/* Minimal Floating Elements */}
-        <div className="absolute top-20 left-10 opacity-15 animate-bounce">
-          <Sparkles className="h-5 w-5 text-white" />
-        </div>
-        <div
-          className="absolute bottom-20 right-10 opacity-15 animate-bounce"
-          style={{ animationDelay: "1.5s" }}
-        >
-          <Star className="h-4 w-4 text-yellow-400" />
-        </div>
-      </div>
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            {business.name || "Restaurant"}
+          </h1>
 
-      {/* Clean Content */}
-      <div className="relative z-10 text-center text-white max-w-5xl mx-auto px-4 py-12">
-        <div
-          className={`space-y-8 transition-all duration-1000 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          {/* Minimal Restaurant Logo */}
-          {business.logo && (
-            <div className="flex justify-center mb-8">
-              <div className="relative group">
-                <div className="absolute inset-0 bg-white/10 rounded-full blur-lg animate-pulse"></div>
-                <img
-                  src={business.logo}
-                  alt={business.name || "Restaurant"}
-                  className="relative h-24 w-24 rounded-full object-cover border-2 border-white/20 shadow-lg backdrop-blur-sm transform group-hover:scale-105 transition-all duration-300"
-                />
-              </div>
-            </div>
+          {business.description && (
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+              {business.description}
+            </p>
           )}
 
-          {/* Clean Restaurant Name */}
-          <div className="space-y-4">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-4 bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
-              {business.name || "Restaurant Name"}
-            </h1>
+          {/* Rating: only real numbers. No reviews yet = say so. */}
+          <div className="mt-6 flex items-center gap-3">
+            {totalReviews > 0 ? (
+              <>
+                <div
+                  className="flex items-center gap-0.5"
+                  aria-label={`Rated ${averageRating.toFixed(1)} out of 5`}
+                >
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star
+                      key={`star-${i + 1}`}
+                      className={`h-4 w-4 ${
+                        i < Math.round(averageRating)
+                          ? "fill-amber-400 text-amber-400"
+                          : "text-white/30"
+                      }`}
+                      aria-hidden
+                    />
+                  ))}
+                </div>
+                <span className="font-semibold">{averageRating.toFixed(1)}</span>
+                <a
+                  href="#reviews"
+                  className="text-sm text-white/70 underline-offset-4 hover:text-white hover:underline"
+                >
+                  {totalReviews} {totalReviews === 1 ? "review" : "reviews"}
+                </a>
+              </>
+            ) : (
+              <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white/85">
+                New on Restura
+              </span>
+            )}
+          </div>
 
-            {/* Minimal Restaurant Type */}
-            <div className="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
-              <Sparkles className="h-4 w-4 mr-2 text-yellow-400" />
-              <p className="text-white font-medium">
-                {business.type || "Restaurant"}
-              </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#menu"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-base font-semibold text-primary-foreground shadow-elevated transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+            >
+              <ShoppingBag className="h-5 w-5" aria-hidden />
+              Order now
+            </a>
+            <a
+              href="#tables"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-base font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <CalendarDays className="h-5 w-5" aria-hidden />
+              Book a table
+            </a>
+          </div>
+        </div>
+
+        {/* Info card */}
+        <div className="animate-fade-in-up rounded-3xl border border-white/10 bg-white/[0.06] p-6 text-white shadow-elevated backdrop-blur-md [animation-delay:150ms] sm:p-8">
+          <div className="flex items-center gap-4">
+            {business.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={business.logo}
+                alt=""
+                className="h-16 w-16 rounded-2xl object-cover ring-2 ring-white/15"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground">
+                {(business.name || "R").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-lg font-bold">{business.name}</p>
+              {todayAvailability ? (
+                <p className="mt-0.5 flex items-center gap-1.5 text-sm text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+                  Open today {todayAvailability.start} – {todayAvailability.end}
+                </p>
+              ) : (
+                <p className="mt-0.5 text-sm text-white/60">Hours not listed for today</p>
+              )}
             </div>
           </div>
 
-          {/* Clean Description */}
-          {business.description && (
-            <div className="max-w-2xl mx-auto mt-6">
-              <p className="text-lg text-gray-200 leading-relaxed">
-                {business.description}
-              </p>
-            </div>
-          )}
-
-          {/* Minimal Quick Info */}
-          <div className="flex flex-wrap justify-center items-center gap-3 text-sm mt-6">
-            {business.phone && (
-              <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-sm px-3 py-2 rounded-full">
-                <Phone className="h-4 w-4 text-yellow-400" />
-                <span className="text-white">{business.phone}</span>
-              </div>
-            )}
+          <ul className="mt-6 space-y-3 text-sm">
             {business.address && (
-              <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-sm px-3 py-2 rounded-full">
-                <MapPin className="h-4 w-4 text-yellow-400" />
-                <span className="text-white max-w-40 truncate">
-                  {business.address}
-                </span>
-              </div>
+              <li className="flex items-start gap-3 text-white/80">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/50" aria-hidden />
+                <span>{business.address}</span>
+              </li>
+            )}
+            {business.phone && (
+              <li className="flex items-center gap-3 text-white/80">
+                <Phone className="h-4 w-4 shrink-0 text-white/50" aria-hidden />
+                <a href={`tel:${business.phone}`} className="hover:text-white">
+                  {business.phone}
+                </a>
+              </li>
             )}
             {todayAvailability && (
-              <div className="flex items-center space-x-2 bg-green-500/20 backdrop-blur-sm px-3 py-2 rounded-full">
-                <Clock className="h-4 w-4 text-green-400" />
-                <span className="text-green-100">
-                  Open {todayAvailability.start} - {todayAvailability.end}
-                </span>
-              </div>
+              <li className="flex items-center gap-3 text-white/80">
+                <Clock className="h-4 w-4 shrink-0 text-white/50" aria-hidden />
+                <span>{today}</span>
+              </li>
             )}
-          </div>
+          </ul>
 
-          {/* Clean Rating */}
-          <div className="flex items-center justify-center space-x-2 mt-6">
-            <div className="flex items-center space-x-1">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-4 w-4 ${
-                    i < Math.round(averageRating)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-yellow-200"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-lg font-semibold text-white ml-2">
-              {averageRating.toFixed(1)}
-            </span>
-            <span className="text-gray-300 text-sm">
-              ({totalReviews} reviews)
-            </span>
-          </div>
-
-          {/* Minimal Stats */}
-          <div className="flex justify-center space-x-8 mt-8">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-white">
-                {happyCustomers}
+          <dl className="mt-6 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.06]">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse px-3 py-4 text-center">
+                <dt className="mt-0.5 text-xs text-white/60">{s.label}</dt>
+                <dd className="text-2xl font-bold tabular-nums">{s.value}</dd>
               </div>
-              <div className="text-gray-300 text-xs">Happy Customers</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-white">{menuItems}</div>
-              <div className="text-gray-300 text-xs">Menu Items</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-white">
-                {yearsExperience}+
-              </div>
-              <div className="text-gray-300 text-xs">Years Experience</div>
-            </div>
-          </div>
-
-          {/* Unified Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-            <Button
-              size="lg"
-              className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-semibold px-8 py-3 text-base rounded-full shadow-lg transform hover:scale-105 transition-all duration-300"
-            >
-              <ShoppingCart className="h-5 w-5 mr-2" />
-              Order Now
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 font-semibold px-8 py-3 text-base rounded-full shadow-lg transform hover:scale-105 transition-all duration-300"
-            >
-              <Calendar className="h-5 w-5 mr-2" />
-              Book Table
-            </Button>
-          </div>
+            ))}
+          </dl>
         </div>
-      </div>
-
-      {/* Minimal Floating Action */}
-      <div className="absolute top-6 right-6 z-20">
-        <Button
-          size="sm"
-          className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-full p-2 hover:bg-white/20 transition-all duration-300"
-        >
-          <Heart className="h-4 w-4 text-white" />
-        </Button>
       </div>
     </section>
   );

@@ -1,528 +1,236 @@
 "use client";
 
 import {
-  BarChart3,
-  Calendar,
-  ChefHat,
-  FileImage,
-  FolderOpen,
-  Home,
-  LineChart,
-  MessageSquare,
-  Settings,
-  ShoppingBag,
-  Star,
-  Users,
-  Utensils,
-  Zap,
-  Search,
-  Plus,
-  Bell,
-  TrendingUp,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  Crown,
-  Sparkles,
-  Menu,
-  X,
-  ChevronRight,
-  ChevronDown,
   Palette,
-  Heart,
-  Gift,
-  Target,
-  Award,
-  Coffee,
-  Pizza,
-  IceCream,
-  Wine,
-  Music,
-  Camera,
-  PenTool,
-  BookOpen,
-  Shield,
-  Key,
-  Globe,
-  Wifi,
-  Battery,
-  LayoutDashboard,
-  Receipt,
-  BookOpenCheck,
-  BarChart,
-  Tags,
-  Image as ImageIcon,
+  Activity,
+  BarChart3,
+  Bell,
+  CalendarDays,
+  ExternalLink,
   FileText,
+  Image as ImageIcon,
+  LayoutDashboard,
+  MessageSquare,
+  Receipt,
+  Star,
+  Tags,
   User,
   Users2,
-  Activity,
-  PieChart,
-  LineChart as LineChartIcon,
-  Crown as CrownIcon,
+  UtensilsCrossed,
 } from "lucide-react";
-import React, { useState, useEffect } from "react";
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@restura/components/ui/accordion";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { cn } from "@restura/lib/utils";
 import Image from "next/image";
-import "@restura/components/styles/customize.css";
-import { Business } from "@prisma/client";
-import { Sidebar, SidebarContent, SidebarHeader } from "../ui/sidebar";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Input } from "../ui/input";
-import CreateMenuForm from "@restura/components/dashboard/menu/CreateMenuForm";
-import { Modal } from "@restura/components/ui/modal";
-import prismadb from "@restura/lib/prismadb";
-import { useRouter } from "next/navigation";
-import { getOrdersByBusiness } from "@restura/actions/order/action";
-import { OrderStatus } from "@prisma/client";
+import { usePathname } from "next/navigation";
+import { Business, OrderStatus } from "@prisma/client";
+
+import { cn } from "@restura/lib/utils";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+} from "@restura/components/ui/sidebar";
+import { getOrdersByBusiness } from "@restura/services/order.service";
 
 interface NavigationItem {
   label: string;
-  href?: string;
-  icon?: React.ReactNode;
-  children?: NavigationItem[];
-  badge?: string;
+  href: string;
+  icon: React.ElementType;
+  /** Extra path segments that should also mark this item active */
+  matches?: string[];
+  count?: number;
   notification?: boolean;
-  iconGradient?: string;
   premium?: boolean;
 }
 
-interface Order {
-  id: string;
-  orderNumber: string;
-  status: OrderStatus;
-  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
-  subtotal: number;
-  deliveryCharge: number;
-  total: number;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  deliveryAddress?: string;
-  deliveryInstructions?: string;
-  createdAt: Date;
-  orderItems: Array<{
-    id: string;
-    quantity: number;
-    price: number;
-    total: number;
-    menu: {
-      id: string;
-      title: string;
-      price: string;
-    };
-  }>;
+interface NavigationGroup {
+  label: string;
+  items: NavigationItem[];
 }
 
 const NavigationSidebar = ({ business }: { business: Business }) => {
   const businessId = business.id;
-  const router = useRouter();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pendingOrders, setPendingOrders] = useState(0);
 
-  // Debug: log businessId and orders in sidebar
-  // Debug logging removed for production
-
-  // Fetch orders for real-time data
   useEffect(() => {
-    const fetchOrders = async () => {
-      if (!businessId) return;
-
-      try {
-        setLoading(true);
-        const fetchedOrders = await getOrdersByBusiness(businessId);
-        setOrders(fetchedOrders as Order[]);
-      } catch (error) {
-        // Error handled silently in sidebar to avoid disrupting navigation
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrders();
+    if (!businessId) return;
+    getOrdersByBusiness(businessId)
+      .then((orders) =>
+        setPendingOrders(
+          orders.filter((order) => order.status === OrderStatus.PENDING)
+            .length,
+        ),
+      )
+      .catch(() => {
+        // Errors are ignored here so a failed count never breaks navigation
+      });
   }, [businessId]);
 
-  // Calculate real statistics
-  const pendingOrders = orders.filter(
-    (order) => order.status === "PENDING"
-  ).length;
-  const todayOrders = orders.filter((order) => {
-    const orderDate = new Date(order.createdAt);
-    const today = new Date();
-    return orderDate.toDateString() === today.toDateString();
-  }).length;
-
-  // Create dynamic nav items with real data
-  const getNavItems = (): NavigationItem[] => [
+  const groups: NavigationGroup[] = [
     {
-      label: "Dashboard",
-      href: "",
-      icon: <LayoutDashboard className="h-5 w-5" />,
-      iconGradient: "from-blue-500 to-indigo-600",
-    },
-    {
-      label: "Table Status",
-      href: "table-status",
-      icon: <Activity className="h-5 w-5" />,
-      iconGradient: "from-orange-500 to-red-600",
-    },
-    {
-      label: "Orders",
-      href: "orders",
-      icon: <Receipt className="h-5 w-5" />,
-      notification: pendingOrders > 0,
-      iconGradient: "from-green-500 to-emerald-600",
-    },
-    {
-      label: "Bookings",
-      href: "bookings",
-      icon: <Calendar className="h-5 w-5" />,
-      iconGradient: "from-purple-500 to-violet-600",
-    },
-    {
-      label: "Reviews",
-      href: "reviews",
-      icon: <Star className="h-5 w-5" />,
-      iconGradient: "from-yellow-500 to-orange-500",
-    },
-    {
-      label: "Messages",
-      href: "messages",
-      icon: <MessageSquare className="h-5 w-5" />,
-      notification: false,
-      iconGradient: "from-purple-500 to-pink-600",
-      premium: true,
-    },
-    {
-      label: "Notifications",
-      href: "notifications",
-      icon: <Bell className="h-5 w-5" />,
-      notification: pendingOrders > 0,
-      iconGradient: "from-orange-500 to-red-500",
-    },
-    {
-      label: "Analytics",
-      href: "analytics",
-      icon: <BarChart className="h-5 w-5" />,
-      iconGradient: "from-cyan-500 to-blue-600",
-      premium: true,
-    },
-    {
-      label: "Content",
-      href: "contents",
-      icon: <Palette className="h-5 w-5" />,
-      iconGradient: "from-pink-500 to-rose-600",
-      children: [
+      label: "Overview",
+      items: [
+        { label: "Dashboard", href: "", icon: LayoutDashboard },
         {
-          label: "Categories",
-          href: "categories",
-          icon: <Tags className="h-4 w-4" />,
-          iconGradient: "from-orange-500 to-red-500",
-        },
-        {
-          label: "Menues",
-          href: "menues",
-          icon: <Utensils className="h-4 w-4" />,
-          iconGradient: "from-green-500 to-teal-500",
-        },
-        {
-          label: "Gallery",
-          href: "gallery",
-          icon: <ImageIcon className="h-4 w-4" />,
-          iconGradient: "from-purple-500 to-indigo-500",
-          premium: true,
-        },
-        {
-          label: "Blogs",
-          href: "blogs",
-          icon: <FileText className="h-4 w-4" />,
-          iconGradient: "from-blue-500 to-cyan-500",
+          label: "Analytics",
+          href: "analytics",
+          icon: BarChart3,
           premium: true,
         },
       ],
     },
     {
-      label: "Settings",
-      href: "",
-      icon: <Settings className="h-5 w-5" />,
-      iconGradient: "from-gray-600 to-gray-700",
-      children: [
+      label: "Operations",
+      items: [
         {
-          label: "Profile",
-          icon: <User className="h-4 w-4" />,
-          href: "profile",
-          iconGradient: "from-blue-500 to-indigo-500",
+          label: "Orders",
+          href: "orders",
+          icon: Receipt,
+          count: pendingOrders,
+        },
+        { label: "Table Status", href: "table-status", icon: Activity },
+        { label: "Bookings", href: "bookings", icon: CalendarDays },
+        { label: "Reviews", href: "reviews", icon: Star },
+      ],
+    },
+    {
+      label: "Communication",
+      items: [
+        {
+          label: "Notifications",
+          href: "notifications",
+          icon: Bell,
+          notification: pendingOrders > 0,
         },
         {
-          label: "User and teams",
-          icon: <Users2 className="h-4 w-4" />,
+          label: "Messages",
+          href: "messages",
+          icon: MessageSquare,
+          premium: true,
+        },
+      ],
+    },
+    {
+      label: "Content",
+      items: [
+        { label: "Categories", href: "categories", icon: Tags },
+        {
+          label: "Menus",
+          href: "menues",
+          icon: UtensilsCrossed,
+          matches: ["create_menu"],
+        },
+        { label: "Gallery", href: "gallery", icon: ImageIcon, premium: true },
+        { label: "Blogs", href: "blogs", icon: FileText, premium: true },
+      ],
+    },
+    {
+      label: "Settings",
+      items: [
+        { label: "Profile", href: "profile", icon: User },
+        { label: "Appearance", href: "settings", icon: Palette },
+        {
+          label: "Users & teams",
           href: "roles",
-          iconGradient: "from-yellow-500 to-orange-500",
+          icon: Users2,
           premium: true,
         },
       ],
     },
   ];
 
-  const navItems = getNavItems();
-
   return (
-    <Sidebar className="border-r border-gray-200 bg-white shadow-lg">
-      <SidebarHeader>
-        <div className="px-6 py-6 border-b border-gray-100 bg-white">
-          <div className="flex items-center space-x-3">
-            {business.logo ? (
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full blur-sm"></div>
-                <Image
-                  src={business.logo}
-                  alt={business.name || "Restaurant"}
-                  width={48}
-                  height={48}
-                  className="relative h-12 w-12 rounded-full object-cover border-2 border-white shadow-lg"
-                />
-              </div>
-            ) : (
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full blur-sm"></div>
-                <div className="relative h-12 w-12 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center border-2 border-white shadow-lg">
-                  <span className="text-white font-bold text-lg">
-                    {(business.name || "R").charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-semibold text-gray-900 truncate">
-                {business.name || "Restaurant"}
-              </h2>
-              <p className="text-sm text-gray-500 truncate">
-                {business.address || "Restaurant Dashboard"}
-              </p>
+    <Sidebar className="border-r border-sidebar-border bg-sidebar">
+      <SidebarHeader className="gap-4 px-4 pb-2 pt-5">
+        {/* Brand */}
+        <Link
+          href={`/${businessId}`}
+          className="flex items-center gap-2.5 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft">
+            <UtensilsCrossed className="h-5 w-5" aria-hidden />
+          </span>
+          <span className="text-lg font-extrabold tracking-tight text-sidebar-foreground">
+            Restura
+          </span>
+        </Link>
+
+        {/* Current restaurant */}
+        <div className="flex items-center gap-3 rounded-xl border border-sidebar-border bg-background/60 p-2.5">
+          {business.logo ? (
+            <Image
+              src={business.logo}
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-lg object-cover"
+            />
+          ) : (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground">
+              {(business.name || "R").charAt(0).toUpperCase()}
             </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-sidebar-foreground">
+              {business.name || "Restaurant"}
+            </p>
+            <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-success"
+                aria-hidden
+              />
+              Online
+            </p>
           </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
-        <div className="py-6 px-4 space-y-6">
-          {/* Quick Actions */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Quick Actions
-              </h3>
+      <SidebarContent className="px-3 py-2">
+        <nav aria-label="Dashboard" className="space-y-5">
+          {groups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                {group.label}
+              </p>
+              <ul className="space-y-0.5">
+                {group.items.map((item) => (
+                  <li key={item.label}>
+                    <NavLink item={item} businessId={businessId} />
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                size="sm"
-                className="h-8 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-sm"
-              >
-                <Plus className="h-3 w-3 mr-1" />
-                New Order
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-8 border-gray-200 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white hover:border-transparent transition-all duration-200"
-                onClick={() => router.push(`/${businessId}/create_menu`)}
-              >
-                <ChefHat className="h-3 w-3 mr-1" />
-                Add Menu
-              </Button>
-            </div>
-          </div>
-
-          {/* Navigation */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Navigation
-              </h3>
-            </div>
-            <Accordion
-              type="single"
-              className="w-full space-y-1"
-              collapsible
-              defaultValue="navItem_0_Dashboard"
-            >
-              {navItems.map((item, index) => {
-                if (item.children) {
-                  return (
-                    <NavItem
-                      businessId={businessId}
-                      index={index}
-                      item={item}
-                      key={`navItems_${index}_${item.label}`}
-                    />
-                  );
-                }
-                return (
-                  <NoChildrenNavItem
-                    businessId={businessId}
-                    item={item}
-                    key={`navItems_${index}_${item.label}`}
-                  />
-                );
-              })}
-            </Accordion>
-          </div>
-
-          {/* System Status */}
-          <div className="space-y-3 pt-6 border-t border-gray-100">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Status
-              </h3>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
-                <div className="flex items-center space-x-2">
-                  <div className="p-1 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full">
-                    <CheckCircle className="h-3 w-3 text-white" />
-                  </div>
-                  <span className="text-xs font-medium text-green-700">
-                    System Online
-                  </span>
-                </div>
-                <Badge
-                  variant="secondary"
-                  className="bg-green-100 text-green-700 text-xs border-green-200"
-                >
-                  Active
-                </Badge>
-              </div>
-            </div>
-          </div>
-        </div>
+          ))}
+        </nav>
       </SidebarContent>
+
+      <SidebarFooter className="p-4">
+        <a
+          href={`/restaurant/${businessId}`}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-3 rounded-xl bg-primary p-3.5 text-primary-foreground shadow-soft transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Your public page</p>
+            <p className="truncate text-xs text-primary-foreground/80">
+              See what customers see
+            </p>
+          </div>
+          <ExternalLink
+            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </a>
+      </SidebarFooter>
     </Sidebar>
   );
 };
 
 export default NavigationSidebar;
 
-const NavItem = ({
-  item,
-  index,
-  businessId,
-}: {
-  item: NavigationItem;
-  index: number;
-  businessId: string;
-}) => {
-  const pathName = usePathname();
-  const pathSegments = pathName.split("/");
-  const currentPath = pathSegments[2] ?? "";
-
-  // Check if any child item is active
-  const hasActiveChild = item.children?.some((child) => {
-    if (child.children) {
-      return child.children.some(
-        (grandChild) => grandChild.href === currentPath
-      );
-    }
-    return child.href === currentPath;
-  });
-
-  const isParentActive = hasActiveChild;
-
-  return (
-    <AccordionItem
-      value={`navItem_${index}_${item.label}`}
-      className="border-none"
-    >
-      <AccordionTrigger
-        className={cn(
-          "px-3 py-2.5 rounded-lg hover:bg-gray-100 border border-transparent hover:border-gray-200 flex items-center transition-all duration-200 group",
-          item.premium && "opacity-60 cursor-not-allowed",
-          isParentActive &&
-            "bg-gradient-to-r from-primary to-primary/90 text-white shadow-md [&>svg]:text-white"
-        )}
-      >
-        <div className="flex items-center space-x-3 flex-1">
-          <div
-            className={cn(
-              "p-2 rounded-lg transition-all duration-200",
-              isParentActive
-                ? "bg-white/20 shadow-md"
-                : item.iconGradient
-                ? `bg-gradient-to-br ${item.iconGradient} shadow-md`
-                : "bg-primary/10 group-hover:bg-primary/20"
-            )}
-          >
-            <div className={isParentActive ? "text-white" : "text-white"}>
-              {item.icon}
-            </div>
-          </div>
-          <div className="flex items-center space-x-2">
-            <p
-              className={cn(
-                "font-medium text-sm",
-                isParentActive
-                  ? "text-white"
-                  : "text-gray-700 group-hover:text-gray-900"
-              )}
-            >
-              {item.label}
-            </p>
-            {item.premium && <CrownIcon className="h-3 w-3 text-yellow-500" />}
-          </div>
-          {item.badge && (
-            <Badge
-              variant="secondary"
-              className={cn(
-                "ml-auto text-xs",
-                isParentActive
-                  ? "bg-white/20 text-white"
-                  : "bg-gradient-to-r from-gray-100 to-gray-200"
-              )}
-            >
-              {item.badge}
-            </Badge>
-          )}
-          {item.notification && (
-            <div className="ml-auto w-2 h-2 bg-gradient-to-r from-red-500 to-pink-500 rounded-full animate-pulse"></div>
-          )}
-        </div>
-      </AccordionTrigger>
-      {item.children ? (
-        <AccordionContent className="px-2 pt-1 space-y-1">
-          {item?.children.map((child, childIndex) => {
-            if (child.children) {
-              return (
-                <NavItem
-                  businessId={businessId}
-                  index={childIndex}
-                  item={child}
-                  key={`${childIndex}_${child.label}_${childIndex}`}
-                />
-              );
-            }
-            return (
-              <NoChildrenNavItem
-                businessId={businessId}
-                item={child}
-                key={`navItems_${childIndex}_${child.label}`}
-              />
-            );
-          })}
-        </AccordionContent>
-      ) : null}
-    </AccordionItem>
-  );
-};
-
-const NoChildrenNavItem = ({
+const NavLink = ({
   item,
   businessId,
 }: {
@@ -530,63 +238,67 @@ const NoChildrenNavItem = ({
   businessId: string;
 }) => {
   const pathName = usePathname();
-  const pathSegments = pathName.split("/");
-  const currentPath = pathSegments[2] ?? "";
+  const currentPath = pathName.split("/")[2] ?? "";
   const isActive =
-    currentPath === item.href || (currentPath === "" && item.href === "");
+    currentPath === item.href || !!item.matches?.includes(currentPath);
+  const Icon = item.icon;
+
+  const content = (
+    <>
+      <Icon
+        className={cn(
+          "h-[18px] w-[18px] shrink-0 transition-colors",
+          isActive
+            ? "text-sidebar-accent-foreground"
+            : "text-muted-foreground group-hover:text-sidebar-foreground",
+        )}
+        aria-hidden
+      />
+      <span className="flex-1 truncate">{item.label}</span>
+      {item.premium && (
+        <span className="rounded-md bg-highlight/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-highlight">
+          Pro
+        </span>
+      )}
+      {!!item.count && item.count > 0 && (
+        <span className="min-w-[22px] rounded-full bg-highlight px-1.5 py-0.5 text-center text-[11px] font-bold text-highlight-foreground">
+          {item.count > 99 ? "99+" : item.count}
+        </span>
+      )}
+      {item.notification && (
+        <span className="h-2 w-2 rounded-full bg-destructive" aria-hidden />
+      )}
+    </>
+  );
+
+  const base =
+    "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors";
+
+  if (item.premium) {
+    return (
+      <span
+        aria-disabled="true"
+        title="Available on the Pro plan"
+        className={cn(base, "cursor-not-allowed text-muted-foreground/70")}
+      >
+        {content}
+      </span>
+    );
+  }
 
   return (
     <Link
-      href={item.premium ? "#" : `/${businessId}/${item.href}`}
+      href={`/${businessId}/${item.href}`}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "px-3 py-2.5 rounded-lg flex items-center space-x-3 transition-all duration-200 group relative",
+        base,
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         isActive
-          ? "bg-gradient-to-r from-primary to-primary/90 text-white shadow-md"
-          : "text-gray-600 hover:text-gray-900 hover:bg-gray-100 border border-transparent hover:border-gray-200",
-        item.premium && "opacity-60 cursor-not-allowed pointer-events-none"
+          ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:-left-3 before:top-2 before:h-6 before:w-1 before:rounded-r-full before:bg-sidebar-primary"
+          : "text-sidebar-foreground/75 hover:bg-muted hover:text-sidebar-foreground",
       )}
     >
-      <div
-        className={cn(
-          "p-2 rounded-lg transition-all duration-200",
-          isActive
-            ? "bg-white/20 shadow-md"
-            : item.iconGradient
-            ? `bg-gradient-to-br ${item.iconGradient} shadow-md`
-            : "bg-primary/10 group-hover:bg-primary/20"
-        )}
-      >
-        <div className={isActive ? "text-white" : "text-white"}>
-          {item.icon}
-        </div>
-      </div>
-      <div className="flex items-center space-x-2">
-        <p
-          className={cn(
-            "font-medium text-sm",
-            isActive ? "text-white" : "text-gray-700 group-hover:text-gray-900"
-          )}
-        >
-          {item.label}
-        </p>
-        {item.premium && <CrownIcon className="h-3 w-3 text-yellow-500" />}
-      </div>
-      {item.badge && (
-        <Badge
-          variant="secondary"
-          className={cn(
-            "ml-auto text-xs",
-            isActive
-              ? "bg-white/20 text-white"
-              : "bg-gradient-to-r from-gray-100 to-gray-200"
-          )}
-        >
-          {item.badge}
-        </Badge>
-      )}
-      {item.notification && (
-        <div className="ml-auto w-2 h-2 bg-gradient-to-r from-red-500 to-pink-500 rounded-full animate-pulse"></div>
-      )}
+      {content}
     </Link>
   );
 };

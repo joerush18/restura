@@ -169,7 +169,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         );
       },
       cell: ({ row }) => (
-        <div className="font-mono text-sm text-gray-600">
+        <div className="font-mono text-sm text-muted-foreground">
           #{row.getValue("orderNumber")}
         </div>
       ),
@@ -182,13 +182,13 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         const getOrderTypeColor = (type: string) => {
           switch (type) {
             case "DINE_IN":
-              return "bg-blue-100 text-blue-800";
+              return "border-transparent bg-muted text-foreground";
             case "TAKEAWAY":
-              return "bg-yellow-100 text-yellow-800";
+              return "border-transparent bg-muted text-foreground";
             case "DELIVERY":
-              return "bg-green-100 text-green-800";
+              return "border-transparent bg-muted text-foreground";
             default:
-              return "bg-gray-100 text-gray-800";
+              return "border-transparent bg-muted text-muted-foreground";
           }
         };
         return (
@@ -214,10 +214,12 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       },
       cell: ({ row }) => (
         <div className="space-y-1">
-          <p className="font-medium text-gray-900">
+          <p className="font-medium text-foreground">
             {row.getValue("customerName")}
           </p>
-          <p className="text-xs text-gray-500">{row.original.customerEmail}</p>
+          <p className="text-xs text-muted-foreground">
+            {row.original.customerEmail}
+          </p>
         </div>
       ),
     },
@@ -253,10 +255,10 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       },
       cell: ({ row }) => (
         <div className="space-y-1">
-          <div className="text-sm font-medium text-gray-900">
+          <div className="text-sm font-medium text-foreground">
             {new Date(row.original.createdAt).toLocaleDateString()}
           </div>
-          <div className="text-xs text-gray-500 flex items-center gap-1">
+          <div className="text-xs text-muted-foreground flex items-center gap-1">
             <Clock className="h-3 w-3" />
             {new Date(row.original.createdAt).toLocaleTimeString()}
           </div>
@@ -268,7 +270,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       header: "Items",
       cell: ({ row }) => (
         <div className="flex items-center space-x-2">
-          <Package className="h-4 w-4 text-gray-400" />
+          <Package className="h-4 w-4 text-muted-foreground" />
           <span className="text-sm font-medium">
             {row.original.orderItems.length} items
           </span>
@@ -295,7 +297,6 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       },
       cell: ({ row }) => {
         const total = parseFloat(row.getValue("total"));
-        const subtotal = row.original.subtotal;
         const deliveryCharge = row.original.deliveryCharge;
         const formatted = new Intl.NumberFormat("en-US", {
           style: "currency",
@@ -304,9 +305,9 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
 
         return (
           <div className="text-right">
-            <div className="font-semibold text-gray-900">{formatted}</div>
+            <div className="font-semibold text-foreground">{formatted}</div>
             {deliveryCharge > 0 && (
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-muted-foreground">
                 +${deliveryCharge.toFixed(2)} delivery
               </div>
             )}
@@ -373,40 +374,40 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
   const getStatusIcon = (status: OrderStatus) => {
     switch (status) {
       case "PENDING":
-        return <Clock className="h-4 w-4 text-yellow-500" />;
+        return <Clock className="h-4 w-4 text-warning" />;
       case "CONFIRMED":
-        return <CheckCircle className="h-4 w-4 text-blue-500" />;
+        return <CheckCircle className="h-4 w-4 text-info" />;
       case "PREPARING":
-        return <Package className="h-4 w-4 text-orange-500" />;
+        return <Package className="h-4 w-4 text-primary" />;
       case "READY":
-        return <Truck className="h-4 w-4 text-green-500" />;
+        return <Truck className="h-4 w-4 text-success" />;
       case "DELIVERED":
-        return <CheckCircle className="h-4 w-4 text-green-600" />;
+        return <CheckCircle className="h-4 w-4 text-muted-foreground" />;
       case "CANCELLED":
-        return <XCircle className="h-4 w-4 text-red-500" />;
+        return <XCircle className="h-4 w-4 text-destructive" />;
       default:
-        return <AlertCircle className="h-4 w-4 text-gray-500" />;
+        return <AlertCircle className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
+  // Same colour language as components/custom/StatusBadge
   const getStatusBadge = (status: OrderStatus) => {
     switch (status) {
       case "PENDING":
-        return "bg-yellow-100 text-yellow-700 border-yellow-200";
+        return "border-transparent bg-warning/10 text-warning";
       case "CONFIRMED":
-        return "bg-blue-100 text-blue-700 border-blue-200";
+        return "border-transparent bg-info/10 text-info";
       case "PREPARING":
-        return "bg-orange-100 text-orange-700 border-orange-200";
+        return "border-transparent bg-accent text-accent-foreground";
       case "READY":
-        return "bg-green-100 text-green-700 border-green-200";
-      case "DELIVERED":
-        return "bg-green-100 text-green-700 border-green-200";
+        return "border-transparent bg-success/10 text-success";
       case "CANCELLED":
-        return "bg-red-100 text-red-700 border-red-200";
+        return "border-transparent bg-destructive/10 text-destructive";
       default:
-        return "bg-gray-100 text-gray-700 border-gray-200";
+        return "border-transparent bg-muted text-muted-foreground";
     }
   };
+
 
   const handleViewOrder = (order: Order) => {
     setSelectedOrder(order);
@@ -424,7 +425,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         );
         setIsModalOpen(false);
         setSelectedOrder(null);
-      } catch (error) {
+      } catch {
         showErrorToast("Error", "Failed to update order status");
       }
     }
@@ -439,7 +440,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         <div className="border rounded-lg">
           <div className="p-8 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-2 text-gray-500">Loading orders...</p>
+            <p className="mt-2 text-muted-foreground">Loading orders...</p>
           </div>
         </div>
       </div>
@@ -452,16 +453,16 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search orders..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="pl-10 max-w-sm border-gray-200 focus:border-primary focus:ring-primary/20"
+              className="pl-10 max-w-sm"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px] border-gray-200">
+            <SelectTrigger className="w-[180px] border-border">
               <Filter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
@@ -476,7 +477,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
             </SelectContent>
           </Select>
           <Select value={dateFilter} onValueChange={setDateFilter}>
-            <SelectTrigger className="w-[180px] border-gray-200">
+            <SelectTrigger className="w-[180px] border-border">
               <Calendar className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Filter by date" />
             </SelectTrigger>
@@ -490,7 +491,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="border-gray-200">
+            <Button variant="outline" className="border-border">
               Columns <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -517,20 +518,20 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       </div>
 
       {/* Enhanced Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
         <div className="max-h-[calc(100vh-15rem)] overflow-auto">
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow
                   key={headerGroup.id}
-                  className="bg-gray-50 hover:bg-gray-50"
+                  className="bg-muted hover:bg-muted"
                 >
                   {headerGroup.headers.map((header) => {
                     return (
                       <TableHead
                         key={header.id}
-                        className="font-semibold text-gray-700 py-4"
+                        className="font-semibold text-muted-foreground py-4"
                       >
                         {header.isPlaceholder
                           ? null
@@ -580,7 +581,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
-                    className="hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+                    className="hover:bg-muted/50 transition-colors duration-200 cursor-pointer"
                     onClick={() => handleViewOrder(row.original)}
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -600,8 +601,8 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
                     className="h-24 text-center"
                   >
                     <div className="flex flex-col items-center justify-center py-8">
-                      <Package className="h-8 w-8 text-gray-400 mb-2" />
-                      <p className="text-gray-500">No orders found.</p>
+                      <Package className="h-8 w-8 text-muted-foreground mb-2" />
+                      <p className="text-muted-foreground">No orders found.</p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -613,7 +614,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
 
       {/* Enhanced Pagination */}
       <div className="flex items-center justify-between">
-        <div className="flex-1 text-sm text-gray-600">
+        <div className="flex-1 text-sm text-muted-foreground">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>
@@ -651,7 +652,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
                   <h3 className="text-lg font-semibold">
                     Order #{selectedOrder.orderNumber}
                   </h3>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted-foreground">
                     {new Date(selectedOrder.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -705,11 +706,11 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
                   {selectedOrder.orderItems.map((item) => (
                     <div
                       key={item.id}
-                      className="flex justify-between items-center p-3 bg-gray-50 rounded"
+                      className="flex justify-between items-center p-3 bg-muted rounded-md"
                     >
                       <div>
                         <p className="font-medium">{item.menu.title}</p>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-muted-foreground">
                           {item.quantity} x ${item.price}
                         </p>
                       </div>

@@ -4,11 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@restura/components/ui/button";
 import {
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
 } from "@restura/components/ui/card";
-import { Badge } from "@restura/components/ui/badge";
 import { Input } from "@restura/components/ui/input";
 import { Label } from "@restura/components/ui/label";
 import {
@@ -16,38 +12,17 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@restura/components/ui/dialog";
 import {
   Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from "@restura/components/ui/table";
 import {
-  Calendar,
   Clock,
   Users,
   Plus,
-  Settings,
   CheckCircle,
-  XCircle,
-  Eye,
-  MapPin,
-  TrendingUp,
-  Activity,
-  BarChart3,
-  Receipt,
-  UserCheck,
-  Filter,
-  Search,
-  Bell,
-  Utensils,
   Table as TableIcon,
 } from "lucide-react";
-import { useToast } from "@restura/components/ui/use-toast";
 import {
   showSuccessToast,
   showErrorToast,
@@ -92,7 +67,6 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
     name: "",
     capacity: 4,
   });
-  const { toast } = useToast();
 
   // Fetch real data
   useEffect(() => {
@@ -229,31 +203,11 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
       } else {
         throw new Error("Failed to add table");
       }
-    } catch (error) {
+    } catch {
       showErrorToast("Error", "Failed to add table");
     }
   };
 
-  // Calculate real statistics
-  const availableTables = tableStatuses.filter(
-    (status) => status.status === "AVAILABLE"
-  ).length;
-  const occupiedTables = tableStatuses.filter(
-    (status) => status.status === "OCCUPIED"
-  ).length;
-  const reservedTables = tableStatuses.filter(
-    (status) => status.status === "RESERVED"
-  ).length;
-  const cleaningTables = tableStatuses.filter(
-    (status) => status.status === "CLEANING"
-  ).length;
-  const totalTables = tables.length;
-  const occupancyRate =
-    totalTables > 0 ? Math.round((occupiedTables / totalTables) * 100) : 0;
-
-  // Calculate revenue from occupied tables (mock calculation)
-  const averageRevenuePerTable = 45; // Mock average revenue per occupied table
-  const estimatedRevenue = occupiedTables * averageRevenuePerTable;
 
   if (loading) {
     return (
@@ -268,16 +222,16 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
       {/* Modern Header with Info */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-full text-sm font-medium">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
             <TableIcon className="h-4 w-4" />
             Table Management
           </div>
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
             Restaurant Tables
           </h1>
-          <p className="text-gray-600 mt-2">
+          <p className="text-muted-foreground mt-2">
             Monitor and manage your restaurant table status in real-time. Update
             table availability, track customer occupancy, and manage
             reservations efficiently.
@@ -287,37 +241,39 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 shadow-md">
-            <TableIcon className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+            <TableIcon className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-green-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Total Tables
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-green-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {tables.length}
               </p>
             )}
-            <p className="text-xs text-green-600 mt-1">Active tables</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Active tables
+            </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 shadow-md">
-            <CheckCircle className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+            <CheckCircle className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-blue-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Available Tables
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-blue-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {
                   tableStatuses.filter(
                     (status) => status.status === "AVAILABLE"
@@ -325,51 +281,57 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
                 }
               </p>
             )}
-            <p className="text-xs text-blue-600 mt-1">Ready for customers</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Ready for customers
+            </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-orange-400 to-red-400 shadow-md">
-            <Users className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+            <Users className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-orange-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Occupied Tables
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-orange-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {
                   tableStatuses.filter((status) => status.status === "OCCUPIED")
                     .length
                 }
               </p>
             )}
-            <p className="text-xs text-orange-600 mt-1">Currently serving</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Currently serving
+            </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-purple-400 to-violet-500 shadow-md">
-            <Clock className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chart-3/10 text-chart-3">
+            <Clock className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-purple-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Reserved Tables
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-purple-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {
                   tableStatuses.filter((status) => status.status === "RESERVED")
                     .length
                 }
               </p>
             )}
-            <p className="text-xs text-purple-600 mt-1">Booked for later</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Booked for later
+            </p>
           </div>
         </Card>
       </div>
@@ -382,17 +344,14 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
             subtitle="Monitor and manage your restaurant tables"
             className="mb-0"
           />
-          <Button
-            onClick={openAddModal}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
-          >
+          <Button onClick={openAddModal}>
             <Plus className="h-4 w-4 mr-2" />
             Add Table
           </Button>
         </div>
 
         {/* Visual Table Layout with Plate and Fork Icons */}
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 border border-gray-200">
+        <div className="bg-muted rounded-xl p-8 border border-border">
           {loading ? (
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
               {Array.from({ length: 6 }).map((_, index) => (
@@ -412,27 +371,26 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
                 const isOccupied = status.status === "OCCUPIED";
                 const isReserved = status.status === "RESERVED";
                 const isCleaning = status.status === "CLEANING";
-                const isAvailable = status.status === "AVAILABLE";
 
                 const getTableColor = () => {
                   if (isOccupied)
-                    return "text-red-600 border-red-200 bg-gradient-to-br from-red-50 to-red-100 shadow-red-100";
+                    return "text-destructive border-destructive/20 bg-destructive/5";
                   if (isReserved)
-                    return "text-blue-600 border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 shadow-blue-100";
+                    return "text-chart-3 border-chart-3/20 bg-chart-3/5";
                   if (isCleaning)
-                    return "text-amber-600 border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100 shadow-amber-100";
-                  return "text-emerald-600 border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100 shadow-emerald-100";
+                    return "text-chart-2 border-chart-2/20 bg-chart-2/5";
+                  return "text-primary border-primary/20 bg-primary/5";
                 };
 
                 return (
                   <div
                     key={table.id}
                     onClick={() => openUpdateModal(table)}
-                    className={`group cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-xl ${getTableColor()}`}
+                    className={`group cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-elevated ${getTableColor()}`}
                     title={`${table.name} (${table.capacity} seats) - ${status.status}`}
                   >
                     {/* Modern Table Card */}
-                    <div className="relative overflow-hidden rounded-2xl border-0 p-4 hover:shadow-lg transition-all duration-300 bg-white/80 backdrop-blur-sm w-48">
+                    <div className="relative overflow-hidden rounded-xl border border-border p-4 hover:shadow-soft transition-shadow duration-300 bg-card/80 backdrop-blur-sm w-48">
                       {/* Decorative Corner */}
                       <div className="absolute top-0 right-0 w-8 h-8 bg-gradient-to-bl from-transparent to-current opacity-10 rounded-bl-2xl"></div>
 
@@ -440,12 +398,12 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
                       <div className="flex justify-center mb-3">
                         <div className="relative">
                           {/* Plate Shadow */}
-                          <div className="absolute inset-0 bg-gray-300 rounded-full blur-sm transform scale-110"></div>
+                          <div className="absolute inset-0 bg-muted rounded-full blur-sm transform scale-110"></div>
                           {/* Plate */}
-                          <div className="relative w-16 h-16 rounded-full border-0 flex items-center justify-center bg-gradient-to-br from-white to-gray-50 shadow-lg">
-                            <div className="w-12 h-12 rounded-full border-0 bg-gradient-to-br from-transparent to-current opacity-20"></div>
+                          <div className="relative w-16 h-16 rounded-full flex items-center justify-center bg-card shadow-soft">
+                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-transparent to-current opacity-20"></div>
                             {/* Plate Rim */}
-                            <div className="absolute inset-0 rounded-full border-0 bg-gradient-to-br from-transparent to-current opacity-10"></div>
+                            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-transparent to-current opacity-10"></div>
                           </div>
                         </div>
                       </div>
@@ -466,32 +424,32 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
 
                       {/* Table Details */}
                       <div className="text-center space-y-2">
-                        <div className="text-sm font-semibold text-gray-800">
+                        <div className="text-sm font-semibold text-foreground">
                           {table.name}
                         </div>
-                        <div className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
+                        <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
                           {table.capacity} seats
                         </div>
                         <div
                           className={`text-xs font-bold px-3 py-1 rounded-full ${
                             isOccupied
-                              ? "bg-red-100 text-red-700"
+                              ? "bg-destructive/10 text-destructive"
                               : isReserved
-                              ? "bg-blue-100 text-blue-700"
+                              ? "bg-chart-3/10 text-chart-3"
                               : isCleaning
-                              ? "bg-amber-100 text-amber-700"
-                              : "bg-emerald-100 text-emerald-700"
+                              ? "bg-chart-2/10 text-chart-2"
+                              : "bg-primary/10 text-primary"
                           }`}
                         >
                           {status.status}
                         </div>
                         {status.customerName && (
-                          <div className="text-xs bg-white/70 px-2 py-1 rounded-lg border-0">
+                          <div className="text-xs bg-card/70 px-2 py-1 rounded-lg">
                             👤 {status.customerName}
                           </div>
                         )}
                         {status.startTime && (
-                          <div className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded-lg">
+                          <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-lg">
                             🕒 {status.startTime}
                           </div>
                         )}
@@ -499,14 +457,14 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
 
                       {/* Status Indicator */}
                       <div
-                        className={`absolute top-2 left-2 w-3 h-3 rounded-full border-0 shadow-sm ${
+                        className={`absolute top-2 left-2 w-3 h-3 rounded-full shadow-soft ${
                           isOccupied
-                            ? "bg-red-500 animate-pulse"
+                            ? "bg-destructive animate-pulse"
                             : isReserved
-                            ? "bg-blue-500"
+                            ? "bg-chart-3"
                             : isCleaning
-                            ? "bg-amber-500"
-                            : "bg-emerald-500"
+                            ? "bg-chart-2"
+                            : "bg-primary"
                         }`}
                       ></div>
                     </div>
@@ -520,20 +478,20 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
           <div className="mt-6 flex justify-center">
             <div className="flex items-center gap-4 text-xs">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
-                <span className="text-gray-700">Available</span>
+                <div className="w-3 h-3 bg-primary rounded-full"></div>
+                <span className="text-muted-foreground">Available</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                <span className="text-gray-700">Occupied</span>
+                <div className="w-3 h-3 bg-destructive rounded-full animate-pulse"></div>
+                <span className="text-muted-foreground">Occupied</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                <span className="text-gray-700">Reserved</span>
+                <div className="w-3 h-3 bg-chart-3 rounded-full"></div>
+                <span className="text-muted-foreground">Reserved</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-amber-500 rounded-full"></div>
-                <span className="text-gray-700">Cleaning</span>
+                <div className="w-3 h-3 bg-chart-2 rounded-full"></div>
+                <span className="text-muted-foreground">Cleaning</span>
               </div>
             </div>
           </div>
@@ -549,7 +507,7 @@ const TableStatusPage = ({ params }: { params: { restaurantId: string } }) => {
           <div className="space-y-4">
             <div>
               <Label>Table</Label>
-              <div className="text-sm text-gray-600 mt-1">
+              <div className="text-sm text-muted-foreground mt-1">
                 {selectedTable?.name} ({selectedTable?.capacity} seats)
               </div>
             </div>

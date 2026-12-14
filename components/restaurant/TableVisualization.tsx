@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@restura/components/ui/card";
 import { Badge } from "@restura/components/ui/badge";
-import { Users, Clock, MapPin, CheckCircle, XCircle } from "lucide-react";
+import { Users, Clock, MapPin, XCircle } from "lucide-react";
 
 interface Table {
   id: string;
@@ -94,20 +94,20 @@ const TableVisualization = ({
     const isSuitable = table.capacity >= numberOfGuests;
 
     if (isSelected) {
-      return "bg-blue-500 text-white border-blue-600 shadow-lg";
+      return "bg-[hsl(var(--chart-3))] text-white border-[hsl(var(--chart-3))] shadow-elevated";
     }
 
     if (!isSuitable) {
-      return "bg-gray-400 text-white border-gray-500 opacity-50";
+      return "bg-muted-foreground/40 text-white border-muted-foreground/50 opacity-50";
     }
 
     switch (status) {
       case "occupied":
-        return "bg-red-500 text-white border-red-600";
+        return "bg-destructive text-destructive-foreground border-destructive";
       case "available":
-        return "bg-green-500 text-white border-green-600 hover:shadow-lg";
+        return "bg-primary text-primary-foreground border-primary hover:shadow-elevated";
       default:
-        return "bg-gray-400 text-white border-gray-500";
+        return "bg-muted-foreground/40 text-white border-muted-foreground/50";
     }
   };
 
@@ -145,22 +145,24 @@ const TableVisualization = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Select Your Table</h3>
-        <div className="flex gap-2 text-sm">
+        <h3 className="text-lg font-semibold text-foreground">
+          Select Your Table
+        </h3>
+        <div className="flex gap-2 text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
-            <div className="w-3 h-3 bg-green-500 rounded"></div>
+            <div className="w-3 h-3 bg-primary rounded"></div>
             <span>Available</span>
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-3 h-3 bg-red-500 rounded"></div>
+            <div className="w-3 h-3 bg-destructive rounded"></div>
             <span>Occupied</span>
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-3 h-3 bg-blue-500 rounded"></div>
+            <div className="w-3 h-3 bg-[hsl(var(--chart-3))] rounded"></div>
             <span>Selected</span>
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-3 h-3 bg-gray-400 rounded"></div>
+            <div className="w-3 h-3 bg-muted-foreground/40 rounded"></div>
             <span>Too Small</span>
           </div>
         </div>
@@ -168,51 +170,51 @@ const TableVisualization = ({
 
       {/* Availability Summary */}
       <div className="grid grid-cols-4 gap-4">
-        <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+        <Card className="bg-primary/5 border-primary/20">
           <CardContent className="p-3 text-center">
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-2xl font-bold text-primary">
               {getAvailableTables().length}
             </div>
-            <div className="text-xs text-green-700 font-medium">
+            <div className="text-xs text-primary font-medium">
               Available Tables
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200">
+        <Card className="bg-destructive/5 border-destructive/20">
           <CardContent className="p-3 text-center">
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-bold text-destructive">
               {getOccupiedTables().length}
             </div>
-            <div className="text-xs text-red-700 font-medium">
+            <div className="text-xs text-destructive font-medium">
               Occupied Tables
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+        <Card className="bg-[hsl(var(--chart-3))]/5 border-[hsl(var(--chart-3))]/20">
           <CardContent className="p-3 text-center">
-            <div className="text-2xl font-bold text-blue-600">
+            <div className="text-2xl font-bold text-[hsl(var(--chart-3))]">
               {getAvailableCapacity()}
             </div>
-            <div className="text-xs text-blue-700 font-medium">
+            <div className="text-xs text-[hsl(var(--chart-3))] font-medium">
               Available Seats
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+        <Card className="bg-[hsl(var(--chart-5))]/5 border-[hsl(var(--chart-5))]/20">
           <CardContent className="p-3 text-center">
-            <div className="text-2xl font-bold text-purple-600">
+            <div className="text-2xl font-bold text-[hsl(var(--chart-5))]">
               {getTotalCapacity()}
             </div>
-            <div className="text-xs text-purple-700 font-medium">
+            <div className="text-xs text-[hsl(var(--chart-5))] font-medium">
               Total Capacity
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="relative w-full h-96 bg-gradient-to-b from-gray-50 to-gray-100 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden">
+      <div className="relative w-full h-96 bg-muted rounded-lg border-2 border-dashed border-border overflow-hidden">
         {/* Restaurant Layout Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-green-50 to-emerald-50 opacity-50"></div>
+        <div className="absolute inset-0 bg-primary/5"></div>
 
         {/* Tables with better positioning */}
         {tables.map((table) => {
@@ -251,48 +253,54 @@ const TableVisualization = ({
         })}
 
         {/* Restaurant Features */}
-        <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg p-3">
+        <div className="absolute bottom-4 left-4 bg-card/80 backdrop-blur-sm rounded-lg p-3">
           <div className="flex items-center gap-2 text-sm">
-            <MapPin className="h-4 w-4 text-gray-600" />
-            <span className="font-medium">Restaurant Layout</span>
+            <MapPin className="h-4 w-4 text-muted-foreground" />
+            <span className="font-medium text-foreground">
+              Restaurant Layout
+            </span>
           </div>
         </div>
 
         {/* Time Display */}
-        <div className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm rounded-lg p-3">
+        <div className="absolute top-4 right-4 bg-card/80 backdrop-blur-sm rounded-lg p-3">
           <div className="flex items-center gap-2 text-sm">
-            <Clock className="h-4 w-4 text-gray-600" />
-            <span className="font-medium">{selectedTime}</span>
+            <Clock className="h-4 w-4 text-muted-foreground" />
+            <span className="font-medium text-foreground">{selectedTime}</span>
           </div>
         </div>
 
         {/* Guest Count Display */}
-        <div className="absolute top-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg p-3">
+        <div className="absolute top-4 left-4 bg-card/80 backdrop-blur-sm rounded-lg p-3">
           <div className="flex items-center gap-2 text-sm">
-            <Users className="h-4 w-4 text-gray-600" />
-            <span className="font-medium">{numberOfGuests} Guests</span>
+            <Users className="h-4 w-4 text-muted-foreground" />
+            <span className="font-medium text-foreground">
+              {numberOfGuests} Guests
+            </span>
           </div>
         </div>
       </div>
 
       {/* Table Information */}
       {selectedTable && (
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+        <Card className="bg-[hsl(var(--chart-3))]/5 border-[hsl(var(--chart-3))]/20">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-semibold text-blue-900">
+                <h4 className="font-semibold text-[hsl(var(--chart-3))]">
                   {selectedTable.name}
                 </h4>
-                <p className="text-sm text-blue-700">
+                <p className="text-sm text-[hsl(var(--chart-3))]">
                   {selectedTable.capacity}{" "}
                   {selectedTable.capacity === 1 ? "seat" : "seats"} available
                 </p>
-                <p className="text-xs text-blue-600 mt-1">
+                <p className="text-xs text-[hsl(var(--chart-3))] mt-1">
                   Perfect for your party of {numberOfGuests}
                 </p>
               </div>
-              <Badge className="bg-blue-100 text-blue-800">Selected</Badge>
+              <Badge className="bg-[hsl(var(--chart-3))]/10 text-[hsl(var(--chart-3))]">
+                Selected
+              </Badge>
             </div>
           </CardContent>
         </Card>
@@ -300,15 +308,15 @@ const TableVisualization = ({
 
       {/* No suitable tables message */}
       {getAvailableTables().length === 0 && tables.length > 0 && (
-        <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+        <Card className="bg-[hsl(var(--chart-2))]/10 border-[hsl(var(--chart-2))]/30">
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <XCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+              <XCircle className="h-5 w-5 text-[hsl(var(--chart-2))] mt-0.5" />
               <div>
-                <h4 className="font-semibold text-yellow-800">
+                <h4 className="font-semibold text-[hsl(var(--chart-2))]">
                   No Suitable Tables Available
                 </h4>
-                <p className="text-sm text-yellow-700 mt-1">
+                <p className="text-sm text-foreground mt-1">
                   All available tables are too small for your party of{" "}
                   {numberOfGuests}. Please try a different time or contact us
                   for special arrangements.

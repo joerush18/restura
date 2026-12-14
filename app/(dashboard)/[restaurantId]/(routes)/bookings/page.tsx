@@ -4,14 +4,12 @@ import { useEffect, useState } from "react";
 import BookingTable from "@restura/components/dashboard/bookings/BookingTable";
 import {
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
 } from "@restura/components/ui/card";
 import { Skeleton } from "@restura/components/ui/skeleton";
-import { Calendar, CheckCircle, AlertCircle, Clock, Users } from "lucide-react";
+import { Calendar, CheckCircle, AlertCircle, Users } from "lucide-react";
 import useBusiness from "@restura/hooks/useBusiness";
 import { showBookingNotification } from "@restura/lib/utils/toast-utils";
+import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
 
 interface Booking {
   id: string;
@@ -61,12 +59,12 @@ const BookingsPage = () => {
         }
         setBookings(fetchedBookings as Booking[]);
         setLoading(false);
-      } catch (error) {
+      } catch {
         setLoading(false);
       }
     };
 
-    const interval: NodeJS.Timeout = setInterval(fetchBookings, 5000);
+    const interval: NodeJS.Timeout = setInterval(fetchBookings, POLL_INTERVAL_MS);
     fetchBookings();
     return () => clearInterval(interval);
   }, [businessId, lastBookingId]);
@@ -101,16 +99,16 @@ const BookingsPage = () => {
       {/* Modern Header with Info */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-2 rounded-full text-sm font-medium">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
             <Calendar className="h-4 w-4" />
             Booking Management
           </div>
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
             Restaurant Bookings
           </h1>
-          <p className="text-gray-600 mt-2">
+          <p className="text-muted-foreground mt-2">
             Manage customer reservations, track booking status, and ensure
             smooth dining experiences. Monitor real-time booking updates and
             customer preferences.
@@ -120,81 +118,85 @@ const BookingsPage = () => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 shadow-md">
-            <Calendar className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+            <Calendar className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-green-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Today&apos;s Bookings
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-green-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {todayBookings.length}
               </p>
             )}
-            <p className="text-xs text-green-600 mt-1">Real-time data</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Real-time data
+            </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 shadow-md">
-            <CheckCircle className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chart-3/10 text-chart-3">
+            <CheckCircle className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-blue-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Confirmed Bookings
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-blue-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {confirmedBookings.length}
               </p>
             )}
-            <p className="text-xs text-blue-600 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {completionRate}% confirmation rate
             </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-orange-400 to-red-400 shadow-md">
-            <AlertCircle className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chart-2/10 text-chart-2">
+            <AlertCircle className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-orange-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Pending Bookings
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-orange-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {pendingBookings.length}
               </p>
             )}
-            <p className="text-xs text-orange-600 mt-1">Requires attention</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Requires attention
+            </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-purple-400 to-violet-500 shadow-md">
-            <Users className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chart-4/10 text-chart-4">
+            <Users className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-purple-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Total Guests
             </p>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-purple-900 leading-none">
+              <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {totalGuests}
               </p>
             )}
-            <p className="text-xs text-purple-600 mt-1">All time</p>
+            <p className="text-xs text-muted-foreground mt-1">All time</p>
           </div>
         </Card>
       </div>

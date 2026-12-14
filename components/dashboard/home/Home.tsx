@@ -1,46 +1,47 @@
 "use client";
 
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
-import Heading from "@restura/components/custom/Heading";
+import { ArrowRight, Bike, Plus, ShoppingBag, UtensilsCrossed } from "lucide-react";
+
 import { getTimeOfDay, getToday } from "@restura/lib/utils/time";
-import React, { useEffect, useState } from "react";
 import { DChart } from "@restura/components/dashboard/home/Charts/DonutChart";
 import { LChart } from "@restura/components/dashboard/home/Charts/LineChart";
-import { AnalyticsTiles } from "./AnalyticsTiles";
-import OrderTable from "../order/OrderTable";
-import { Card } from "@restura/components/ui/card";
+import { AnalyticsTiles } from "@restura/components/dashboard/home/AnalyticsTiles";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@restura/components/ui/card";
+import { Button } from "@restura/components/ui/button";
 import {
-  TrendingUp,
-  Calendar,
-  Clock,
-  Sparkles,
-  BarChart3,
-  PieChart,
-  Star,
-  Activity,
-  Receipt,
-  TrendingDown,
-  UserCheck,
-  Award,
-  Sun,
-  Coffee,
-  Zap,
-} from "lucide-react";
-import { getOrdersByBusiness } from "@restura/actions/order/action";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@restura/components/ui/table";
+import StatusBadge from "@restura/components/custom/StatusBadge";
+import { getOrdersByBusiness } from "@restura/services/order.service";
 import useBusiness from "@restura/hooks/useBusiness";
 import { IOrder } from "@restura/types";
 
-const Home = ({ business }: { business: any }) => {
+const money = (v: number) =>
+  `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const ORDER_TYPES = [
+  { key: "DINE_IN", label: "Dine-in", icon: UtensilsCrossed, bar: "bg-chart-1" },
+  { key: "TAKEAWAY", label: "Takeaway", icon: ShoppingBag, bar: "bg-chart-2" },
+  { key: "DELIVERY", label: "Delivery", icon: Bike, bar: "bg-chart-3" },
+] as const;
+
+const Home = () => {
   const { user } = useUser();
   const { businessId } = useBusiness();
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch orders from database
   useEffect(() => {
     const fetchOrders = async () => {
       if (!businessId) return;
-
       try {
         setLoading(true);
         const fetchedOrders = await getOrdersByBusiness(businessId);
@@ -51,162 +52,208 @@ const Home = ({ business }: { business: any }) => {
         setLoading(false);
       }
     };
-
     fetchOrders();
   }, [businessId]);
 
-  // Calculate real statistics
-  const pendingOrders = orders.filter(
-    (order) => order.status === "PENDING"
-  ).length;
-  const todayRevenue = orders
-    .filter((order) => {
-      const orderDate = new Date(order.createdAt);
-      const today = new Date();
-      return orderDate.toDateString() === today.toDateString();
-    })
-    .reduce((total, order) => total + order.total, 0);
-
-  // Gather all menu items from business (from categories and menues)
-  const menuItems = React.useMemo(() => {
-    // From categories
-    const fromCategories = (business?.categories || []).flatMap((cat: any) =>
-      (cat.menues || []).map((item: any) => ({ ...item, category: cat.title }))
+  const stats = useMemo(() => {
+    const today = new Date().toDateString();
+    const todays = orders.filter(
+      (o) => new Date(o.createdAt).toDateString() === today,
     );
-    // From menues (if not already included)
-    const fromMenues = (business?.menues || []).filter(
-      (item: any) =>
-        !fromCategories.some((catItem: any) => catItem.id === item.id)
-    );
-    return [...fromCategories, ...fromMenues];
-  }, [business]);
-
-  // Mock sales count for demo (replace with real sales data if available)
-  const menuItemsWithSales = menuItems.map((item: any, idx: number) => ({
-    ...item,
-    sales: Math.floor(Math.random() * 100) + 20 + idx * 5, // mock sales
-  }));
-  const topSellingItems = menuItemsWithSales
-    .sort((a: any, b: any) => b.sales - a.sales)
-    .slice(0, 5);
-
-  // Get greeting icon based on time of day
-  const getGreetingIcon = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return <Sun className="h-6 w-6 text-yellow-500" />;
-    if (hour < 17) return <Coffee className="h-6 w-6 text-orange-500" />;
-    return <Zap className="h-6 w-6 text-blue-500" />;
-  };
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5, 1);
+    sixMonthsAgo.setHours(0, 0, 0, 0);
+    return {
+      pending: orders.filter((o) => o.status === "PENDING").length,
+      totalRevenue: orders.reduce((t, o) => t + o.total, 0),
+      todayRevenue: todays.reduce((t, o) => t + o.total, 0),
+      todayOrders: todays.length,
+      sixMonthRevenue: orders
+        .filter((o) => new Date(o.createdAt) >= sixMonthsAgo)
+        .reduce((t, o) => t + o.total, 0),
+      byType: ORDER_TYPES.map((t) => ({
+        ...t,
+        count: orders.filter((o) => o.orderType === t.key).length,
+      })),
+    };
+  }, [orders]);
 
   return (
-    <div className="space-y-8 pb-16 min-h-screen">
-      {/* Subtle Aesthetic Greeting Section */}
-      <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-3xl p-8 border border-blue-100 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-white rounded-2xl shadow-sm border border-blue-100">
-              {getGreetingIcon()}
-            </div>
-            <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">
-              Good {getTimeOfDay()}, {user?.firstName}!{" "}
-              <span className="inline-block animate-bounce">👋</span>
-            </h1>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-600 mt-2 md:mt-0">
-            <Calendar className="h-4 w-4 text-blue-500" />
-            <span>{getToday()}</span>
-            <span className="text-blue-500">•</span>
-            <span>Welcome back to your dashboard</span>
-          </div>
+    <div className="space-y-6">
+      {/* Page header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">{getToday()}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+            Good {getTimeOfDay().toLowerCase()}
+            {user?.firstName ? `, ${user.firstName}` : ""}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Here&apos;s what&apos;s happening at your restaurant.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href={`/${businessId}/orders`}>View orders</Link>
+          </Button>
+          <Button asChild>
+            <Link href={`/${businessId}/create_menu`}>
+              <Plus aria-hidden />
+              Add menu item
+            </Link>
+          </Button>
         </div>
       </div>
 
-      {/* Modern Quick Stats Row */}
-      <div className="flex flex-col md:flex-row gap-6 w-full">
-        <Card className="flex-1 flex items-center gap-4 p-6 bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-50"></div>
-          <div className="relative flex items-center justify-center h-12 w-12 rounded-xl bg-white/20 backdrop-blur-sm">
-            <Activity className="h-6 w-6 text-white" />
-          </div>
-          <div className="relative flex-1">
-            <p className="text-xs font-semibold text-white/90 mb-1">
-              Pending Orders
-            </p>
-            <p className="text-2xl font-bold text-white leading-none">
-              {loading ? "..." : pendingOrders}
-            </p>
-            <p className="text-xs text-white/80 mt-1">Requires attention</p>
-          </div>
-        </Card>
-        <Card className="flex-1 flex items-center gap-4 p-6 bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-50"></div>
-          <div className="relative flex items-center justify-center h-12 w-12 rounded-xl bg-white/20 backdrop-blur-sm">
-            <TrendingUp className="h-6 w-6 text-white" />
-          </div>
-          <div className="relative flex-1">
-            <p className="text-xs font-semibold text-white/90 mb-1">
-              Today&apos;s Revenue
-            </p>
-            <p className="text-2xl font-bold text-white leading-none">
-              {loading ? "..." : `$${todayRevenue.toFixed(2)}`}
-            </p>
-            <p className="text-xs text-white/80 mt-1">Real-time data</p>
-          </div>
-        </Card>
-      </div>
+      <AnalyticsTiles
+        totalRevenue={stats.totalRevenue}
+        totalOrders={orders.length}
+        pendingOrders={stats.pending}
+        todayRevenue={stats.todayRevenue}
+        todayOrders={stats.todayOrders}
+        loading={loading}
+      />
 
-      {/* Analytics Tiles */}
-      <div className="mt-4">
-        <AnalyticsTiles
-          totalRevenue={orders.reduce((total, order) => total + order.total, 0)}
-          totalOrders={orders.length}
-          pendingOrders={pendingOrders}
-          todayRevenue={todayRevenue}
-        />
-      </div>
-
-      {/* Modern Charts Section */}
-      <div className="w-full flex flex-col lg:flex-row gap-8">
-        {/* Revenue Chart */}
-        <div className="flex-1">
-          <Card className="p-8 border border-gray-100 shadow-md rounded-2xl bg-white">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-1">
-                  Revenue Overview
-                </h3>
-                <p className="text-xs text-gray-500">Real revenue trends</p>
-              </div>
-              <div className="p-3 bg-blue-100 rounded-xl">
-                <BarChart3 className="h-6 w-6 text-blue-600" />
-              </div>
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
+            <div className="space-y-1.5">
+              <CardTitle>Revenue</CardTitle>
+              <CardDescription>Monthly revenue, last 6 months</CardDescription>
             </div>
-            <div className="h-[320px] w-full">
+            <div className="text-right">
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {money(stats.sixMonthRevenue)}
+              </p>
+              <p className="text-xs text-muted-foreground">6-month total</p>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[300px] w-full">
               <LChart orders={orders} />
             </div>
-          </Card>
-        </div>
-        {/* Sales Distribution */}
-        <div className="flex-1">
-          <Card className="p-8 border border-gray-100 shadow-md rounded-2xl bg-white">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-1">
-                  Sales Distribution
-                </h3>
-                <p className="text-xs text-gray-500">
-                  Real category-wise breakdown
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle>Top dishes</CardTitle>
+            <CardDescription>Share of revenue by dish</CardDescription>
+          </CardHeader>
+          <CardContent className="h-[calc(100%-5.5rem)] min-h-[300px]">
+            <DChart orders={orders} />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent orders + order types */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Card className="overflow-hidden xl:col-span-2">
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <div className="space-y-1.5">
+              <CardTitle>Recent orders</CardTitle>
+              <CardDescription>The latest 6 orders</CardDescription>
+            </div>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href={`/${businessId}/orders`}>
+                See all <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </CardHeader>
+          {orders.length === 0 && !loading ? (
+            <CardContent>
+              <div className="rounded-xl border border-dashed border-border py-10 text-center">
+                <p className="text-sm font-medium">No orders yet</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Share your public page to start taking orders.
                 </p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-xl">
-                <PieChart className="h-6 w-6 text-blue-600" />
-              </div>
-            </div>
-            <div className="h-[320px] w-full">
-              <DChart orders={orders} />
-            </div>
-          </Card>
-        </div>
+            </CardContent>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-6">Order</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead className="hidden md:table-cell">Type</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="pr-6 text-right">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.slice(0, 6).map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="pl-6 font-semibold">
+                      #{order.orderNumber}
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {new Date(order.createdAt).toLocaleString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </TableCell>
+                    <TableCell className="max-w-[180px] truncate">
+                      {order.customerName}
+                    </TableCell>
+                    <TableCell className="hidden text-muted-foreground md:table-cell">
+                      {ORDER_TYPES.find((t) => t.key === order.orderType)?.label ??
+                        order.orderType}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={order.status} />
+                    </TableCell>
+                    <TableCell className="pr-6 text-right font-semibold tabular-nums">
+                      {money(order.total)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Order types</CardTitle>
+            <CardDescription>How customers order from you</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {stats.byType.map((t) => {
+              const pct = orders.length ? Math.round((t.count / orders.length) * 100) : 0;
+              const Icon = t.icon;
+              return (
+                <div key={t.key}>
+                  <div className="mb-2 flex items-center gap-3 text-sm">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <span className="flex-1 font-medium">{t.label}</span>
+                    <span className="font-semibold tabular-nums">{t.count}</span>
+                    <span className="w-10 text-right tabular-nums text-muted-foreground">
+                      {pct}%
+                    </span>
+                  </div>
+                  <div
+                    className="h-2 overflow-hidden rounded-full bg-muted"
+                    role="progressbar"
+                    aria-label={`${t.label} share`}
+                    aria-valuenow={pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className={`h-full rounded-full ${t.bar} transition-[width] duration-500`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
