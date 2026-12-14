@@ -20,6 +20,8 @@ model Business {
   logo               String?
   phone              String
   dashboardTheme     String          @default("emerald")
+  acceptingOrders    Boolean         @default(true)
+  notifications      Notification[]
   storefrontTheme    String          @default("tomato")
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
@@ -104,7 +106,12 @@ model Order {
   business             Business    @relation(fields: [businessId], references: [id])
   reviews              Review[]
 
+  // Dine-in orders: which table the food goes to. Kept (nulled) if the table is deleted.
+  tableId String?
+  table   Table?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
   @@index([businessId])
+  @@index([tableId])
   @@map("orders")
 }
 
@@ -154,48 +161,49 @@ model SocialAccounts {
 }
 
 model Review {
-  id          String   @id @default(uuid())
-  rating      Int
-  comment     String
+  id           String   @id @default(uuid())
+  rating       Int
+  comment      String
   customerName String
-  createdAt   DateTime @default(now())
-  businessId  String
-  business    Business @relation(fields: [businessId], references: [id])
-  orderId     String?  // Optional: link to order for verified reviews
-  order       Order?   @relation(fields: [orderId], references: [id])
+  createdAt    DateTime @default(now())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id])
+  orderId      String? // Optional: link to order for verified reviews
+  order        Order?   @relation(fields: [orderId], references: [id])
 
   @@index([businessId])
   @@map("reviews")
 }
 
 model Table {
-  id          String       @id @default(uuid())
-  name        String       // e.g., "Table 1", "Window Seat 1"
-  capacity    Int          // Number of people it can accommodate
-  positionX   Int          // X coordinate for visual representation
-  positionY   Int          // Y coordinate for visual representation
-  isActive    Boolean      @default(true)
-  businessId  String
-  business    Business     @relation(fields: [businessId], references: [id])
-  bookings    Booking[]
-  status      TableStatus?
+  id         String       @id @default(uuid())
+  name       String // e.g., "Table 1", "Window Seat 1"
+  capacity   Int // Number of people it can accommodate
+  positionX  Int // X coordinate for visual representation
+  positionY  Int // Y coordinate for visual representation
+  isActive   Boolean      @default(true)
+  businessId String
+  business   Business     @relation(fields: [businessId], references: [id])
+  bookings   Booking[]
+  orders     Order[]
+  status     TableStatus?
 
   @@index([businessId])
   @@map("tables")
 }
 
 model TableStatus {
-  id            String   @id @default(uuid())
-  status        String   // AVAILABLE, OCCUPIED, RESERVED, CLEANING
-  customerName  String?
-  numberOfGuests Int     @default(0)
-  startTime     String?  // Time in HH:MM format
-  endTime       String?  // Time in HH:MM format
-  notes         String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  tableId       String   @unique
-  table         Table    @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  id             String   @id @default(uuid())
+  status         String // AVAILABLE, OCCUPIED, RESERVED, CLEANING
+  customerName   String?
+  numberOfGuests Int      @default(0)
+  startTime      String? // Time in HH:MM format
+  endTime        String? // Time in HH:MM format
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  tableId        String   @unique
+  table          Table    @relation(fields: [tableId], references: [id], onDelete: Cascade)
 
   @@index([tableId])
   @@map("tableStatuses")
@@ -209,8 +217,8 @@ model Booking {
   customerPhone   String
   numberOfGuests  Int
   bookingDate     DateTime
-  startTime       String        // Time in HH:MM format
-  endTime         String        // Estimated end time
+  startTime       String // Time in HH:MM format
+  endTime         String // Estimated end time
   status          BookingStatus @default(PENDING)
   specialRequests String?
   createdAt       DateTime      @default(now())
@@ -243,7 +251,27 @@ enum OrderType {
 enum BookingStatus {
   PENDING
   CONFIRMED
+  SEATED
   CANCELLED
   COMPLETED
   NO_SHOW
+}
+
+/// Dashboard alerts. orderId/bookingId/reviewId are plain ids (no foreign keys) so
+/// deleting an order never fails or cascades here; a missing target just hides the buttons.
+model Notification {
+  id         String    @id @default(uuid())
+  businessId String
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind       String // ORDER | BOOKING | ORDER_CANCELLED | REVIEW
+  title      String
+  body       String
+  orderId    String?
+  bookingId  String?
+  reviewId   String?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([businessId, createdAt])
+  @@map("notifications")
 }

@@ -1,4 +1,5 @@
 import prismadb from "@restura/lib/prismadb";
+import { notifyReview } from "@restura/services/notification.service";
 
 export interface CreateReviewData {
   businessId: string;
@@ -9,7 +10,9 @@ export interface CreateReviewData {
 }
 
 export async function createReview(data: CreateReviewData) {
-  return prismadb.review.create({ data });
+  const review = await prismadb.review.create({ data });
+  await notifyReview(review);
+  return review;
 }
 
 export async function getReviewsByBusiness(businessId: string, limit = 5) {

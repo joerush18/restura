@@ -14,7 +14,19 @@ type Category = { id: string; title: string; description: string; menues: Dish[]
 const price = (p: string) => `$${Number(p).toFixed(2)}`;
 
 /** Order page: every section of the menu in one scroll, with the checkout beside it. */
-export default function OrderMenu({ business, categories }: { business: { id: string; name: string | null }; categories: Category[] }) {
+export default function OrderMenu({
+  business,
+  base,
+  categories,
+  tables,
+  presetTable,
+}: {
+  business: { id: string; name: string | null; acceptingOrders: boolean };
+  base: string;
+  categories: Category[];
+  tables: { id: string; name: string }[];
+  presetTable: string | null;
+}) {
   const sections = useMemo(() => categories.filter((c) => c.menues.length > 0), [categories]);
   const [active, setActive] = useState(sections[0]?.id ?? "");
   const { getItemCount, getTotal } = useCart();
@@ -140,7 +152,7 @@ export default function OrderMenu({ business, categories }: { business: { id: st
 
       <aside id="checkout" aria-label="Your order" className="scroll-mt-24 lg:col-span-5 xl:col-span-4">
         <div className="lg:sticky lg:top-28">
-          <Checkout business={business} />
+          <Checkout business={business} base={base} tables={tables} presetTable={presetTable} />
         </div>
       </aside>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -58,10 +59,8 @@ import {
   MessageSquare,
   X,
 } from "lucide-react";
-import { useToast } from "@restura/components/ui/use-toast";
 import { Label } from "@restura/components/ui/label";
 import {
-  showBookingNotification,
   showSuccessToast,
   showErrorToast,
 } from "@restura/lib/utils/toast-utils";
@@ -72,9 +71,8 @@ import {
   DialogTitle,
 } from "@restura/components/ui/dialog";
 import { Skeleton } from "@restura/components/ui/skeleton";
-import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
 
-interface Booking {
+export interface Booking {
   id: string;
   bookingNumber: string;
   customerName: string;
@@ -84,77 +82,39 @@ interface Booking {
   bookingDate: string;
   startTime: string;
   endTime: string;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
+  status: "PENDING" | "CONFIRMED" | "SEATED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
   specialRequests?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 interface BookingTableProps {
-  businessId: string;
+  /** Loaded by the bookings page (refreshed by the dashboard live feed). */
+  bookings: Booking[];
+  loading: boolean;
+  onBookingUpdated: (id: string, status: Booking["status"]) => void;
 }
 
-const BookingTable = ({ businessId }: BookingTableProps) => {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
+const BookingTable = ({ bookings, loading, onBookingUpdated }: BookingTableProps) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState({});
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [dateFilter, setDateFilter] = useState<string>("all");
+  // Default to today: who is coming in today.
+  const [dateFilter, setDateFilter] = useState<string>("today");
+
   const [searchValue, setSearchValue] = useState("");
-  const [lastBookingId, setLastBookingId] = useState<string | null>(null);
+
+  // ?q= from the dashboard search: show matches from any date.
+  const q = useSearchParams().get("q");
+  useEffect(() => {
+    if (!q) return;
+    setSearchValue(q);
+    setDateFilter("all");
+  }, [q]);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [showBookingDetails, setShowBookingDetails] = useState(false);
-  const { toast } = useToast();
-
-  // Real-time polling for new bookings
-  useEffect(() => {
-    const fetchBookings = async () => {
-      if (!businessId) return;
-      try {
-        const response = await fetch(`/api/bookings?businessId=${businessId}`);
-        const data = await response.json();
-        const fetchedBookings = data.bookings || [];
-
-        // Check for new booking
-        if (
-          fetchedBookings.length > 0 &&
-          fetchedBookings[0].id !== lastBookingId
-        ) {
-          if (lastBookingId) {
-            // New booking detected
-            const newBooking = fetchedBookings[0];
-
-            // Show toast notification only
-            showBookingNotification(
-              newBooking.startTime,
-              newBooking.numberOfGuests
-            );
-
-            // Show additional toast with booking details
-            toast({
-              title: `New Booking #${newBooking.bookingNumber}`,
-              description: `Booking from ${newBooking.customerName} for ${newBooking.numberOfGuests} guests at ${newBooking.startTime}`,
-              duration: 6000,
-            });
-          }
-          setLastBookingId(fetchedBookings[0].id);
-        }
-
-        setBookings(fetchedBookings);
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching bookings:", error);
-        setLoading(false);
-      }
-    };
-
-    const interval: NodeJS.Timeout = setInterval(fetchBookings, POLL_INTERVAL_MS);
-    fetchBookings();
-    return () => clearInterval(interval);
-  }, [businessId, lastBookingId, toast]);
 
   const handleBookingClick = (booking: Booking) => {
     setSelectedBooking(booking);
@@ -168,7 +128,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
 
   const handleUpdateBookingStatus = async (
     bookingId: string,
-    newStatus: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW"
+    newStatus: "PENDING" | "CONFIRMED" | "SEATED" | "CANCELLED" | "COMPLETED" | "NO_SHOW"
   ) => {
     try {
       const response = await fetch(`/api/bookings/${bookingId}`, {
@@ -179,13 +139,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
 
       if (response.ok) {
         // Update the booking in the local state
-        setBookings((prev) =>
-          prev.map((booking) =>
-            booking.id === bookingId
-              ? { ...booking, status: newStatus }
-              : booking
-          )
-        );
+        onBookingUpdated(bookingId, newStatus);
 
         // Update the selected booking if it's the same one
         if (selectedBooking && selectedBooking.id === bookingId) {
@@ -213,6 +167,8 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
         return "border-transparent bg-info/10 text-info";
       case "PENDING":
         return "border-transparent bg-warning/10 text-warning";
+      case "SEATED":
+        return "border-transparent bg-primary/10 text-primary";
       case "CANCELLED":
         return "border-transparent bg-destructive/10 text-destructive";
       case "COMPLETED":
@@ -245,25 +201,25 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       filtered = filtered.filter((booking) => booking.status === statusFilter);
     }
     if (dateFilter !== "all") {
-      const today = new Date();
-      if (dateFilter === "today") {
+      // Bookings look forward: compare calendar days from today (local time).
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const dayOffset = (booking: Booking) => {
+        const d = new Date(booking.bookingDate);
+        d.setHours(0, 0, 0, 0);
+        return Math.round((d.getTime() - startOfToday.getTime()) / 86_400_000);
+      };
+      const ranges: Record<string, [number, number]> = {
+        today: [0, 0],
+        tomorrow: [1, 1],
+        "this-week": [0, 6], // today + next 6 days
+        "next-week": [7, 13],
+      };
+      const range = ranges[dateFilter];
+      if (range) {
         filtered = filtered.filter((booking) => {
-          const d = new Date(booking.bookingDate);
-          return d.toDateString() === today.toDateString();
-        });
-      } else if (dateFilter === "yesterday") {
-        const yesterday = new Date(today);
-        yesterday.setDate(today.getDate() - 1);
-        filtered = filtered.filter((booking) => {
-          const d = new Date(booking.bookingDate);
-          return d.toDateString() === yesterday.toDateString();
-        });
-      } else if (dateFilter === "week") {
-        const weekAgo = new Date(today);
-        weekAgo.setDate(today.getDate() - 7);
-        filtered = filtered.filter((booking) => {
-          const d = new Date(booking.bookingDate);
-          return d >= weekAgo && d <= today;
+          const off = dayOffset(booking);
+          return off >= range[0] && off <= range[1];
         });
       }
     }
@@ -543,6 +499,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="PENDING">Pending</SelectItem>
                   <SelectItem value="CONFIRMED">Confirmed</SelectItem>
+                  <SelectItem value="SEATED">Seated</SelectItem>
                   <SelectItem value="CANCELLED">Cancelled</SelectItem>
                   <SelectItem value="COMPLETED">Completed</SelectItem>
                   <SelectItem value="NO_SHOW">No Show</SelectItem>
@@ -556,8 +513,8 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
                   <SelectItem value="all">All Dates</SelectItem>
                   <SelectItem value="today">Today</SelectItem>
                   <SelectItem value="tomorrow">Tomorrow</SelectItem>
-                  <SelectItem value="this-week">This Week</SelectItem>
-                  <SelectItem value="next-week">Next Week</SelectItem>
+                  <SelectItem value="this-week">Next 7 days</SelectItem>
+                  <SelectItem value="next-week">The week after</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -637,7 +594,21 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      No bookings found.
+                      <p className="text-muted-foreground">
+                        {dateFilter === "today" && !searchValue && statusFilter === "all"
+                          ? "No bookings for today."
+                          : "No bookings match these filters."}
+                      </p>
+                      {dateFilter !== "all" && bookings.length > 0 && (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          className="mt-1"
+                          onClick={() => setDateFilter("all")}
+                        >
+                          Show all dates
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 )}

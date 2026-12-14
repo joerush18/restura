@@ -1,6 +1,9 @@
 /**
- * How often dashboard pages re-fetch orders and bookings from the database.
- * Lowered to once an hour to cut database load; the data still loads fresh
- * on every page visit. Set back to e.g. 5_000 (5s) for near-live updates.
+ * Dashboard live updates (components/dashboard/live/LiveFeedProvider.tsx).
+ * One shared, cheap "anything changed since…?" check replaces per-page polling.
+ * Push via Pusher/Ably is planned later; these keep polling light until then.
  */
-export const POLL_INTERVAL_MS = 60 * 60 * 1000;
+export const LIVE_VISIBLE_MS = 30_000; // tab in view
+export const LIVE_HIDDEN_MS = 120_000; // tab in background: slower, but alerts still ring
+export const LIVE_MAX_BACKOFF_MS = 5 * 60_000; // after repeated errors
+export const LIVE_OVERLAP_MS = 5_000; // re-read a little of the past so late commits aren't missed

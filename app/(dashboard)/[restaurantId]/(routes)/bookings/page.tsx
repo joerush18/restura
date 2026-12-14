@@ -1,73 +1,42 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BookingTable from "@restura/components/dashboard/bookings/BookingTable";
+import BookingTable, { type Booking } from "@restura/components/dashboard/bookings/BookingTable";
 import {
   Card,
 } from "@restura/components/ui/card";
 import { Skeleton } from "@restura/components/ui/skeleton";
 import { Calendar, CheckCircle, AlertCircle, Users } from "lucide-react";
 import useBusiness from "@restura/hooks/useBusiness";
-import { showBookingNotification } from "@restura/lib/utils/toast-utils";
-import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
-
-interface Booking {
-  id: string;
-  bookingNumber: string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  numberOfGuests: number;
-  bookingDate: string;
-  startTime: string;
-  endTime: string;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
-  specialRequests?: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 
 const BookingsPage = () => {
   const { businessId } = useBusiness();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lastBookingId, setLastBookingId] = useState<string | null>(null);
+  const { bookingsVersion } = useLiveFeed();
 
-  // Polling for new bookings
+  // Load once, then again whenever the live feed sees a booking created or changed.
+  // The table below shares this list instead of fetching its own copy.
   useEffect(() => {
-    const fetchBookings = async () => {
-      if (!businessId) return;
-      try {
-        const response = await fetch(`/api/bookings?businessId=${businessId}`);
-        const data = await response.json();
-        const fetchedBookings = data.bookings || [];
-
-        // Check for new booking
-        if (
-          fetchedBookings.length > 0 &&
-          fetchedBookings[0].id !== lastBookingId
-        ) {
-          if (lastBookingId) {
-            // New booking detected
-            const newBooking = fetchedBookings[0];
-            showBookingNotification(
-              newBooking.startTime,
-              newBooking.numberOfGuests
-            );
-          }
-          setLastBookingId(fetchedBookings[0].id);
-        }
-        setBookings(fetchedBookings as Booking[]);
-        setLoading(false);
-      } catch {
-        setLoading(false);
-      }
+    if (!businessId) return;
+    let cancelled = false;
+    fetch(`/api/bookings?businessId=${businessId}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => {
+        if (!cancelled) setBookings(data.bookings || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
+  }, [businessId, bookingsVersion]);
 
-    const interval: NodeJS.Timeout = setInterval(fetchBookings, POLL_INTERVAL_MS);
-    fetchBookings();
-    return () => clearInterval(interval);
-  }, [businessId, lastBookingId]);
+  const handleBookingUpdated = (id: string, status: Booking["status"]) =>
+    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
 
   // Calculate statistics
   const todayBookings = bookings.filter((booking) => {
@@ -202,7 +171,7 @@ const BookingsPage = () => {
       </div>
 
       {/* Bookings Table */}
-      <BookingTable businessId={businessId} />
+      <BookingTable bookings={bookings} loading={loading} onBookingUpdated={handleBookingUpdated} />
     </div>
   );
 };

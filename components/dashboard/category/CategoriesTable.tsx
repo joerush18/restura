@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -17,6 +18,7 @@ import {
   ColumnDef,
   flexRender,
   getCoreRowModel,
+  getFilteredRowModel,
   getPaginationRowModel,
   useReactTable,
 } from "@tanstack/react-table";
@@ -96,8 +98,15 @@ const CategoriesTable = ({ categories }: { categories: ICategory[] }) => {
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
+
+  // ?q= from the dashboard search pre-fills the filter.
+  const q = useSearchParams().get("q");
+  useEffect(() => {
+    if (q) table.getColumn("title")?.setFilterValue(q);
+  }, [q, table]);
 
   return (
     <div className="space-y-6">

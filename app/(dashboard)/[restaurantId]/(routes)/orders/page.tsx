@@ -15,13 +15,12 @@ import {
   Receipt,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { getOrdersByBusiness } from "@restura/services/order.service";
+import { getDashboardOrders } from "@restura/actions/live/action";
+import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 import useBusiness from "@restura/hooks/useBusiness";
 import { OrderStatus } from "@prisma/client";
 
 
-import { showOrderNotification } from "@restura/lib/utils/toast-utils";
-import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
 
 interface Order {
   id: string;
@@ -54,37 +53,25 @@ const OrdersPage = () => {
   const { businessId } = useBusiness();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lastOrderId, setLastOrderId] = useState<string | null>(null);
+  const { ordersVersion } = useLiveFeed();
 
-  // Polling for new orders
+  // Load once, then again whenever the live feed sees an order created or changed.
+  // (New-order alerts are handled once, globally, in the navbar.)
   useEffect(() => {
-    const fetchOrders = async () => {
-      if (!businessId) return;
-      try {
-        const fetchedOrders = await getOrdersByBusiness(businessId);
-        // Check for new order
-        if (fetchedOrders.length > 0 && fetchedOrders[0].id !== lastOrderId) {
-          if (lastOrderId) {
-            // New order detected
-            const newOrder = fetchedOrders[0];
-            showOrderNotification(
-              newOrder.orderNumber,
-              newOrder.customerName,
-              newOrder.total
-            );
-          }
-          setLastOrderId(fetchedOrders[0].id);
-        }
-        setOrders(fetchedOrders as Order[]);
-        setLoading(false);
-      } catch {
-        setLoading(false);
-      }
+    if (!businessId) return;
+    let cancelled = false;
+    getDashboardOrders(businessId)
+      .then((fetched) => {
+        if (!cancelled) setOrders(fetched as Order[]);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-    const interval: NodeJS.Timeout = setInterval(fetchOrders, POLL_INTERVAL_MS);
-    fetchOrders();
-    return () => clearInterval(interval);
-  }, [businessId, lastOrderId]);
+  }, [businessId, ordersVersion]);
 
   // Calculate real statistics
   const todayOrders = orders.filter((order) => {
