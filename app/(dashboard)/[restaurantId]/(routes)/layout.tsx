@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { SidebarProvider } from "@restura/components/ui/sidebar";
 import NextTopLoader from "nextjs-toploader";
 import AccentScope from "@restura/components/theme/AccentScope";
+import LiveFeedProvider from "@restura/components/dashboard/live/LiveFeedProvider";
 import { accentOf } from "@restura/lib/themes";
 
 export const metadata: Metadata = {
@@ -28,7 +29,8 @@ export default async function RootLayout({
 
   return (
     <AccentScope initial={accentOf(business.dashboardTheme)}>
-      <SidebarProvider>
+      <LiveFeedProvider businessId={business.id}>
+<SidebarProvider>
         {/* Sidebar */}
         <NextTopLoader
           showSpinner={false}
@@ -43,6 +45,7 @@ export default async function RootLayout({
           </div>
         </main>
       </SidebarProvider>
+</LiveFeedProvider>
     </AccentScope>
   );
 }

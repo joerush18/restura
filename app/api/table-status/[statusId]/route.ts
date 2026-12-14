@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTableStatus } from "@restura/services/table.service";
+import { upsertTableStatus } from "@restura/services/table.service";
 import { logError } from "@restura/lib/utils/error-handler";
+import prismadb from "@restura/lib/prismadb";
+import { isOwner } from "@restura/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,15 @@ export async function PATCH(
   { params }: { params: { statusId: string } }
 ) {
   try {
+    // The dashboard sends the table id here (GET maps status.id = table.id), and a table
+    // may not have a status row yet: resolve the table either way, then upsert.
+    const table = await prismadb.table.findFirst({
+      where: { OR: [{ id: params.statusId }, { status: { id: params.statusId } }] },
+      select: { id: true, businessId: true },
+    });
+    if (!table || !(await isOwner(table.businessId))) {
+      return new NextResponse("Not allowed", { status: 403 });
+    }
     const body = await req.json();
     const { status, customerName, numberOfGuests, startTime, endTime, notes } = body;
 
@@ -16,7 +27,9 @@ export async function PATCH(
       return new NextResponse("Status is required", { status: 400 });
     }
 
-    const updatedStatus = await updateTableStatus(params.statusId, {
+    const updatedStatus = await upsertTableStatus({
+      tableId: table.id,
+      businessId: table.businessId,
       status,
       customerName,
       numberOfGuests,

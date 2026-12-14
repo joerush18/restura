@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createTable, getTablesByBusiness } from "@restura/services/table.service";
 import { logError } from "@restura/lib/utils/error-handler";
+import { isOwner } from "@restura/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { businessId, name, capacity } = body;
+    if (!businessId || !(await isOwner(businessId))) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
     const table = await createTable({ businessId, name, capacity });
     return NextResponse.json({ table }, { status: 201 });
   } catch (error) {

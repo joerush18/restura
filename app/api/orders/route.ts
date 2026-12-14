@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOrder } from "@restura/services/order.service";
 import { logError } from "@restura/lib/utils/error-handler";
+import { OrderInputError } from "@restura/lib/orders/price";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,6 +18,7 @@ export async function POST(request: NextRequest) {
       deliveryAddress,
       deliveryInstructions,
       items,
+      tableId,
     } = body;
 
     if (
@@ -61,6 +63,7 @@ export async function POST(request: NextRequest) {
       deliveryAddress,
       deliveryInstructions,
       items,
+      tableId: typeof tableId === "string" ? tableId : null,
     });
 
     return NextResponse.json({
@@ -73,6 +76,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof OrderInputError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     logError(error, "Order creation error");
     return NextResponse.json({ error: "Failed to create order" }, { status: 500 });
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -53,6 +54,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { updateOrderStatus } from "@restura/actions/order/action";
+import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 import {
   showSuccessToast,
   showErrorToast,
@@ -99,6 +101,7 @@ interface OrderTableProps {
 }
 
 const OrderTable = ({ orders, loading }: OrderTableProps) => {
+  const { refresh } = useLiveFeed();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
@@ -109,8 +112,18 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
-  const [dateFilter, setDateFilter] = React.useState<string>("all");
+  // Default to today: the dashboard is for running today's service.
+  const [dateFilter, setDateFilter] = React.useState<string>("today");
+
   const [searchValue, setSearchValue] = useState("");
+
+  // ?q= from the dashboard search: show matches from any date.
+  const q = useSearchParams().get("q");
+  useEffect(() => {
+    if (!q) return;
+    setSearchValue(q);
+    setDateFilter("all");
+  }, [q]);
 
   // Filtering logic
   const filteredOrders = React.useMemo(() => {
@@ -121,7 +134,8 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
           order.customerName
             .toLowerCase()
             .includes(searchValue.toLowerCase()) ||
-          order.customerEmail.toLowerCase().includes(searchValue.toLowerCase())
+          order.customerEmail.toLowerCase().includes(searchValue.toLowerCase()) ||
+          order.orderNumber.toLowerCase().includes(searchValue.toLowerCase())
       );
     }
     if (statusFilter !== "all") {
@@ -418,7 +432,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
     if (selectedOrder) {
       try {
         await updateOrderStatus(selectedOrder.id, newStatus);
-        // Remove setOrders, just show toast and close modal
+        refresh(); // live feed sees the change and the list reloads right away
         showSuccessToast(
           "Status Updated",
           `Order status updated to ${newStatus}`
@@ -602,7 +616,21 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
                   >
                     <div className="flex flex-col items-center justify-center py-8">
                       <Package className="h-8 w-8 text-muted-foreground mb-2" />
-                      <p className="text-muted-foreground">No orders found.</p>
+                      <p className="text-muted-foreground">
+                        {dateFilter === "today" && !searchValue && statusFilter === "all"
+                          ? "No orders yet today."
+                          : "No orders match these filters."}
+                      </p>
+                      {dateFilter !== "all" && orders.length > 0 && (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          className="mt-1"
+                          onClick={() => setDateFilter("all")}
+                        >
+                          Show all dates
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

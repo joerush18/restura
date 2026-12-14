@@ -3,6 +3,7 @@
 import {
   Palette,
   Activity,
+  ChefHat,
   BarChart3,
   Bell,
   CalendarDays,
@@ -18,11 +19,11 @@ import {
   Users2,
   UtensilsCrossed,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Business, OrderStatus } from "@prisma/client";
+import { Business } from "@prisma/client";
 
 import { cn } from "@restura/lib/utils";
 import {
@@ -31,7 +32,7 @@ import {
   SidebarFooter,
   SidebarHeader,
 } from "@restura/components/ui/sidebar";
-import { getOrdersByBusiness } from "@restura/services/order.service";
+import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 
 interface NavigationItem {
   label: string;
@@ -51,21 +52,8 @@ interface NavigationGroup {
 
 const NavigationSidebar = ({ business }: { business: Business }) => {
   const businessId = business.id;
-  const [pendingOrders, setPendingOrders] = useState(0);
-
-  useEffect(() => {
-    if (!businessId) return;
-    getOrdersByBusiness(businessId)
-      .then((orders) =>
-        setPendingOrders(
-          orders.filter((order) => order.status === OrderStatus.PENDING)
-            .length,
-        ),
-      )
-      .catch(() => {
-        // Errors are ignored here so a failed count never breaks navigation
-      });
-  }, [businessId]);
+  // Pending-orders badge comes from the shared live feed (refreshes with it).
+  const pendingOrders = useLiveFeed().pendingOrders ?? 0;
 
   const groups: NavigationGroup[] = [
     {
@@ -89,7 +77,8 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
           icon: Receipt,
           count: pendingOrders,
         },
-        { label: "Table Status", href: "table-status", icon: Activity },
+        { label: "Kitchen", href: "kitchen", icon: ChefHat },
+        { label: "Floor plan", href: "table-status", icon: Activity },
         { label: "Bookings", href: "bookings", icon: CalendarDays },
         { label: "Reviews", href: "reviews", icon: Star },
       ],

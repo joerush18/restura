@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { updateBookingStatus } from "@restura/services/booking.service";
 import { logError } from "@restura/lib/utils/error-handler";
 import { BookingStatus } from "@prisma/client";
+import prismadb from "@restura/lib/prismadb";
+import { isOwner } from "@restura/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +12,17 @@ export async function PATCH(
   { params }: { params: { bookingId: string } }
 ) {
   try {
+    const existing = await prismadb.booking.findUnique({
+      where: { id: params.bookingId },
+      select: { businessId: true },
+    });
+    if (!existing || !(await isOwner(existing.businessId))) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
     const body = await request.json();
+    if (!Object.values(BookingStatus).includes(body.status)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
     const booking = await updateBookingStatus(
       params.bookingId,
       body.status as BookingStatus

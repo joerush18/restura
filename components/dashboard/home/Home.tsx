@@ -20,7 +20,8 @@ import {
   TableRow,
 } from "@restura/components/ui/table";
 import StatusBadge from "@restura/components/custom/StatusBadge";
-import { getOrdersByBusiness } from "@restura/services/order.service";
+import { getDashboardOrders } from "@restura/actions/live/action";
+import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 import useBusiness from "@restura/hooks/useBusiness";
 import { IOrder } from "@restura/types";
 
@@ -39,21 +40,24 @@ const Home = () => {
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { ordersVersion } = useLiveFeed();
+
+  // Load once, then again whenever the live feed sees an order created or changed.
   useEffect(() => {
-    const fetchOrders = async () => {
-      if (!businessId) return;
-      try {
-        setLoading(true);
-        const fetchedOrders = await getOrdersByBusiness(businessId);
-        setOrders(fetchedOrders as IOrder[]);
-      } catch (error) {
-        console.error("Failed to fetch orders:", error);
-      } finally {
-        setLoading(false);
-      }
+    if (!businessId) return;
+    let cancelled = false;
+    getDashboardOrders(businessId)
+      .then((fetched) => {
+        if (!cancelled) setOrders(fetched as IOrder[]);
+      })
+      .catch((error) => console.error("Failed to fetch orders:", error))
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-    fetchOrders();
-  }, [businessId]);
+  }, [businessId, ordersVersion]);
 
   const stats = useMemo(() => {
     const today = new Date().toDateString();

@@ -6,6 +6,7 @@ type Social = Partial<Record<"facebook" | "instagram" | "twitter" | "linkedin" |
 const nav = (base: string) => [
   { href: `${base}/order`, label: "Order online" },
   { href: `${base}/reserve`, label: "Book a table" },
+  { href: `${base}/track`, label: "Track your order" },
   { href: `${base}/review`, label: "Write a review" },
   { href: `${base}#story`, label: "Story" },
   { href: `${base}#contact`, label: "Visit" },

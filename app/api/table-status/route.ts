@@ -4,6 +4,7 @@ import {
   upsertTableStatus,
 } from "@restura/services/table.service";
 import { logError } from "@restura/lib/utils/error-handler";
+import { isOwner } from "@restura/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,6 +16,9 @@ export async function GET(req: NextRequest) {
 
     if (!businessId) {
       return new NextResponse("Business ID is required", { status: 400 });
+    }
+    if (!(await isOwner(businessId))) {
+      return new NextResponse("Not allowed", { status: 403 });
     }
 
     const tables = await getTablesWithStatus(businessId);
@@ -45,6 +49,9 @@ export async function POST(req: NextRequest) {
 
     if (!tableId || !businessId || !status) {
       return new NextResponse("Missing required fields", { status: 400 });
+    }
+    if (!(await isOwner(businessId))) {
+      return new NextResponse("Not allowed", { status: 403 });
     }
 
     const tableStatus = await upsertTableStatus({

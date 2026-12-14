@@ -16,6 +16,7 @@ const TONE_CLASSES: Record<Tone, { pill: string; dot: string }> = {
 const STATUS_TONE: Record<string, Tone> = {
   PENDING: "warning",
   CONFIRMED: "info",
+  SEATED: "primary",
   PREPARING: "primary",
   READY: "success",
   DELIVERED: "neutral",

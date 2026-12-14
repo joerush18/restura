@@ -4,6 +4,7 @@ import {
   getBookingsByBusiness,
 } from "@restura/services/booking.service";
 import { logError } from "@restura/lib/utils/error-handler";
+import { isOwner } from "@restura/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -50,6 +51,12 @@ export async function GET(request: NextRequest) {
 
     if (!businessId) {
       return NextResponse.json({ error: "Business ID is required" }, { status: 400 });
+    }
+
+    // The route is public so customers can POST a booking, but the list holds
+    // customer names, emails and phones: only the restaurant's owner may read it.
+    if (!(await isOwner(businessId))) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
     }
 
     const bookings = await getBookingsByBusiness(businessId, date);
