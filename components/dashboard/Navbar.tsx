@@ -6,24 +6,16 @@ import {
   Eye,
   Search,
   Settings,
-  HelpCircle,
-  MessageSquare,
-  Activity,
-  User,
-  Shield,
-  Zap,
   CheckCircle,
   AlertTriangle,
   Clock,
   Package,
-  X,
-  Crown,
 } from "lucide-react";
-import { UserButton } from "@clerk/nextjs";
-import { ThemeToggle } from "../theme-toggle";
+import { UserButton, useUser } from "@clerk/nextjs";
+import { ThemeToggle } from "@restura/components/theme-toggle";
 import { Button } from "@restura/components/ui/button";
-import SearchBox from "@restura/components/custom/SearchBox";
-import { SidebarTrigger, useSidebar } from "../ui/sidebar";
+import { Input } from "@restura/components/ui/input";
+import { SidebarTrigger, useSidebar } from "@restura/components/ui/sidebar";
 import { cn } from "@restura/lib/utils";
 import { useParams, useRouter } from "next/navigation";
 import { Badge } from "@restura/components/ui/badge";
@@ -41,7 +33,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@restura/components/ui/tooltip";
-import { getOrdersByBusiness } from "@restura/actions/order/action";
+import { getOrdersByBusiness } from "@restura/services/order.service";
 import useBusiness from "@restura/hooks/useBusiness";
 import {
   showOrderNotification,
@@ -54,6 +46,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@restura/components/ui/dialog";
+import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
 
 interface Notification {
   id: string;
@@ -73,6 +66,7 @@ const Navbar = () => {
   const router = useRouter();
   const restaurantId = params.restaurantId as string;
   const { businessId } = useBusiness();
+  const { user } = useUser();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -101,7 +95,7 @@ const Navbar = () => {
     const interval: NodeJS.Timeout = setInterval(() => {
       fetchOrders();
       fetchBookings();
-    }, 5000);
+    }, POLL_INTERVAL_MS);
 
     const fetchOrders = async () => {
       if (!businessId) return;
@@ -237,288 +231,239 @@ const Navbar = () => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "order":
-        return <Package className="h-4 w-4 text-blue-500" />;
+        return <Package className="h-4 w-4 text-[hsl(var(--chart-3))]" />;
       case "booking":
-        return <Clock className="h-4 w-4 text-green-500" />;
+        return <Clock className="h-4 w-4 text-primary" />;
       case "payment":
-        return <CheckCircle className="h-4 w-4 text-emerald-500" />;
+        return <CheckCircle className="h-4 w-4 text-primary" />;
       case "system":
-        return <AlertTriangle className="h-4 w-4 text-orange-500" />;
+        return <AlertTriangle className="h-4 w-4 text-[hsl(var(--chart-2))]" />;
       default:
-        return <Bell className="h-4 w-4 text-gray-500" />;
+        return <Bell className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
+  const iconButton =
+    "relative h-10 w-10 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground";
+
   return (
-    <TooltipProvider>
-      <div
+    <TooltipProvider delayDuration={300}>
+      <header
         className={cn(
-          "flex h-16 items-center justify-between px-6 border-b border-gray-200 fixed top-0 right-0 z-40 bg-white/80 backdrop-blur-sm transition-all duration-200 ease-linear shadow-sm",
-          isExpanded ? "left-64" : "left-0"
+          "fixed right-0 top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-border/70 bg-card/85 px-4 backdrop-blur-md transition-[left] duration-200 ease-linear md:px-6",
+          isExpanded ? "md:left-64" : "left-0",
         )}
       >
-        {/* Left Section */}
-        <div className="flex items-center space-x-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <SidebarTrigger />
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Toggle Sidebar</p>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Enhanced Search */}
-          <div className="relative hidden md:block">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search anything..."
-              className="w-80 pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50 hover:bg-white transition-colors duration-200"
+        {/* Left: sidebar toggle + search */}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <SidebarTrigger
+            className="h-10 w-10 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="Toggle sidebar"
+          />
+          <div className="relative hidden w-full max-w-sm md:block">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
             />
+            <Input
+              type="search"
+              aria-label="Search"
+              placeholder="Search orders, menus, bookings..."
+              className="h-10 rounded-full border-transparent bg-muted pl-10 pr-14 shadow-none focus-visible:bg-card"
+            />
+            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground lg:block">
+              ⌘K
+            </kbd>
           </div>
         </div>
 
-        {/* Right Section */}
-        <div className="flex items-center space-x-3">
-          {/* Preview Button */}
+        {/* Right: actions */}
+        <div className="flex items-center gap-1.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="sm"
+                size="icon"
                 onClick={handlePreview}
-                className="text-gray-700 hover:text-gray-900"
+                className={iconButton}
+                aria-label="Preview restaurant website"
               >
-                <Eye className="h-4 w-4" />
+                <Eye className="h-[18px] w-[18px]" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>
-              <p>Preview Restaurant Website</p>
-            </TooltipContent>
+            <TooltipContent>Preview restaurant website</TooltipContent>
           </Tooltip>
 
           {/* Notifications */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="relative">
-                    <Bell className="h-4 w-4" />
-                    {unreadCount > 0 && (
-                      <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500 animate-pulse">
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </Badge>
-                    )}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80">
-                  <DropdownMenuLabel className="flex items-center justify-between">
-                    <span>Notifications</span>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="text-xs">
-                        {unreadCount} unread
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 px-2 text-xs"
-                        onClick={handleMarkAllRead}
-                      >
-                        Mark all read
-                      </Button>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {notifications.length === 0 ? (
-                    <DropdownMenuItem
-                      disabled
-                      className="text-center text-gray-500"
-                    >
-                      No notifications
-                    </DropdownMenuItem>
-                  ) : (
-                    notifications.slice(0, 5).map((notification) => (
-                      <DropdownMenuItem
-                        key={notification.id}
-                        className="flex items-start space-x-3 p-3 cursor-pointer hover:bg-gray-50"
-                        onClick={() => handleNotificationClick(notification)}
-                      >
-                        <div className="flex-shrink-0 mt-0.5">
-                          {getNotificationIcon(notification.type)}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-gray-900">
-                              {notification.title}
-                            </p>
-                            <span className="text-xs text-gray-500">
-                              {notification.time}
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600 mt-1">
-                            {notification.message}
-                          </p>
-                          {!notification.read && (
-                            <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                          )}
-                        </div>
-                      </DropdownMenuItem>
-                    ))
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="text-center text-blue-600 hover:text-blue-700"
-                    onClick={handleViewNotifications}
-                  >
-                    View all notifications ({notifications.length})
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Notifications ({unreadCount} unread)</p>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Messages */}
-          <Tooltip>
-            <TooltipTrigger asChild>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                size="sm"
-                className="relative opacity-60 cursor-not-allowed"
-                disabled
+                size="icon"
+                className={iconButton}
+                aria-label={`Notifications, ${unreadCount} unread`}
               >
-                <MessageSquare className="h-4 w-4" />
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-green-500">
-                  1
-                </Badge>
-                <Crown className="absolute -bottom-1 -right-1 h-3 w-3 text-yellow-500" />
+                <Bell className="h-[18px] w-[18px]" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground ring-2 ring-card">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
               </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Messages (Premium Feature)</p>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Activity */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <Activity className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Activity Log</p>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Help */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <HelpCircle className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Help & Support</p>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Settings */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <Settings className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>Notification Settings</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => {
-                      setSoundEnabled(!soundEnabled);
-                      localStorage.setItem(
-                        "soundSettings",
-                        JSON.stringify({ soundEnabled: !soundEnabled })
-                      );
-                    }}
-                    className="flex items-center justify-between"
-                  >
-                    <span>Sound Notifications</span>
-                    <div
-                      className={`w-4 h-4 rounded border ${
-                        soundEnabled
-                          ? "bg-green-500 border-green-500"
-                          : "bg-gray-200 border-gray-300"
-                      }`}
-                    >
-                      {soundEnabled && (
-                        <CheckCircle className="w-4 h-4 text-white" />
-                      )}
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-96 overflow-hidden rounded-xl p-0 shadow-elevated"
+            >
+              <DropdownMenuLabel className="flex items-center justify-between px-4 py-3">
+                <span className="text-sm font-semibold">Notifications</span>
+                <div className="flex items-center gap-2">
+                  <Badge variant="success">{unreadCount} unread</Badge>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
                     onClick={handleMarkAllRead}
-                    className="text-blue-600"
                   >
-                    Mark all notifications as read
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => {
-                      setNotifications([]);
-                      setUnreadCount(0);
-                    }}
-                    className="text-red-600"
-                  >
-                    Clear all notifications
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Settings</p>
-            </TooltipContent>
-          </Tooltip>
+                    Mark all read
+                  </Button>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator className="m-0" />
+              <div className="max-h-96 overflow-y-auto p-1">
+                {notifications.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+                      <Bell
+                        className="h-5 w-5 text-muted-foreground"
+                        aria-hidden
+                      />
+                    </span>
+                    <p className="text-sm font-medium">You&apos;re all caught up</p>
+                    <p className="text-xs text-muted-foreground">
+                      New orders and bookings will show up here.
+                    </p>
+                  </div>
+                ) : (
+                  notifications.slice(0, 5).map((notification) => (
+                    <DropdownMenuItem
+                      key={notification.id}
+                      className="flex cursor-pointer items-start gap-3 rounded-lg p-3"
+                      onClick={() => handleNotificationClick(notification)}
+                    >
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
+                        {getNotificationIcon(notification.type)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {notification.title}
+                          </p>
+                          <span className="shrink-0 text-xs text-muted-foreground">
+                            {notification.time}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
+                          {notification.message}
+                        </p>
+                      </div>
+                      {!notification.read && (
+                        <span
+                          className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary"
+                          aria-label="Unread"
+                        />
+                      )}
+                    </DropdownMenuItem>
+                  ))
+                )}
+              </div>
+              <DropdownMenuSeparator className="m-0" />
+              <DropdownMenuItem
+                className="cursor-pointer justify-center rounded-none py-3 text-sm font-semibold text-primary focus:text-primary"
+                onClick={handleViewNotifications}
+              >
+                View all notifications
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-          {/* Theme Toggle */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <ThemeToggle />
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Toggle Theme</p>
-            </TooltipContent>
-          </Tooltip>
+          {/* Notification settings */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={iconButton}
+                aria-label="Notification settings"
+              >
+                <Settings className="h-[18px] w-[18px]" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60 rounded-xl">
+              <DropdownMenuLabel>Notification settings</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => {
+                  setSoundEnabled(!soundEnabled);
+                  localStorage.setItem(
+                    "soundSettings",
+                    JSON.stringify({ soundEnabled: !soundEnabled }),
+                  );
+                }}
+                className="flex cursor-pointer items-center justify-between"
+              >
+                <span>Sound notifications</span>
+                <span
+                  className={cn(
+                    "flex h-4 w-4 items-center justify-center rounded border",
+                    soundEnabled
+                      ? "border-primary bg-primary"
+                      : "border-border bg-muted",
+                  )}
+                >
+                  {soundEnabled && (
+                    <CheckCircle className="h-4 w-4 text-primary-foreground" />
+                  )}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleMarkAllRead}
+                className="cursor-pointer"
+              >
+                Mark all as read
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setNotifications([]);
+                  setUnreadCount(0);
+                }}
+                className="cursor-pointer text-destructive focus:text-destructive"
+              >
+                Clear all notifications
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-          {/* User Profile */}
-          <div className="flex items-center space-x-3 pl-3 border-l border-gray-200">
-            <div className="text-right hidden sm:block">
-              <p className="text-sm font-medium text-gray-900">Admin User</p>
-              <p className="text-xs text-gray-500">admin@restaurant.com</p>
+          <ThemeToggle />
+
+          {/* User */}
+          <div className="ml-1.5 flex items-center gap-3 border-l border-border pl-3">
+            <UserButton
+              afterSignOutUrl="/"
+              appearance={{ elements: { avatarBox: "h-9 w-9" } }}
+            />
+            <div className="hidden min-w-0 text-left lg:block">
+              <p className="max-w-[160px] truncate text-sm font-semibold text-foreground">
+                {user?.fullName || user?.firstName || "Owner"}
+              </p>
+              <p className="max-w-[160px] truncate text-xs text-muted-foreground">
+                {user?.primaryEmailAddress?.emailAddress}
+              </p>
             </div>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <UserButton
-                  afterSignOutUrl="/"
-                  appearance={{
-                    elements: {
-                      avatarBox: "h-8 w-8",
-                    },
-                  }}
-                />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>User Profile</p>
-              </TooltipContent>
-            </Tooltip>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Notification Popup */}
       <Dialog
@@ -540,13 +485,13 @@ const Navbar = () => {
                   {getNotificationIcon(latestNotification.type)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-lg font-semibold text-foreground">
                     {latestNotification.title}
                   </h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {latestNotification.message}
                   </p>
-                  <p className="text-xs text-gray-500 mt-2">
+                  <p className="text-xs text-muted-foreground mt-2">
                     {latestNotification.time}
                   </p>
                 </div>

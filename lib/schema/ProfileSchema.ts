@@ -51,9 +51,7 @@ const ProfileSchema = z
     //   .min(8),
   })
   .refine(
-    (data) => {
-      // You can add custom validation logic here if needed
-      // For example, check if the date is in the future, etc.
+    (_data) => {
       return true;
     },
     { message: "Custom validation failed" }

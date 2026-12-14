@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@restura/components/ui/card";
-import { Badge } from "@restura/components/ui/badge";
 import { Input } from "@restura/components/ui/input";
 import { Label } from "@restura/components/ui/label";
 import {
@@ -18,7 +17,6 @@ import {
 } from "@restura/components/ui/dialog";
 import {
   Calendar,
-  Clock,
   Users,
   CheckCircle,
   XCircle,
@@ -59,7 +57,7 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
     new Date().toISOString().split("T")[0]
   );
   const [selectedTime, setSelectedTime] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
   const { toast } = useToast();
@@ -187,10 +185,10 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
   return (
     <div className="space-y-6">
       {/* Date and Time Selection */}
-      <Card className="bg-gradient-to-r from-white to-gray-50 border-0 shadow-lg">
+      <Card className="bg-card border border-border shadow-soft">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-purple-600" />
+            <Calendar className="h-5 w-5 text-primary" />
             Select Date & Time
           </CardTitle>
         </CardHeader>
@@ -203,7 +201,7 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
                 min={new Date().toISOString().split("T")[0]}
-                className="rounded-xl border-gray-200 focus:border-purple-500 h-12 text-lg"
+                className="h-12 text-lg"
               />
             </div>
             <div className="space-y-3">
@@ -211,7 +209,7 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
               <select
                 value={selectedTime}
                 onChange={(e) => setSelectedTime(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all h-12 text-lg"
+                className="w-full px-4 h-12 text-lg rounded-lg border border-border bg-muted shadow-soft focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
                 <option value="">Choose a time</option>
                 {getAvailableTimeSlots().map((slot) => (
@@ -224,22 +222,22 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
           </div>
 
           {/* 2-Hour Advance Booking Notice */}
-          <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <div className="mt-6 bg-chart-3/10 border border-chart-3/20 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-white text-xs font-bold">!</span>
+              <div className="w-5 h-5 bg-info rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="text-info-foreground text-xs font-bold">!</span>
               </div>
               <div>
-                <h4 className="font-semibold text-blue-800 mb-1">
+                <h4 className="font-semibold text-chart-3 mb-1">
                   Advance Booking Required
                 </h4>
-                <p className="text-sm text-blue-700">
+                <p className="text-sm text-foreground/80">
                   Please note that bookings must be made at least{" "}
                   <strong>2 hours in advance</strong>. This ensures we can
                   properly prepare for your visit and provide the best dining
                   experience.
                 </p>
-                <p className="text-xs text-blue-600 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   For same-day bookings, please call us directly at{" "}
                   {business?.phone || "our restaurant"}.
                 </p>
@@ -247,10 +245,10 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
             </div>
           </div>
           {selectedDate && selectedTime && (
-            <div className="mt-3 p-3 bg-purple-50 rounded-lg">
+            <div className="mt-3 p-3 bg-primary/5 rounded-lg">
               <div className="text-center">
-                <p className="text-sm text-purple-600">Selected Date & Time</p>
-                <p className="font-semibold text-purple-900">
+                <p className="text-sm text-primary">Selected Date & Time</p>
+                <p className="font-semibold text-foreground">
                   {new Date(selectedDate).toLocaleDateString("en-US", {
                     weekday: "long",
                     year: "numeric",
@@ -268,69 +266,69 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
       {/* Statistics Cards */}
       {selectedDate && selectedTime && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+          <Card className="bg-card border border-border shadow-soft">
             <CardContent className="p-6 text-center">
-              <div className="flex items-center justify-center w-12 h-12 bg-green-100 rounded-full mx-auto mb-4">
-                <CheckCircle className="h-6 w-6 text-green-600" />
+              <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mx-auto mb-4">
+                <CheckCircle className="h-6 w-6 text-primary" />
               </div>
-              <div className="text-3xl font-bold text-green-600">
+              <div className="text-3xl font-bold text-primary">
                 {getAvailableTables().length}
               </div>
-              <div className="text-sm text-green-700 font-medium">
+              <div className="text-sm text-foreground font-medium">
                 Available Tables
               </div>
-              <div className="text-xs text-green-600 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 {getAvailableCapacity()} total seats
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200">
+          <Card className="bg-card border border-border shadow-soft">
             <CardContent className="p-6 text-center">
-              <div className="flex items-center justify-center w-12 h-12 bg-red-100 rounded-full mx-auto mb-4">
-                <XCircle className="h-6 w-6 text-red-600" />
+              <div className="flex items-center justify-center w-12 h-12 bg-destructive/10 rounded-full mx-auto mb-4">
+                <XCircle className="h-6 w-6 text-destructive" />
               </div>
-              <div className="text-3xl font-bold text-red-600">
+              <div className="text-3xl font-bold text-destructive">
                 {getOccupiedTables().length}
               </div>
-              <div className="text-sm text-red-700 font-medium">
+              <div className="text-sm text-foreground font-medium">
                 Occupied Tables
               </div>
-              <div className="text-xs text-red-600 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 {getOccupiedCapacity()} seats taken
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+          <Card className="bg-card border border-border shadow-soft">
             <CardContent className="p-6 text-center">
-              <div className="flex items-center justify-center w-12 h-12 bg-blue-100 rounded-full mx-auto mb-4">
-                <Users className="h-6 w-6 text-blue-600" />
+              <div className="flex items-center justify-center w-12 h-12 bg-chart-3/10 rounded-full mx-auto mb-4">
+                <Users className="h-6 w-6 text-chart-3" />
               </div>
-              <div className="text-3xl font-bold text-blue-600">
+              <div className="text-3xl font-bold text-chart-3">
                 {getTotalCapacity()}
               </div>
-              <div className="text-sm text-blue-700 font-medium">
+              <div className="text-sm text-foreground font-medium">
                 Total Capacity
               </div>
-              <div className="text-xs text-blue-600 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 All restaurant seats
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+          <Card className="bg-card border border-border shadow-soft">
             <CardContent className="p-6 text-center">
-              <div className="flex items-center justify-center w-12 h-12 bg-purple-100 rounded-full mx-auto mb-4">
-                <BarChart3 className="h-6 w-6 text-purple-600" />
+              <div className="flex items-center justify-center w-12 h-12 bg-chart-2/10 rounded-full mx-auto mb-4">
+                <BarChart3 className="h-6 w-6 text-chart-2" />
               </div>
-              <div className="text-3xl font-bold text-purple-600">
+              <div className="text-3xl font-bold text-chart-2">
                 {Math.round(
                   (getAvailableCapacity() / getTotalCapacity()) * 100
                 )}
                 %
               </div>
-              <div className="text-sm text-purple-700 font-medium">
+              <div className="text-sm text-foreground font-medium">
                 Availability
               </div>
-              <div className="text-xs text-purple-600 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 Seats available
               </div>
             </CardContent>
@@ -340,26 +338,28 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
 
       {/* Table Layout */}
       {selectedDate && selectedTime && (
-        <Card className="bg-gradient-to-r from-white to-gray-50 border-0 shadow-lg">
+        <Card className="bg-card border border-border shadow-soft">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-blue-600" />
+              <MapPin className="h-5 w-5 text-primary" />
               Table Layout - {selectedDate} at {selectedTime}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {/* Creative Restaurant Layout */}
-            <div className="relative w-full h-[500px] bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 rounded-3xl border-2 border-dashed border-amber-200 overflow-hidden">
+            <div className="relative w-full h-[500px] bg-muted rounded-2xl border-2 border-dashed border-border overflow-hidden">
               {/* Restaurant Floor Pattern */}
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.05)_1px,transparent_0)] bg-[length:20px_20px]"></div>
 
               {/* Decorative Restaurant Elements */}
-              <div className="absolute top-4 left-4 w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-xs">ENTRANCE</span>
+              <div className="absolute top-4 left-4 w-16 h-16 bg-primary rounded-full flex items-center justify-center shadow-soft">
+                <span className="text-primary-foreground font-bold text-xs">
+                  ENTRANCE
+                </span>
               </div>
 
-              <div className="absolute bottom-4 right-4 w-20 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-lg flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-xs">KITCHEN</span>
+              <div className="absolute bottom-4 right-4 w-20 h-12 bg-foreground rounded-lg flex items-center justify-center shadow-soft">
+                <span className="text-background font-bold text-xs">KITCHEN</span>
               </div>
 
               {/* Tables with Realistic Shapes */}
@@ -443,7 +443,7 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                             ? "w-16 h-4 rounded-full"
                             : "w-20 h-4 rounded-lg"
                         } ${
-                          isOccupied ? "bg-red-400/50" : "bg-green-400/50"
+                          isOccupied ? "bg-destructive/40" : "bg-primary/40"
                         } blur-sm`}
                       ></div>
 
@@ -453,10 +453,10 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                           tableShape.shape === "round"
                             ? "rounded-full"
                             : "rounded-lg"
-                        } border-4 flex items-center justify-center text-2xl font-bold shadow-lg ${
+                        } border-4 flex items-center justify-center text-2xl font-bold shadow-soft ${
                           isOccupied
-                            ? "bg-gradient-to-br from-red-500 to-red-600 border-red-600 text-white"
-                            : "bg-gradient-to-br from-green-500 to-emerald-500 border-green-600 text-white hover:shadow-xl"
+                            ? "bg-destructive border-destructive text-destructive-foreground"
+                            : "bg-primary border-primary text-primary-foreground hover:shadow-elevated"
                         }`}
                       >
                         {tableShape.icon}
@@ -470,22 +470,22 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                       >
                         <div
                           className={`w-2 h-4 ${
-                            isOccupied ? "bg-red-600" : "bg-green-600"
+                            isOccupied ? "bg-destructive" : "bg-primary"
                           } rounded-t-sm`}
                         ></div>
                         <div
                           className={`w-2 h-4 ${
-                            isOccupied ? "bg-red-600" : "bg-green-600"
+                            isOccupied ? "bg-destructive" : "bg-primary"
                           } rounded-t-sm`}
                         ></div>
                         <div
                           className={`w-2 h-4 ${
-                            isOccupied ? "bg-red-600" : "bg-green-600"
+                            isOccupied ? "bg-destructive" : "bg-primary"
                           } rounded-t-sm`}
                         ></div>
                         <div
                           className={`w-2 h-4 ${
-                            isOccupied ? "bg-red-600" : "bg-green-600"
+                            isOccupied ? "bg-destructive" : "bg-primary"
                           } rounded-t-sm`}
                         ></div>
                       </div>
@@ -493,10 +493,10 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                       {/* Table Info */}
                       <div
                         className={`absolute -bottom-16 left-1/2 transform -translate-x-1/2 text-center ${
-                          isOccupied ? "text-red-600" : "text-green-600"
+                          isOccupied ? "text-destructive" : "text-primary"
                         }`}
                       >
-                        <div className="text-xs font-bold bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full shadow-sm">
+                        <div className="text-xs font-bold bg-card/90 backdrop-blur-sm px-2 py-1 rounded-full shadow-soft">
                           {table.name}
                         </div>
                         <div className="text-xs mt-1 flex items-center justify-center gap-1">
@@ -504,12 +504,12 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                           {table.capacity}
                         </div>
                         {isOccupied && tableBooking && (
-                          <div className="text-xs mt-1 bg-red-50 px-2 py-1 rounded-full border border-red-200">
+                          <div className="text-xs mt-1 bg-destructive/10 px-2 py-1 rounded-full border border-destructive/20">
                             {tableBooking.customerName}
                           </div>
                         )}
                         {!isOccupied && (
-                          <div className="text-xs mt-1 opacity-80 bg-white/80 px-2 py-1 rounded-full">
+                          <div className="text-xs mt-1 opacity-80 bg-card/80 px-2 py-1 rounded-full">
                             Available
                           </div>
                         )}
@@ -522,7 +522,7 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
                             tableShape.shape === "round"
                               ? "rounded-full"
                               : "rounded-lg"
-                          } bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                          } bg-card/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
                         ></div>
                       )}
                     </div>
@@ -531,59 +531,63 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
               })}
 
               {/* Restaurant Features with Better Positioning */}
-              <div className="absolute bottom-8 left-8 bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-xl border border-amber-200">
+              <div className="absolute bottom-8 left-8 bg-card/95 backdrop-blur-sm rounded-xl p-4 shadow-elevated border border-border">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl flex items-center justify-center">
-                    <MapPin className="h-6 w-6 text-white" />
+                  <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
+                    <MapPin className="h-6 w-6 text-primary-foreground" />
                   </div>
                   <div>
-                    <div className="font-bold text-gray-900">
+                    <div className="font-bold text-foreground">
                       Restaurant Floor
                     </div>
-                    <div className="text-xs text-gray-600">Admin view</div>
+                    <div className="text-xs text-muted-foreground">
+                      Admin view
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Capacity Display */}
-              <div className="absolute top-8 left-8 bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-xl border border-purple-200">
+              <div className="absolute top-8 left-8 bg-card/95 backdrop-blur-sm rounded-xl p-4 shadow-elevated border border-border">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-violet-500 rounded-xl flex items-center justify-center">
-                    <Users className="h-6 w-6 text-white" />
+                  <div className="w-12 h-12 bg-chart-3/10 text-chart-3 rounded-xl flex items-center justify-center">
+                    <Users className="h-6 w-6" aria-hidden />
                   </div>
                   <div>
-                    <div className="font-bold text-gray-900">
+                    <div className="font-bold text-foreground">
                       {getAvailableCapacity()}/{getTotalCapacity()}
                     </div>
-                    <div className="text-xs text-gray-600">Available/Total</div>
+                    <div className="text-xs text-muted-foreground">
+                      Available/Total
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Decorative Elements */}
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-gradient-to-br from-amber-200/30 to-orange-200/30 rounded-full blur-3xl"></div>
+              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
 
               {/* Table Legend */}
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white/95 backdrop-blur-sm rounded-xl p-3 shadow-lg border border-gray-200">
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-card/95 backdrop-blur-sm rounded-lg p-3 shadow-soft border border-border">
                 <div className="flex items-center gap-4 text-xs">
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-green-500 rounded-full"></div>
+                    <div className="w-4 h-4 bg-primary rounded-full"></div>
                     <span className="font-medium">Available</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                    <div className="w-4 h-4 bg-destructive rounded-full animate-pulse"></div>
                     <span className="font-medium">Occupied</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-green-500 rounded-full"></div>
+                    <div className="w-4 h-4 bg-primary rounded-full"></div>
                     <span className="font-medium">2 seats</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 bg-green-500 rounded-full"></div>
+                    <div className="w-6 h-6 bg-primary rounded-full"></div>
                     <span className="font-medium">4 seats</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-green-500 rounded-full"></div>
+                    <div className="w-8 h-8 bg-primary rounded-full"></div>
                     <span className="font-medium">6+ seats</span>
                   </div>
                 </div>
@@ -595,15 +599,15 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
 
       {/* Empty State */}
       {(!selectedDate || !selectedTime) && (
-        <Card className="bg-gradient-to-r from-gray-50 to-white border-0 shadow-lg">
+        <Card className="bg-card border border-border shadow-soft">
           <CardContent className="p-12 text-center">
-            <div className="w-20 h-20 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <MapPin className="h-10 w-10 text-white" />
+            <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-6">
+              <MapPin className="h-10 w-10 text-primary-foreground" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+            <h3 className="text-2xl font-bold text-foreground mb-4">
               Select Date & Time
             </h3>
-            <p className="text-gray-600 text-lg">
+            <p className="text-muted-foreground text-lg">
               Choose your preferred date and time above to view table
               availability
             </p>
@@ -617,7 +621,7 @@ const TableLayout = ({ businessId, tables }: TableLayoutProps) => {
           <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-green-600" />
+                <Calendar className="h-5 w-5 text-primary" />
                 Create Booking
               </DialogTitle>
             </DialogHeader>

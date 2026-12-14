@@ -1,40 +1,20 @@
 "use client";
 
-import Heading from "@restura/components/custom/Heading";
 import { Card } from "@restura/components/ui/card";
 import { Badge } from "@restura/components/ui/badge";
 import { Button } from "@restura/components/ui/button";
+import { Input } from "@restura/components/ui/input";
 import {
   Star,
   MessageSquare,
   ThumbsUp,
-  ThumbsDown,
   Reply,
   MoreVertical,
-  User,
   Award,
-  Activity,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  TrendingUp,
   Heart,
-  Sparkles,
-  Zap,
-  Trophy,
   Users,
-  Filter,
   Search,
-  Calendar,
-  Eye,
-  ThumbsUp as ThumbsUpIcon,
-  ThumbsDown as ThumbsDownIcon,
   Share2,
-  Bookmark,
-  Flag,
-  Edit,
-  Trash2,
-  Send,
   Smile,
   Frown,
   Meh,
@@ -96,16 +76,18 @@ const ReviewsPage = () => {
       <Star
         key={i}
         className={`h-4 w-4 ${
-          i < rating ? "text-yellow-400 fill-current" : "text-gray-300"
+          i < rating
+            ? "text-chart-2 fill-current"
+            : "text-muted-foreground/30"
         }`}
       />
     ));
   };
 
   const getSentimentIcon = (rating: number) => {
-    if (rating >= 4) return <Smile className="h-4 w-4 text-green-500" />;
-    if (rating <= 2) return <Frown className="h-4 w-4 text-red-500" />;
-    return <Meh className="h-4 w-4 text-yellow-500" />;
+    if (rating >= 4) return <Smile className="h-4 w-4 text-primary" />;
+    if (rating <= 2) return <Frown className="h-4 w-4 text-destructive" />;
+    return <Meh className="h-4 w-4 text-chart-2" />;
   };
 
   const filteredReviews = reviews.filter((review) => {
@@ -125,7 +107,7 @@ const ReviewsPage = () => {
 
   if (loading) {
     return (
-      <div className="space-y-8 pb-16 min-h-screen">
+      <div className="space-y-6">
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
@@ -134,19 +116,19 @@ const ReviewsPage = () => {
   }
 
   return (
-    <div className="space-y-8 pb-16 min-h-screen">
+    <div className="space-y-6">
       {/* Hero Section */}
-      <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-3xl p-8 border border-blue-100 shadow-sm">
+      <div>
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-white rounded-2xl shadow-sm border border-blue-100">
-              <Award className="h-8 w-8 text-blue-600" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <Award className="h-6 w-6" aria-hidden />
             </div>
             <div>
-              <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
                 Customer Reviews
               </h1>
-              <p className="text-lg text-gray-600 mt-2">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Build trust and grow your business with customer feedback
               </p>
             </div>
@@ -156,12 +138,12 @@ const ReviewsPage = () => {
               <div className="flex items-center justify-center gap-1 mb-1">
                 {getRatingStars(Math.round(reviewStats.averageRating))}
               </div>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-2xl font-bold text-foreground">
                 {stats.averageRating}
               </p>
-              <p className="text-sm text-gray-600">Average Rating</p>
+              <p className="text-sm text-muted-foreground">Average Rating</p>
             </div>
-            <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg">
+            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft">
               <MessageSquare className="h-4 w-4 mr-2" />
               Respond to All
             </Button>
@@ -170,71 +152,77 @@ const ReviewsPage = () => {
       </div>
 
       {/* Enhanced Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
-        <Card className="p-6 bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <Card className="p-5 transition-shadow hover:shadow-elevated">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm font-medium">Total Reviews</p>
-              <p className="text-3xl font-bold">{stats.total}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                Total Reviews
+              </p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{stats.total}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-200" />
+            <Users className="h-10 w-10 shrink-0 rounded-xl p-2.5 bg-chart-3/10 text-chart-3" aria-hidden />
           </div>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-green-500 to-green-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+        <Card className="p-5 transition-shadow hover:shadow-elevated">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm font-medium">Positive</p>
-              <p className="text-3xl font-bold">{stats.positiveReviews}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                Positive
+              </p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{stats.positiveReviews}</p>
             </div>
-            <Smile className="h-8 w-8 text-green-200" />
+            <Smile className="h-10 w-10 shrink-0 rounded-xl p-2.5 bg-accent text-accent-foreground" aria-hidden />
           </div>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-yellow-500 to-yellow-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+        <Card className="p-5 transition-shadow hover:shadow-elevated">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 text-sm font-medium">Neutral</p>
-              <p className="text-3xl font-bold">{stats.neutralReviews}</p>
+              <p className="text-sm font-medium text-muted-foreground">Neutral</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{stats.neutralReviews}</p>
             </div>
-            <Meh className="h-8 w-8 text-yellow-200" />
+            <Meh className="h-10 w-10 shrink-0 rounded-xl p-2.5 bg-chart-2/10 text-chart-2" aria-hidden />
           </div>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-red-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+        <Card className="p-5 transition-shadow hover:shadow-elevated">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-100 text-sm font-medium">Negative</p>
-              <p className="text-3xl font-bold">{stats.negativeReviews}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                Negative
+              </p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{stats.negativeReviews}</p>
             </div>
-            <Frown className="h-8 w-8 text-red-200" />
+            <Frown className="h-10 w-10 shrink-0 rounded-xl p-2.5 bg-destructive/10 text-destructive" aria-hidden />
           </div>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+        <Card className="p-5 transition-shadow hover:shadow-elevated">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-100 text-sm font-medium">
+              <p className="text-sm font-medium text-muted-foreground">
                 Satisfaction
               </p>
-              <p className="text-3xl font-bold">
+              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">
                 {stats.total > 0
                   ? Math.round((stats.positiveReviews / stats.total) * 100)
                   : 0}
                 %
               </p>
             </div>
-            <Heart className="h-8 w-8 text-purple-200" />
+            <Heart className="h-10 w-10 shrink-0 rounded-xl p-2.5 bg-chart-4/10 text-chart-4" aria-hidden />
           </div>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-indigo-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+        <Card className="p-5 transition-shadow hover:shadow-elevated">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-100 text-sm font-medium">Avg Rating</p>
-              <p className="text-3xl font-bold">{stats.averageRating}</p>
+              <p className="text-sm font-medium text-muted-foreground">Avg Rating</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{stats.averageRating}</p>
             </div>
-            <Star className="h-8 w-8 text-indigo-200" />
+            <Star className="h-10 w-10 shrink-0 rounded-xl p-2.5 bg-chart-5/10 text-chart-5" aria-hidden />
           </div>
         </Card>
       </div>
@@ -242,13 +230,13 @@ const ReviewsPage = () => {
       {/* Search and Filter */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
             type="text"
             placeholder="Search reviews..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10"
           />
         </div>
         <div className="flex gap-2">
@@ -282,14 +270,14 @@ const ReviewsPage = () => {
       {/* Reviews List */}
       <div className="space-y-6">
         {filteredReviews.length === 0 && (
-          <Card className="p-12 bg-white border border-gray-100 shadow-sm rounded-2xl text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <MessageSquare className="h-8 w-8 text-gray-400" />
+          <Card className="p-12 bg-card border border-border shadow-soft rounded-lg text-center">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <MessageSquare className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            <h3 className="text-xl font-semibold text-foreground mb-2">
               No reviews found
             </h3>
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               Try adjusting your search or filter criteria.
             </p>
           </Card>
@@ -297,13 +285,13 @@ const ReviewsPage = () => {
         {filteredReviews.map((review) => (
           <Card
             key={review.id}
-            className="p-8 bg-white border border-gray-100 shadow-sm rounded-2xl hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+            className="p-8 bg-card border border-border shadow-soft rounded-lg hover:shadow-elevated transition-shadow"
           >
             <div className="flex items-start justify-between gap-6">
               {/* Enhanced Avatar */}
               <div className="flex-shrink-0">
                 <div className="relative">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-xl font-bold text-white shadow-lg">
+                  <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-xl font-bold text-primary-foreground shadow-soft">
                     {review.customerName
                       .split(" ")
                       .map((n: string) => n[0])
@@ -321,10 +309,10 @@ const ReviewsPage = () => {
                   <div className="flex items-center gap-1">
                     {getRatingStars(review.rating)}
                   </div>
-                  <span className="font-semibold text-gray-900 text-lg">
+                  <span className="font-semibold text-foreground text-lg">
                     {review.customerName}
                   </span>
-                  <span className="text-sm text-gray-500">
+                  <span className="text-sm text-muted-foreground">
                     {new Date(review.createdAt).toLocaleDateString()}
                   </span>
                   {/* Assuming status and sentiment are not directly available in the new API response */}
@@ -333,7 +321,7 @@ const ReviewsPage = () => {
                 </div>
 
                 {/* Review Content */}
-                <p className="text-gray-700 mb-4 leading-relaxed text-lg">
+                <p className="text-foreground mb-4 leading-relaxed text-lg">
                   {review.comment}
                 </p>
 
@@ -343,7 +331,7 @@ const ReviewsPage = () => {
                 <div className="flex flex-wrap gap-2 mb-4">
                   <Badge
                     variant="secondary"
-                    className="bg-blue-50 text-blue-700 border-blue-200"
+                    className="bg-primary/10 text-primary border-primary/20"
                   >
                     Rating: {review.rating}/5
                   </Badge>
@@ -354,27 +342,27 @@ const ReviewsPage = () => {
                 {/* If it were, you would add it here */}
                 {/*
                 {review.response && (
-                  <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg mb-4">
+                  <div className="bg-primary/5 border-l-4 border-primary p-4 rounded-lg mb-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
-                        <span className="text-white text-xs font-bold">R</span>
+                      <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                        <span className="text-primary-foreground text-xs font-bold">R</span>
                       </div>
-                      <span className="font-semibold text-blue-900">
+                      <span className="font-semibold text-primary">
                         Restaurant Response
                       </span>
                     </div>
-                    <p className="text-blue-800">{review.response}</p>
+                    <p className="text-primary">{review.response}</p>
                   </div>
                 )}
                 */}
 
                 {/* Action Bar */}
-                <div className="border-t border-gray-100 pt-4 flex items-center justify-between">
+                <div className="border-t border-border pt-4 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 px-3 text-blue-500 hover:bg-blue-50"
+                      className="h-8 px-3 text-primary hover:bg-primary/10"
                     >
                       <ThumbsUp className="h-4 w-4 mr-1" />
                       {/* Assuming helpful and notHelpful are not directly available in the new API response */}
@@ -385,7 +373,7 @@ const ReviewsPage = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 px-3 text-blue-500 hover:bg-blue-50"
+                        className="h-8 px-3 text-primary hover:bg-primary/10"
                       >
                         <ThumbsDown className="h-4 w-4 mr-1" />
                         {review.notHelpful}
@@ -395,7 +383,7 @@ const ReviewsPage = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 px-3 text-blue-500 hover:bg-blue-50"
+                      className="h-8 px-3 text-primary hover:bg-primary/10"
                     >
                       <Share2 className="h-4 w-4 mr-1" />
                       Share
@@ -406,15 +394,15 @@ const ReviewsPage = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 rounded-lg border-blue-100 bg-white shadow-sm hover:bg-blue-50 text-blue-700"
+                      className="h-8 rounded-lg border-border bg-card shadow-soft hover:bg-primary/5 text-primary"
                     >
-                      <Reply className="h-4 w-4 mr-2 text-blue-500" />
+                      <Reply className="h-4 w-4 mr-2 text-primary" />
                       Reply
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 px-2 text-gray-500 hover:bg-gray-50"
+                      className="h-8 px-2 text-muted-foreground hover:bg-muted"
                     >
                       <MoreVertical className="h-4 w-4" />
                     </Button>

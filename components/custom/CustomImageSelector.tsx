@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useCallback } from "react";
-import Dropzone, { useDropzone } from "react-dropzone";
+import { useDropzone } from "react-dropzone";
 
 import {
   FormField,
@@ -32,9 +31,6 @@ interface ImageSelectorProps {
 function ImageSelector({
   selected,
   onChange,
-  className,
-  placeholder,
-  ...props
 }: ImageSelectorProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [progress, setProgress] = useState(0);
@@ -101,13 +97,13 @@ function ImageSelector({
       >
         <label
           htmlFor="dropzone-file"
-          className="relative flex flex-col items-center justify-center w-full py-6 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-transparent dark:hover:bg-bray-800 dark:bg-gray-700 hover:bg-slate-50/50 dark:border-gray-600 dark:hover:border-gray-500 dark:hover:bg-gray-600"
+          className="relative flex flex-col items-center justify-center w-full py-6 border-2 border-border border-dashed rounded-lg cursor-pointer bg-transparent hover:bg-muted/50"
         >
           {loading && (
             <div className="text-center max-w-md  ">
               <Progress value={progress} />
               <p className=" text-sm font-semibold">Uploading Picture</p>
-              <p className=" text-xs text-gray-400">
+              <p className=" text-xs text-muted-foreground">
                 Do not refresh or perform any other action while the picture is
                 being upload
               </p>
@@ -120,10 +116,10 @@ function ImageSelector({
                 <CloudSun size="1.6em" />
               </div>
 
-              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              <p className="mt-2 text-sm text-muted-foreground">
                 <span className="font-semibold">Drag an image</span>
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 Click to upload &#40; image should be 500x500 px & under 1MB
                 &#41;
               </p>
@@ -140,7 +136,7 @@ function ImageSelector({
                 alt="uploaded image"
               />
               <XCircle
-                className="text-red-500 h-4 w-4 hover:opacity-80 absolute top-0 right-5 bg-white rounded-full"
+                className="text-destructive h-4 w-4 hover:opacity-80 absolute top-0 right-5 bg-card rounded-full"
                 onClick={(e) => removeSelectedImage(e)}
               />
               <p className=" text-sm font-semibold">Picture Uploaded</p>

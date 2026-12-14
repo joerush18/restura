@@ -17,7 +17,6 @@ import {
   Trash2,
   Check,
   Eye,
-  EyeOff,
 } from "lucide-react";
 import {
   Select,
@@ -26,11 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@restura/components/ui/select";
-import { getOrdersByBusiness } from "@restura/actions/order/action";
+import { getOrdersByBusiness } from "@restura/services/order.service";
 import useBusiness from "@restura/hooks/useBusiness";
 import { useToast } from "@restura/components/ui/use-toast";
 import { logError } from "@restura/lib/utils/error-handler";
 import { useRouter } from "next/navigation";
+import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
 
 interface Notification {
   id: string;
@@ -91,7 +91,7 @@ const NotificationsPage = () => {
       }
     };
 
-    const interval: NodeJS.Timeout = setInterval(fetchOrders, 5000);
+    const interval: NodeJS.Timeout = setInterval(fetchOrders, POLL_INTERVAL_MS);
     fetchOrders();
     return () => clearInterval(interval);
   }, [businessId, lastOrderId]);
@@ -169,30 +169,32 @@ const NotificationsPage = () => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "order":
-        return <Package className="h-5 w-5 text-blue-500" />;
+        return <Package className="h-5 w-5 text-chart-3" />;
       case "booking":
-        return <Clock className="h-5 w-5 text-green-500" />;
+        return <Clock className="h-5 w-5 text-primary" />;
       case "payment":
-        return <CheckCircle className="h-5 w-5 text-emerald-500" />;
+        return <CheckCircle className="h-5 w-5 text-chart-2" />;
       case "system":
-        return <AlertTriangle className="h-5 w-5 text-orange-500" />;
+        return (
+          <AlertTriangle className="h-5 w-5 text-chart-4" />
+        );
       default:
-        return <Bell className="h-5 w-5 text-gray-500" />;
+        return <Bell className="h-5 w-5 text-muted-foreground" />;
     }
   };
 
   const getTypeBadge = (type: string) => {
     switch (type) {
       case "order":
-        return "bg-blue-100 text-blue-700 border-blue-200";
+        return "bg-chart-3/10 text-chart-3 border-chart-3/20";
       case "booking":
-        return "bg-green-100 text-green-700 border-green-200";
+        return "bg-primary/10 text-primary border-primary/20";
       case "payment":
-        return "bg-emerald-100 text-emerald-700 border-emerald-200";
+        return "bg-chart-2/10 text-chart-2 border-chart-2/20";
       case "system":
-        return "bg-orange-100 text-orange-700 border-orange-200";
+        return "bg-chart-4/10 text-chart-4 border-chart-4/20";
       default:
-        return "bg-gray-100 text-gray-700 border-gray-200";
+        return "bg-muted text-muted-foreground border-border";
     }
   };
 
@@ -222,7 +224,7 @@ const NotificationsPage = () => {
       <Card className="p-6">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search notifications..."
               value={searchValue}
@@ -261,11 +263,11 @@ const NotificationsPage = () => {
       <Card className="p-6">
         {filteredNotifications.length === 0 ? (
           <div className="text-center py-12">
-            <Bell className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
+            <Bell className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-foreground mb-2">
               No notifications
             </h3>
-            <p className="text-gray-500">
+            <p className="text-muted-foreground">
               {notifications.length === 0
                 ? "You don't have any notifications yet."
                 : "No notifications match your current filters."}
@@ -276,10 +278,10 @@ const NotificationsPage = () => {
             {filteredNotifications.map((notification) => (
               <div
                 key={notification.id}
-                className={`p-4 border rounded-lg transition-all duration-200 hover:shadow-md cursor-pointer ${
+                className={`p-4 border rounded-lg transition-all duration-200 hover:shadow-elevated cursor-pointer ${
                   notification.read
-                    ? "bg-gray-50 border-gray-200"
-                    : "bg-white border-blue-200 shadow-sm"
+                    ? "bg-muted border-border"
+                    : "bg-card border-primary/30 shadow-soft"
                 }`}
                 onClick={() => handleNotificationClick(notification)}
               >
@@ -290,18 +292,18 @@ const NotificationsPage = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-2">
-                        <h4 className="text-sm font-medium text-gray-900">
+                        <h4 className="text-sm font-medium text-foreground">
                           {notification.title}
                         </h4>
                         <Badge className={getTypeBadge(notification.type)}>
                           {notification.type}
                         </Badge>
                         {!notification.read && (
-                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <div className="w-2 h-2 bg-primary rounded-full"></div>
                         )}
                       </div>
                       <div className="flex items-center space-x-2">
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-muted-foreground">
                           {notification.time}
                         </span>
                         <div className="flex items-center space-x-1">
@@ -325,14 +327,14 @@ const NotificationsPage = () => {
                               e.stopPropagation();
                               handleDeleteNotification(notification.id);
                             }}
-                            className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                            className="h-6 w-6 p-0 text-destructive hover:text-destructive/80"
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
                       </div>
                     </div>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       {notification.message}
                     </p>
                   </div>
@@ -347,10 +349,12 @@ const NotificationsPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="flex items-center space-x-3">
-            <Bell className="h-8 w-8 text-blue-500" />
+            <Bell className="h-8 w-8 text-primary" />
             <div>
-              <p className="text-sm font-medium text-gray-600">Total</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-muted-foreground">
+                Total
+              </p>
+              <p className="text-2xl font-bold text-foreground">
                 {notifications.length}
               </p>
             </div>
@@ -358,19 +362,25 @@ const NotificationsPage = () => {
         </Card>
         <Card className="p-4">
           <div className="flex items-center space-x-3">
-            <Eye className="h-8 w-8 text-green-500" />
+            <Eye className="h-8 w-8 text-chart-2" />
             <div>
-              <p className="text-sm font-medium text-gray-600">Unread</p>
-              <p className="text-2xl font-bold text-gray-900">{unreadCount}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                Unread
+              </p>
+              <p className="text-2xl font-bold text-foreground">
+                {unreadCount}
+              </p>
             </div>
           </div>
         </Card>
         <Card className="p-4">
           <div className="flex items-center space-x-3">
-            <Package className="h-8 w-8 text-blue-500" />
+            <Package className="h-8 w-8 text-chart-3" />
             <div>
-              <p className="text-sm font-medium text-gray-600">Orders</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-muted-foreground">
+                Orders
+              </p>
+              <p className="text-2xl font-bold text-foreground">
                 {notifications.filter((n) => n.type === "order").length}
               </p>
             </div>
@@ -378,10 +388,12 @@ const NotificationsPage = () => {
         </Card>
         <Card className="p-4">
           <div className="flex items-center space-x-3">
-            <Clock className="h-8 w-8 text-green-500" />
+            <Clock className="h-8 w-8 text-chart-4" />
             <div>
-              <p className="text-sm font-medium text-gray-600">Bookings</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-muted-foreground">
+                Bookings
+              </p>
+              <p className="text-2xl font-bold text-foreground">
                 {notifications.filter((n) => n.type === "booking").length}
               </p>
             </div>

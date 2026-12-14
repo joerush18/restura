@@ -8,16 +8,16 @@ const GallerySection: React.FC<GallerySectionProps> = ({ images }) => {
   if (!images || images.length === 0) return null;
 
   return (
-    <section className="py-20 bg-gradient-to-br from-blue-50 via-white to-blue-100">
+    <section className="py-20 bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <div className="inline-flex items-center space-x-2 mb-4">
-            <span className="text-blue-500 font-semibold">Gallery</span>
+            <span className="text-primary font-semibold">Gallery</span>
           </div>
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-4xl font-bold text-foreground mb-4">
             Explore Our Dishes &amp; Ambience
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             A glimpse into our culinary creations and cozy restaurant
             atmosphere.
           </p>
@@ -26,7 +26,7 @@ const GallerySection: React.FC<GallerySectionProps> = ({ images }) => {
           {images.slice(0, 12).map((img, idx) => (
             <div
               key={idx}
-              className="rounded-2xl overflow-hidden shadow-lg group cursor-pointer relative"
+              className="rounded-lg overflow-hidden shadow-soft group cursor-pointer relative"
             >
               <img
                 src={img}
@@ -34,7 +34,7 @@ const GallerySection: React.FC<GallerySectionProps> = ({ images }) => {
                 className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
               />
               {/* Lightbox effect placeholder */}
-              <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+              <div className="absolute inset-0 bg-foreground/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                 <span className="text-white text-lg font-bold">View</span>
               </div>
             </div>

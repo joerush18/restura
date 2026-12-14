@@ -22,8 +22,6 @@ import {
   Calendar,
   Clock,
   Users,
-  Mail,
-  Phone,
   MessageSquare,
   AlertCircle,
 } from "lucide-react";
@@ -38,6 +36,8 @@ interface BookingModalProps {
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   renderContentOnly?: boolean;
+  /** Pared-back look for the public storefront: plain labels, one-line summary, no info box. */
+  minimal?: boolean;
 }
 
 const BookingModal = ({
@@ -49,6 +49,7 @@ const BookingModal = ({
   isOpen: externalIsOpen,
   onOpenChange: externalOnOpenChange,
   renderContentOnly = false,
+  minimal = false,
 }: BookingModalProps) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -111,23 +112,6 @@ const BookingModal = ({
     "22:00",
   ];
 
-  const generateTimeSlots = () => {
-    const slots = [];
-    for (let hour = 11; hour <= 22; hour++) {
-      slots.push(`${hour.toString().padStart(2, "0")}:00`);
-      if (hour < 22) {
-        slots.push(`${hour.toString().padStart(2, "0")}:30`);
-      }
-    }
-    return slots;
-  };
-
-  const isDateAvailable = (date: string) => {
-    const selectedDate = new Date(date);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return selectedDate >= today;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -224,14 +208,23 @@ const BookingModal = ({
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const sectionTitle = (icon: React.ReactNode, text: string, minimalText: string) =>
+    minimal ? (
+      <h3 className="!font-sans !tracking-[0.25em] text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+        {minimalText}
+      </h3>
+    ) : (
+      <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+        {icon}
+        {text}
+      </h3>
+    );
+
   const renderBookingForm = () => (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className={minimal ? "space-y-10" : "space-y-6"}>
       {/* Customer Information */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-          <Users className="h-5 w-5 text-purple-600" />
-          Customer Information
-        </h3>
+        {sectionTitle(<Users className="h-5 w-5 text-primary" />, "Customer Information", "You")}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
@@ -243,7 +236,6 @@ const BookingModal = ({
               onChange={handleChange}
               placeholder="Enter your full name"
               required
-              className="rounded-lg"
             />
           </div>
 
@@ -257,7 +249,6 @@ const BookingModal = ({
               onChange={handleChange}
               placeholder="Enter your email"
               required
-              className="rounded-lg"
             />
           </div>
 
@@ -270,7 +261,6 @@ const BookingModal = ({
               onChange={handleChange}
               placeholder="Enter your phone number"
               required
-              className="rounded-lg"
             />
           </div>
 
@@ -282,7 +272,7 @@ const BookingModal = ({
                 setFormData((prev) => ({ ...prev, numberOfGuests: value }))
               }
             >
-              <SelectTrigger className="rounded-lg">
+              <SelectTrigger>
                 <SelectValue placeholder="Select number of guests" />
               </SelectTrigger>
               <SelectContent>
@@ -299,10 +289,7 @@ const BookingModal = ({
 
       {/* Booking Details */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-purple-600" />
-          Booking Details
-        </h3>
+        {sectionTitle(<Calendar className="h-5 w-5 text-primary" />, "Booking Details", "When")}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
@@ -320,7 +307,6 @@ const BookingModal = ({
                   .split("T")[0]
               }
               required
-              className="rounded-lg"
             />
           </div>
 
@@ -330,7 +316,7 @@ const BookingModal = ({
               value={selectedTimeSlot}
               onValueChange={setSelectedTimeSlot}
             >
-              <SelectTrigger className="rounded-lg">
+              <SelectTrigger>
                 <SelectValue placeholder="Select arrival time" />
               </SelectTrigger>
               <SelectContent>
@@ -351,7 +337,7 @@ const BookingModal = ({
                 setFormData((prev) => ({ ...prev, estimatedStay: value }))
               }
             >
-              <SelectTrigger className="rounded-lg">
+              <SelectTrigger>
                 <SelectValue placeholder="Select duration" />
               </SelectTrigger>
               <SelectContent>
@@ -368,10 +354,7 @@ const BookingModal = ({
 
       {/* Special Requests */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-purple-600" />
-          Special Requests
-        </h3>
+        {sectionTitle(<MessageSquare className="h-5 w-5 text-primary" />, "Special Requests", "Anything else?")}
 
         <div className="space-y-2">
           <Label htmlFor="specialRequests">Special Requests (Optional)</Label>
@@ -382,19 +365,27 @@ const BookingModal = ({
             onChange={handleChange}
             placeholder="Any special requests? (e.g., window seat, outside seating, dietary restrictions)"
             rows={3}
-            className="rounded-lg"
           />
         </div>
       </div>
 
       {/* Booking Summary */}
-      {selectedTimeSlot && formData.date && (
-        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-xl p-6 shadow-sm">
+      {minimal && selectedTimeSlot && formData.date && (
+        <p className="border-t border-foreground/10 pt-6 text-sm text-muted-foreground" aria-live="polite">
+          <span className="font-semibold text-foreground">
+            {new Date(formData.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          </span>
+          , {selectedTimeSlot}–{calculateEndTime(selectedTimeSlot, parseInt(formData.estimatedStay))} · {formData.numberOfGuests}{" "}
+          {parseInt(formData.numberOfGuests) === 1 ? "guest" : "guests"}
+        </p>
+      )}
+      {!minimal && selectedTimeSlot && formData.date && (
+        <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 shadow-soft">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
-              <Calendar className="h-4 w-4 text-white" />
+            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+              <Calendar className="h-4 w-4 text-primary-foreground" />
             </div>
-            <h4 className="text-lg font-semibold text-gray-900">
+            <h4 className="text-lg font-semibold text-foreground">
               Booking Summary
             </h4>
           </div>
@@ -402,12 +393,14 @@ const BookingModal = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Calendar className="h-3 w-3 text-blue-600" />
+                <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center">
+                  <Calendar className="h-3 w-3 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Date</p>
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Date
+                  </p>
+                  <p className="text-sm font-semibold text-foreground">
                     {new Date(formData.date).toLocaleDateString("en-US", {
                       weekday: "long",
                       year: "numeric",
@@ -419,14 +412,14 @@ const BookingModal = ({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
-                  <Clock className="h-3 w-3 text-green-600" />
+                <div className="w-6 h-6 bg-[hsl(var(--chart-3))]/10 rounded-full flex items-center justify-center">
+                  <Clock className="h-3 w-3 text-[hsl(var(--chart-3))]" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Arrival Time
                   </p>
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-foreground">
                     {selectedTimeSlot}
                   </p>
                 </div>
@@ -435,12 +428,14 @@ const BookingModal = ({
 
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                  <Users className="h-3 w-3 text-purple-600" />
+                <div className="w-6 h-6 bg-[hsl(var(--chart-2))]/10 rounded-full flex items-center justify-center">
+                  <Users className="h-3 w-3 text-[hsl(var(--chart-2))]" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Guests</p>
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Guests
+                  </p>
+                  <p className="text-sm font-semibold text-foreground">
                     {formData.numberOfGuests}{" "}
                     {parseInt(formData.numberOfGuests) === 1
                       ? "Guest"
@@ -450,12 +445,14 @@ const BookingModal = ({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center">
-                  <Clock className="h-3 w-3 text-orange-600" />
+                <div className="w-6 h-6 bg-[hsl(var(--chart-4))]/10 rounded-full flex items-center justify-center">
+                  <Clock className="h-3 w-3 text-[hsl(var(--chart-4))]" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Duration</p>
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Duration
+                  </p>
+                  <p className="text-sm font-semibold text-foreground">
                     {formData.estimatedStay}{" "}
                     {parseFloat(formData.estimatedStay) === 1
                       ? "Hour"
@@ -466,16 +463,16 @@ const BookingModal = ({
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-blue-200">
+          <div className="mt-4 pt-4 border-t border-primary/20">
             <div className="flex items-center gap-3">
-              <div className="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center">
-                <Clock className="h-3 w-3 text-indigo-600" />
+              <div className="w-6 h-6 bg-[hsl(var(--chart-5))]/10 rounded-full flex items-center justify-center">
+                <Clock className="h-3 w-3 text-[hsl(var(--chart-5))]" />
               </div>
               <div>
-                <p className="text-xs font-medium text-gray-500">
+                <p className="text-xs font-medium text-muted-foreground">
                   Estimated End Time
                 </p>
-                <p className="text-sm font-semibold text-gray-900">
+                <p className="text-sm font-semibold text-foreground">
                   {calculateEndTime(
                     selectedTimeSlot,
                     parseInt(formData.estimatedStay)
@@ -488,53 +485,59 @@ const BookingModal = ({
       )}
 
       {/* Important Information */}
-      <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 border border-amber-200 rounded-xl p-6 shadow-sm">
+      {!minimal && (
+      <div className="bg-[hsl(var(--chart-2))]/10 border border-[hsl(var(--chart-2))]/30 rounded-xl p-6 shadow-soft">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-8 h-8 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
-            <AlertCircle className="h-4 w-4 text-white" />
+          <div className="w-8 h-8 bg-[hsl(var(--chart-2))] rounded-full flex items-center justify-center">
+            <AlertCircle className="h-4 w-4 text-primary-foreground" />
           </div>
-          <h4 className="text-lg font-semibold text-amber-800">
+          <h4 className="text-lg font-semibold text-[hsl(var(--chart-2))]">
             Important Information
           </h4>
         </div>
 
         <div className="space-y-3">
           <div className="flex items-start gap-3">
-            <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
-            <p className="text-sm text-amber-700">
+            <div className="w-2 h-2 bg-[hsl(var(--chart-2))] rounded-full mt-2 flex-shrink-0"></div>
+            <p className="text-sm text-foreground">
               <span className="font-medium">Confirmation:</span> Bookings are
               confirmed within 2 hours of submission
             </p>
           </div>
           <div className="flex items-start gap-3">
-            <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
-            <p className="text-sm text-amber-700">
+            <div className="w-2 h-2 bg-[hsl(var(--chart-2))] rounded-full mt-2 flex-shrink-0"></div>
+            <p className="text-sm text-foreground">
               <span className="font-medium">Table Allocation:</span> Table
               allocation is done when you arrive at the restaurant
             </p>
           </div>
           <div className="flex items-start gap-3">
-            <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
-            <p className="text-sm text-amber-700">
+            <div className="w-2 h-2 bg-[hsl(var(--chart-2))] rounded-full mt-2 flex-shrink-0"></div>
+            <p className="text-sm text-foreground">
               <span className="font-medium">Special Requests:</span> Special
               requests are accommodated based on availability
             </p>
           </div>
           <div className="flex items-start gap-3">
-            <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
-            <p className="text-sm text-amber-700">
+            <div className="w-2 h-2 bg-[hsl(var(--chart-2))] rounded-full mt-2 flex-shrink-0"></div>
+            <p className="text-sm text-foreground">
               <span className="font-medium">Arrival:</span> Please arrive 5
               minutes before your scheduled time
             </p>
           </div>
         </div>
       </div>
+      )}
 
       {/* Submit Button */}
       <Button
         type="submit"
         disabled={loading}
-        className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-semibold"
+        className={
+          minimal
+            ? "h-12 w-full rounded-full bg-foreground text-sm font-semibold text-background hover:bg-primary"
+            : "w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3 rounded-lg font-semibold"
+        }
       >
         {loading ? "Submitting..." : "Submit Booking"}
       </Button>
@@ -549,7 +552,7 @@ const BookingModal = ({
     <>
       <Button
         onClick={() => setIsOpen(true)}
-        className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-8 py-3 rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300"
+        className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-lg font-semibold text-lg shadow-soft hover:shadow-elevated transition-all duration-300"
       >
         Book Your Table
       </Button>
@@ -557,8 +560,8 @@ const BookingModal = ({
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Calendar className="h-6 w-6 text-purple-600" />
+            <DialogTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Calendar className="h-6 w-6 text-primary" />
               Make Your Reservation
             </DialogTitle>
           </DialogHeader>

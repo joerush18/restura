@@ -49,18 +49,10 @@ import {
   Users,
   CheckCircle,
   XCircle,
-  Eye,
-  TrendingUp,
   Activity,
-  BarChart3,
-  Receipt,
-  Filter,
   Search,
   ArrowUpDown,
   MoreHorizontal,
-  ChevronDown,
-  Bell,
-  AlertCircle,
   Phone,
   Mail,
   MessageSquare,
@@ -80,6 +72,7 @@ import {
   DialogTitle,
 } from "@restura/components/ui/dialog";
 import { Skeleton } from "@restura/components/ui/skeleton";
+import { POLL_INTERVAL_MS } from "@restura/lib/configs/polling";
 
 interface Booking {
   id: string;
@@ -158,7 +151,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       }
     };
 
-    const interval: NodeJS.Timeout = setInterval(fetchBookings, 5000); // Poll every 5 seconds
+    const interval: NodeJS.Timeout = setInterval(fetchBookings, POLL_INTERVAL_MS);
     fetchBookings();
     return () => clearInterval(interval);
   }, [businessId, lastBookingId, toast]);
@@ -209,7 +202,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       } else {
         throw new Error("Failed to update booking status");
       }
-    } catch (error) {
+    } catch {
       showErrorToast("Error", "Failed to update booking status");
     }
   };
@@ -217,17 +210,17 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "CONFIRMED":
-        return "bg-green-100 text-green-800";
+        return "border-transparent bg-info/10 text-info";
       case "PENDING":
-        return "bg-yellow-100 text-yellow-800";
+        return "border-transparent bg-warning/10 text-warning";
       case "CANCELLED":
-        return "bg-red-100 text-red-800";
+        return "border-transparent bg-destructive/10 text-destructive";
       case "COMPLETED":
-        return "bg-blue-100 text-blue-800";
+        return "border-transparent bg-success/10 text-success";
       case "NO_SHOW":
-        return "bg-gray-100 text-gray-800";
+        return "border-transparent bg-destructive/10 text-destructive";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "border-transparent bg-muted text-muted-foreground";
     }
   };
 
@@ -293,7 +286,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
         );
       },
       cell: ({ row }) => (
-        <div className="font-mono text-sm text-gray-600">
+        <div className="font-mono text-sm text-muted-foreground">
           #{row.getValue("bookingNumber")}
         </div>
       ),
@@ -315,7 +308,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       cell: ({ row }) => (
         <div className="space-y-1">
           <div className="font-medium">{row.getValue("customerName")}</div>
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             {row.original.customerEmail}
           </div>
         </div>
@@ -337,7 +330,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       },
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-gray-500" />
+          <Users className="h-4 w-4 text-muted-foreground" />
           <span className="font-medium">{row.getValue("numberOfGuests")}</span>
         </div>
       ),
@@ -360,7 +353,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
         const date = new Date(row.getValue("bookingDate"));
         return (
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-gray-500" />
+            <Calendar className="h-4 w-4 text-muted-foreground" />
             <span>{date.toLocaleDateString()}</span>
           </div>
         );
@@ -382,7 +375,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
       },
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 text-gray-500" />
+          <Clock className="h-4 w-4 text-muted-foreground" />
           <span>{row.getValue("startTime")}</span>
         </div>
       ),
@@ -425,14 +418,14 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-gray-500" />
+              <Calendar className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium">
                 {date.toLocaleDateString()}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Clock className="h-3 w-3 text-gray-400" />
-              <span className="text-xs text-gray-500">
+              <Clock className="h-3 w-3 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">
                 {date.toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -509,34 +502,6 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
     },
   });
 
-  const getTotalBookings = () => filteredBookings.length;
-  const getConfirmedBookings = () =>
-    filteredBookings.filter((booking) => booking.status === "CONFIRMED").length;
-  const getPendingBookings = () =>
-    filteredBookings.filter((booking) => booking.status === "PENDING").length;
-  const getCancelledBookings = () =>
-    filteredBookings.filter((booking) => booking.status === "CANCELLED").length;
-
-  // Calculate real-time statistics
-  const todayBookings = filteredBookings.filter((booking) => {
-    const bookingDate = new Date(booking.bookingDate);
-    const today = new Date();
-    return bookingDate.toDateString() === today.toDateString();
-  });
-
-  const confirmedBookings = filteredBookings.filter(
-    (booking) => booking.status === "CONFIRMED"
-  );
-
-  const pendingBookings = filteredBookings.filter(
-    (booking) => booking.status === "PENDING"
-  );
-
-  // Calculate completion rate
-  const completionRate =
-    filteredBookings.length > 0
-      ? Math.round((confirmedBookings.length / filteredBookings.length) * 100)
-      : 0;
 
   if (loading) {
     return (
@@ -560,7 +525,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
           <div className="flex flex-col sm:flex-row gap-4 mb-4">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search bookings..."
                   value={searchValue}
@@ -653,7 +618,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
                     <TableRow
                       key={row.id}
                       data-state={row.getIsSelected() && "selected"}
-                      className="cursor-pointer hover:bg-gray-50 transition-colors"
+                      className="cursor-pointer hover:bg-muted/50 transition-colors"
                       onClick={() => handleBookingClick(row.original)}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -713,7 +678,7 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
         <DialogContent className="max-w-2xl">
           <DialogHeader className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-600" />
+              <Calendar className="h-5 w-5 text-primary" />
               Booking Details
             </DialogTitle>
             <Button
@@ -721,20 +686,20 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
               className="h-8 w-8 p-0"
               onClick={handleCloseModal}
             >
-              <X className="h-4 w-4 text-gray-500" />
+              <X className="h-4 w-4 text-muted-foreground" />
             </Button>
           </DialogHeader>
 
           {selectedBooking && (
             <div className="space-y-6">
               {/* Booking Header */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4">
+              <div className="bg-muted rounded-lg p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-foreground">
                       Booking #{selectedBooking.bookingNumber}
                     </h3>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       Created on{" "}
                       {new Date(selectedBooking.createdAt).toLocaleDateString()}
                     </p>
@@ -756,43 +721,43 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
 
               {/* Customer Information */}
               <div className="space-y-4">
-                <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Users className="h-4 w-4 text-blue-600" />
+                <h4 className="font-semibold text-foreground flex items-center gap-2">
+                  <Users className="h-4 w-4 text-primary" />
                   Customer Information
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       Name
                     </Label>
-                    <p className="text-sm text-gray-900">
+                    <p className="text-sm text-foreground">
                       {selectedBooking.customerName}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       Email
                     </Label>
-                    <p className="text-sm text-gray-900 flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-gray-500" />
+                    <p className="text-sm text-foreground flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
                       {selectedBooking.customerEmail}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       Phone
                     </Label>
-                    <p className="text-sm text-gray-900 flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-gray-500" />
+                    <p className="text-sm text-foreground flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
                       {selectedBooking.customerPhone}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       Guests
                     </Label>
-                    <p className="text-sm text-gray-900 flex items-center gap-2">
-                      <Users className="h-4 w-4 text-gray-500" />
+                    <p className="text-sm text-foreground flex items-center gap-2">
+                      <Users className="h-4 w-4 text-muted-foreground" />
                       {selectedBooking.numberOfGuests}{" "}
                       {selectedBooking.numberOfGuests === 1
                         ? "Guest"
@@ -804,36 +769,36 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
 
               {/* Booking Details */}
               <div className="space-y-4">
-                <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-green-600" />
+                <h4 className="font-semibold text-foreground flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-primary" />
                   Booking Details
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       Date
                     </Label>
-                    <p className="text-sm text-gray-900">
+                    <p className="text-sm text-foreground">
                       {new Date(
                         selectedBooking.bookingDate
                       ).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       Arrival Time
                     </Label>
-                    <p className="text-sm text-gray-900 flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-gray-500" />
+                    <p className="text-sm text-foreground flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-muted-foreground" />
                       {selectedBooking.startTime}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
+                    <Label className="text-sm font-medium text-muted-foreground">
                       End Time
                     </Label>
-                    <p className="text-sm text-gray-900 flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-gray-500" />
+                    <p className="text-sm text-foreground flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-muted-foreground" />
                       {selectedBooking.endTime}
                     </p>
                   </div>
@@ -843,12 +808,12 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
               {/* Special Requests */}
               {selectedBooking.specialRequests && (
                 <div className="space-y-4">
-                  <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-purple-600" />
+                  <h4 className="font-semibold text-foreground flex items-center gap-2">
+                    <MessageSquare className="h-4 w-4 text-primary" />
                     Special Requests
                   </h4>
-                  <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                    <p className="text-sm text-gray-700">
+                  <div className="bg-muted border border-border rounded-lg p-4">
+                    <p className="text-sm text-muted-foreground">
                       {selectedBooking.specialRequests}
                     </p>
                   </div>
@@ -857,24 +822,24 @@ const BookingTable = ({ businessId }: BookingTableProps) => {
 
               {/* Timestamps */}
               <div className="space-y-4">
-                <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-gray-600" />
+                <h4 className="font-semibold text-foreground flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-muted-foreground" />
                   Timestamps
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div className="space-y-1">
-                    <Label className="text-xs font-medium text-gray-500">
+                    <Label className="text-xs font-medium text-muted-foreground">
                       Created
                     </Label>
-                    <p className="text-gray-700">
+                    <p className="text-muted-foreground">
                       {new Date(selectedBooking.createdAt).toLocaleString()}
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs font-medium text-gray-500">
+                    <Label className="text-xs font-medium text-muted-foreground">
                       Last Updated
                     </Label>
-                    <p className="text-gray-700">
+                    <p className="text-muted-foreground">
                       {new Date(selectedBooking.updatedAt).toLocaleString()}
                     </p>
                   </div>

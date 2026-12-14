@@ -1,23 +1,33 @@
 {
   "extends": ["next/core-web-vitals"],
+  "plugins": ["unused-imports"],
   "rules": {
-    // React specific rules
     "react/jsx-key": "error",
     "react/jsx-no-duplicate-props": "error",
     "react/jsx-no-undef": "error",
     "react/no-unescaped-entities": "error",
     "react/no-array-index-key": "warn",
 
-    // General code quality
     "no-console": ["warn", { "allow": ["error"] }],
     "no-debugger": "error",
     "no-alert": "warn",
     "prefer-const": "error",
     "no-var": "error",
 
-    // Next.js specific
     "@next/next/no-img-element": "warn",
-    "@next/next/no-html-link-for-pages": "error"
+    "@next/next/no-html-link-for-pages": "error",
+
+    "no-unused-vars": "off",
+    "unused-imports/no-unused-imports": "error",
+    "unused-imports/no-unused-vars": [
+      "error",
+      {
+        "vars": "all",
+        "varsIgnorePattern": "^_",
+        "args": "after-used",
+        "argsIgnorePattern": "^_"
+      }
+    ]
   },
   "overrides": [
     {
@@ -25,7 +35,15 @@
       "rules": {
         "@typescript-eslint/explicit-function-return-type": "off",
         "@typescript-eslint/explicit-module-boundary-types": "off",
-        "@typescript-eslint/no-inferrable-types": "off"
+        "@typescript-eslint/no-inferrable-types": "off",
+        "@typescript-eslint/no-unused-vars": "off"
+      }
+    },
+    {
+      "files": ["components/ui/**/*.ts", "components/ui/**/*.tsx"],
+      "rules": {
+        "unused-imports/no-unused-imports": "off",
+        "unused-imports/no-unused-vars": "off"
       }
     }
   ]

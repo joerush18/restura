@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  updateAvailability,
+  deleteAvailability,
+} from "@restura/services/business.service";
 
-// Force dynamic rendering for this API route
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-import prismadb from "@restura/lib/prismadb";
 
 export async function PATCH(
   request: NextRequest,
@@ -13,25 +14,15 @@ export async function PATCH(
   try {
     const body = await request.json();
     const { start, end, isActive } = body;
-
-    const availability = await prismadb.availability.update({
-      where: {
-        id: params.availabilityId,
-      },
-      data: {
-        start,
-        end,
-        isActive,
-      },
+    const availability = await updateAvailability(params.availabilityId, {
+      start,
+      end,
+      isActive,
     });
-
     return NextResponse.json({ availability });
   } catch (error) {
     console.error("Availability update error:", error);
-    return NextResponse.json(
-      { error: "Failed to update availability" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to update availability" }, { status: 500 });
   }
 }
 
@@ -40,18 +31,10 @@ export async function DELETE(
   { params }: { params: { availabilityId: string } }
 ) {
   try {
-    await prismadb.availability.delete({
-      where: {
-        id: params.availabilityId,
-      },
-    });
-
+    await deleteAvailability(params.availabilityId);
     return NextResponse.json({ message: "Availability deleted successfully" });
   } catch (error) {
     console.error("Availability deletion error:", error);
-    return NextResponse.json(
-      { error: "Failed to delete availability" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to delete availability" }, { status: 500 });
   }
 }

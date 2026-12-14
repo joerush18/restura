@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "../globals.css";
-
-const inter = Inter({ subsets: ["latin"] });
+import { fontDisplay } from "@restura/app/fonts/display";
+import StorefrontBodyClass from "@restura/components/restaurant/storefront/StorefrontBodyClass";
 
 export const metadata: Metadata = {
-  title: "Restaurant Website",
-  description: "Restaurant website for customers to view menu and make orders",
+  title: "Restaurant",
+  description: "View the menu, order online and book a table.",
 };
 
 export default function RestaurantLayout({
@@ -14,9 +12,11 @@ export default function RestaurantLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const themeClass = `storefront ${fontDisplay.variable}`;
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
-    </html>
+    <div className={`${themeClass} min-h-screen bg-background text-foreground`}>
+      <StorefrontBodyClass className={themeClass} />
+      {children}
+    </div>
   );
 }

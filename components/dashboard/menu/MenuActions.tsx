@@ -46,7 +46,7 @@ const MenuActions = ({
   return (
     <div className="flex items-center space-x-4">
       <Pencil
-        className="h-4 w-4 text-blue-500 hover:text-primary "
+        className="h-4 w-4 text-chart-3 hover:text-primary "
         onClick={editMenuHandler}
       />
       <ActionAlert
@@ -55,7 +55,7 @@ const MenuActions = ({
         }}
         name=" menu"
       >
-        <Trash2 className="h-4 w-4 text-red-500 hover:text-primary " />
+        <Trash2 className="h-4 w-4 text-destructive hover:text-primary " />
       </ActionAlert>
     </div>
   );

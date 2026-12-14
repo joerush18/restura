@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import prismadb from "@restura/lib/prismadb";
+import { updateBookingStatus } from "@restura/services/booking.service";
 import { logError } from "@restura/lib/utils/error-handler";
+import { BookingStatus } from "@prisma/client";
 
-// Force dynamic rendering for this API route
 export const dynamic = "force-dynamic";
 
 export async function PATCH(
@@ -11,23 +11,13 @@ export async function PATCH(
 ) {
   try {
     const body = await request.json();
-    const { status } = body;
-
-    const booking = await prismadb.booking.update({
-      where: {
-        id: params.bookingId,
-      },
-      data: {
-        status,
-      },
-    });
-
+    const booking = await updateBookingStatus(
+      params.bookingId,
+      body.status as BookingStatus
+    );
     return NextResponse.json({ booking });
   } catch (error) {
     logError(error, "Booking update error");
-    return NextResponse.json(
-      { error: "Failed to update booking" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to update booking" }, { status: 500 });
   }
 }

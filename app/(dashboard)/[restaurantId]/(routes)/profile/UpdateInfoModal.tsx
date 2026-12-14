@@ -22,7 +22,7 @@ export const UpdateInfoModal = ({ business }: UpdateInfoModalProps) => {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30"
+        className="inline-flex h-9 items-center rounded-lg border border-input bg-card px-3 text-sm font-semibold shadow-soft transition-colors hover:bg-muted"
       >
         <Settings className="h-4 w-4 mr-2 inline" />
         Update Info
@@ -32,7 +32,7 @@ export const UpdateInfoModal = ({ business }: UpdateInfoModalProps) => {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center space-x-2">
-              <Building2 className="h-5 w-5 text-blue-600" />
+              <Building2 className="h-5 w-5 text-primary" />
               <span>Update Restaurant Information</span>
             </DialogTitle>
           </DialogHeader>

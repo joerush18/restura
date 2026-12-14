@@ -39,7 +39,7 @@ const CategoryActions = ({ categoryId }: { categoryId: string }) => {
         }}
         name=" category"
       >
-        <Trash2 className="h-4 w-4 text-red-500 hover:text-primary " />
+        <Trash2 className="h-4 w-4 text-destructive hover:text-primary " />
       </ActionAlert>
     </>
   );

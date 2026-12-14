@@ -64,7 +64,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
   return (
     <section
       id="menu"
-      className="py-20 bg-gradient-to-br from-gray-50 via-white to-gray-50"
+      className="py-20 bg-background"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Enhanced Section Header */}
@@ -73,10 +73,10 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
             <Sparkles className="h-6 w-6 text-primary" />
             <span className="text-primary font-semibold">Our Menu</span>
           </div>
-          <h2 className="text-5xl font-bold text-gray-900 mb-6 bg-gradient-to-r from-gray-900 via-primary to-gray-900 bg-clip-text text-transparent">
+          <h2 className="text-5xl font-bold text-foreground mb-6">
             Delicious Dishes
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Discover our carefully crafted dishes prepared with fresh
             ingredients and authentic flavors. Each dish tells a story of
             passion and culinary excellence.
@@ -94,7 +94,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                 onClick={() => setSelectedCategory("all")}
                 className={`rounded-full px-6 py-3 font-semibold transition-all duration-300 ${
                   selectedCategory === "all"
-                    ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg"
+                    ? "bg-primary text-primary-foreground shadow-soft"
                     : "hover:bg-primary/10 hover:border-primary/30"
                 }`}
               >
@@ -110,7 +110,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                   onClick={() => setSelectedCategory(category.title)}
                   className={`rounded-full px-6 py-3 font-semibold transition-all duration-300 ${
                     selectedCategory === category.title
-                      ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg"
+                      ? "bg-primary text-primary-foreground shadow-soft"
                       : "hover:bg-primary/10 hover:border-primary/30"
                   }`}
                 >
@@ -124,7 +124,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
               {filteredItems.map((item, index) => (
                 <div
                   key={item.id}
-                  className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden transform hover:-translate-y-2 border border-gray-100"
+                  className="group bg-card rounded-lg shadow-soft hover:shadow-elevated transition-all duration-500 overflow-hidden transform hover:-translate-y-2 border border-border"
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   {/* Enhanced Item Image */}
@@ -141,21 +141,21 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                       {/* Favorite Button */}
                       <button
                         onClick={() => toggleFavorite(item.id)}
-                        className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-white transition-all duration-300"
+                        className="absolute top-4 right-4 p-2 bg-card/90 backdrop-blur-sm rounded-full shadow-soft hover:bg-card transition-all duration-300"
                       >
                         <Heart
                           className={`h-5 w-5 ${
                             favorites.has(item.id)
-                              ? "fill-red-500 text-red-500"
-                              : "text-gray-600"
+                              ? "fill-destructive text-destructive"
+                              : "text-muted-foreground"
                           }`}
                         />
                       </button>
 
                       {/* Preparation Time Badge */}
                       {item.preparationTime && (
-                        <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full shadow-lg">
-                          <div className="flex items-center space-x-1 text-sm font-medium text-gray-700">
+                        <div className="absolute bottom-4 left-4 bg-card/90 backdrop-blur-sm px-3 py-1 rounded-full shadow-soft">
+                          <div className="flex items-center space-x-1 text-sm font-medium text-foreground/80">
                             <Clock className="h-4 w-4" />
                             <span>{item.preparationTime} min</span>
                           </div>
@@ -164,7 +164,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
 
                       {/* Availability Badge */}
                       {item.isAvailable === false && (
-                        <div className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        <div className="absolute top-4 left-4 bg-destructive text-destructive-foreground px-3 py-1 rounded-full text-sm font-medium">
                           Unavailable
                         </div>
                       )}
@@ -174,7 +174,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                   {/* Enhanced Item Content */}
                   <div className="p-8">
                     <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-2xl font-bold text-gray-900 group-hover:text-primary transition-colors duration-300">
+                      <h3 className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">
                         {item.title}
                       </h3>
                       <span className="text-2xl font-bold text-primary">
@@ -182,7 +182,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                       </span>
                     </div>
 
-                    <p className="text-gray-600 mb-6 leading-relaxed">
+                    <p className="text-muted-foreground mb-6 leading-relaxed">
                       {item.description}
                     </p>
 
@@ -192,14 +192,14 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
-                            className="h-4 w-4 fill-yellow-400 text-yellow-400"
+                            className="h-4 w-4 fill-amber-400 text-amber-400"
                           />
                         ))}
                       </div>
-                      <span className="text-sm text-gray-500 font-medium">
+                      <span className="text-sm text-muted-foreground font-medium">
                         4.5
                       </span>
-                      <span className="text-sm text-gray-400">
+                      <span className="text-sm text-muted-foreground/70">
                         (24 reviews)
                       </span>
                     </div>
@@ -207,7 +207,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                     {/* Enhanced Add to Cart Button */}
                     <Button
                       onClick={() => addToCart(item)}
-                      className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-semibold py-3 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-xl shadow-soft transform hover:scale-105 transition-all duration-300"
                       disabled={item.isAvailable === false}
                     >
                       <ShoppingCart className="h-5 w-5 mr-2" />
@@ -222,13 +222,13 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
 
             {filteredItems.length === 0 && (
               <div className="text-center py-16">
-                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Sparkles className="h-12 w-12 text-gray-400" />
+                <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Sparkles className="h-12 w-12 text-muted-foreground" />
                 </div>
-                <p className="text-gray-500 text-xl font-medium">
+                <p className="text-muted-foreground text-xl font-medium">
                   No items found in this category.
                 </p>
-                <p className="text-gray-400 mt-2">
+                <p className="text-muted-foreground/70 mt-2">
                   Try selecting a different category or check back later.
                 </p>
               </div>
@@ -237,12 +237,12 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
 
           {/* Enhanced Cart Sidebar */}
           <div className="lg:w-96">
-            <div className="bg-white rounded-2xl shadow-xl p-8 sticky top-24 border border-gray-100">
+            <div className="bg-card rounded-lg shadow-elevated p-8 sticky top-24 border border-border">
               <div className="flex items-center space-x-3 mb-6">
                 <ShoppingCart className="h-6 w-6 text-primary" />
-                <h3 className="text-2xl font-bold text-gray-900">Your Order</h3>
+                <h3 className="text-2xl font-bold text-foreground">Your Order</h3>
                 {cart.length > 0 && (
-                  <Badge className="bg-primary text-white">
+                  <Badge className="bg-primary text-primary-foreground">
                     {cart.length} {cart.length === 1 ? "item" : "items"}
                   </Badge>
                 )}
@@ -250,13 +250,13 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
 
               {cart.length === 0 ? (
                 <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <ShoppingCart className="h-8 w-8 text-gray-400" />
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <ShoppingCart className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <p className="text-gray-500 font-medium">
+                  <p className="text-muted-foreground font-medium">
                     Your cart is empty
                   </p>
-                  <p className="text-gray-400 text-sm mt-1">
+                  <p className="text-muted-foreground/70 text-sm mt-1">
                     Add some delicious items to get started
                   </p>
                 </div>
@@ -265,13 +265,13 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                   {cart.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-100"
+                      className="flex items-center justify-between p-4 bg-muted rounded-xl border border-border"
                     >
                       <div className="flex-1">
-                        <p className="font-semibold text-gray-900">
+                        <p className="font-semibold text-foreground">
                           {item.name}
                         </p>
-                        <p className="text-sm text-gray-600">${item.price}</p>
+                        <p className="text-sm text-muted-foreground">${item.price}</p>
                       </div>
                       <div className="flex items-center space-x-3">
                         <Button
@@ -284,7 +284,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="w-8 text-center font-semibold text-gray-900">
+                        <span className="w-8 text-center font-semibold text-foreground">
                           {item.quantity}
                         </span>
                         <Button
@@ -301,9 +301,9 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                     </div>
                   ))}
 
-                  <div className="border-t border-gray-200 pt-6">
+                  <div className="border-t border-border pt-6">
                     <div className="flex justify-between items-center mb-6">
-                      <span className="text-lg font-semibold text-gray-900">
+                      <span className="text-lg font-semibold text-foreground">
                         Total:
                       </span>
                       <span className="text-2xl font-bold text-primary">
@@ -314,7 +314,7 @@ const RestaurantMenu = ({ business }: RestaurantMenuProps) => {
                     <CartModal
                       business={business}
                       trigger={
-                        <Button className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-semibold py-3 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300">
+                        <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-xl shadow-soft transform hover:scale-105 transition-all duration-300">
                           <ShoppingCart className="h-5 w-5 mr-2" />
                           Checkout
                         </Button>

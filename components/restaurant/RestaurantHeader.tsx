@@ -37,7 +37,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-200/50"
+          ? "bg-background/95 backdrop-blur-md shadow-soft border-b border-border"
           : "bg-transparent"
       }`}
     >
@@ -55,14 +55,14 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
                 />
               </div>
             ) : (
-              <div className="h-10 w-10 bg-gradient-to-br from-primary to-primary/80 rounded-full flex items-center justify-center shadow-md">
-                <Sparkles className="h-5 w-5 text-white" />
+              <div className="h-10 w-10 bg-primary rounded-full flex items-center justify-center shadow-soft">
+                <Sparkles className="h-5 w-5 text-primary-foreground" />
               </div>
             )}
             <div>
               <h1
                 className={`text-xl font-bold transition-colors duration-300 ${
-                  isScrolled ? "text-gray-900" : "text-white"
+                  isScrolled ? "text-foreground" : "text-white"
                 }`}
               >
                 {business.name || "Restaurant"}
@@ -76,7 +76,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
               href="#menu"
               className={`text-sm font-medium transition-all duration-300 hover:scale-105 ${
                 isScrolled
-                  ? "text-gray-700 hover:text-primary"
+                  ? "text-foreground/80 hover:text-primary"
                   : "text-white/90 hover:text-white"
               }`}
             >
@@ -86,7 +86,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
               href="#about"
               className={`text-sm font-medium transition-all duration-300 hover:scale-105 ${
                 isScrolled
-                  ? "text-gray-700 hover:text-primary"
+                  ? "text-foreground/80 hover:text-primary"
                   : "text-white/90 hover:text-white"
               }`}
             >
@@ -96,7 +96,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
               href="#contact"
               className={`text-sm font-medium transition-all duration-300 hover:scale-105 ${
                 isScrolled
-                  ? "text-gray-700 hover:text-primary"
+                  ? "text-foreground/80 hover:text-primary"
                   : "text-white/90 hover:text-white"
               }`}
             >
@@ -109,12 +109,12 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
               trigger={
                 <Button
                   size="sm"
-                  className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-md transform hover:scale-105 transition-all duration-300 relative"
+                  className="text-sm font-medium px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft transform hover:scale-105 transition-all duration-300 relative"
                 >
                   <ShoppingCart className="h-4 w-4 mr-1.5" />
                   Cart
                   {getItemCount() > 0 && (
-                    <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500 text-white">
+                    <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-destructive text-destructive-foreground">
                       {getItemCount()}
                     </Badge>
                   )}
@@ -130,19 +130,19 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
               size="sm"
               onClick={toggleMenu}
               className={`p-2 rounded-lg transition-all duration-300 ${
-                isScrolled ? "hover:bg-gray-100" : "hover:bg-white/10"
+                isScrolled ? "hover:bg-muted" : "hover:bg-white/10"
               }`}
             >
               {isMenuOpen ? (
                 <X
                   className={`h-5 w-5 ${
-                    isScrolled ? "text-gray-700" : "text-white"
+                    isScrolled ? "text-foreground" : "text-white"
                   }`}
                 />
               ) : (
                 <Menu
                   className={`h-5 w-5 ${
-                    isScrolled ? "text-gray-700" : "text-white"
+                    isScrolled ? "text-foreground" : "text-white"
                   }`}
                 />
               )}
@@ -155,7 +155,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
           <div
             className={`lg:hidden py-6 border-t ${
               isScrolled
-                ? "border-gray-200 bg-white/95"
+                ? "border-border bg-background/95"
                 : "border-white/10 bg-black/20 backdrop-blur-md"
             }`}
           >
@@ -165,7 +165,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
                   href="#menu"
                   className={`text-sm font-medium py-3 px-4 rounded-lg transition-all duration-300 ${
                     isScrolled
-                      ? "text-gray-700 hover:text-primary hover:bg-gray-50"
+                      ? "text-foreground/80 hover:text-primary hover:bg-muted"
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
@@ -176,7 +176,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
                   href="#about"
                   className={`text-sm font-medium py-3 px-4 rounded-lg transition-all duration-300 ${
                     isScrolled
-                      ? "text-gray-700 hover:text-primary hover:bg-gray-50"
+                      ? "text-foreground/80 hover:text-primary hover:bg-muted"
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
@@ -187,7 +187,7 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
                   href="#contact"
                   className={`text-sm font-medium py-3 px-4 rounded-lg transition-all duration-300 ${
                     isScrolled
-                      ? "text-gray-700 hover:text-primary hover:bg-gray-50"
+                      ? "text-foreground/80 hover:text-primary hover:bg-muted"
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
@@ -203,12 +203,12 @@ const RestaurantHeader = ({ business }: RestaurantHeaderProps) => {
                   trigger={
                     <Button
                       size="sm"
-                      className="w-full text-sm font-medium py-3 rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-md transform hover:scale-105 transition-all duration-300 relative"
+                      className="w-full text-sm font-medium py-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft transform hover:scale-105 transition-all duration-300 relative"
                     >
                       <ShoppingCart className="h-4 w-4 mr-1.5" />
                       Cart
                       {getItemCount() > 0 && (
-                        <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500 text-white">
+                        <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-destructive text-destructive-foreground">
                           {getItemCount()}
                         </Badge>
                       )}

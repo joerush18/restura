@@ -50,20 +50,20 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
           onChange={handleChange}
           disabled={disabled}
           className={cn(
-            "relative w-full h-2 appearance-none cursor-pointer rounded-lg bg-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/20",
+            "relative w-full h-2 appearance-none cursor-pointer rounded-lg bg-muted focus:outline-none focus:ring-2 focus:ring-primary/20",
             disabled && "opacity-50 cursor-not-allowed"
           )}
           style={{
-            background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${
+            background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${
               ((value[0] - min) / (max - min)) * 100
-            }%, #e5e7eb ${
+            }%, hsl(var(--muted)) ${
               ((value[0] - min) / (max - min)) * 100
-            }%, #e5e7eb 100%)`,
+            }%, hsl(var(--muted)) 100%)`,
           }}
         />
         <div
           className={cn(
-            "absolute w-4 h-4 bg-white border-2 border-primary rounded-full shadow-sm transition-transform",
+            "absolute w-4 h-4 bg-card border-2 border-primary rounded-full shadow-soft transition-transform",
             disabled && "opacity-50"
           )}
           style={{

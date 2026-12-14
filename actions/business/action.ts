@@ -1,42 +1,21 @@
 "use server";
 
 import { Availability } from "@prisma/client";
-import prismadb from "@restura/lib/prismadb";
 import { IProfileValue } from "@restura/lib/schema/ProfileSchema";
 import { IRegisterValue } from "@restura/lib/schema/RegisterSchema";
+import * as businessService from "@restura/services/business.service";
 
 export async function createBusiness(data: IRegisterValue, userId: string) {
   try {
-    const business = await prismadb.business.create({
-      data: {
-        ...data,
-        ownerId: userId,
-      },
-    });
-    return business;
+    return await businessService.createBusiness(data, userId);
   } catch (e) {
-    throw new Error(
-      `[ERROR_BUSINESS] : ${(e as Error).message.split(":")[1]} on ${
-        (e as Error).cause
-      }`
-    );
+    throw new Error(`[ERROR_BUSINESS] : ${(e as Error).message}`);
   }
 }
 
-export async function updateBusiness(
-  businessId: string,
-  updates: IProfileValue
-) {
+export async function updateBusiness(businessId: string, updates: IProfileValue) {
   try {
-    const business = await prismadb.business.update({
-      where: {
-        id: businessId,
-      },
-      data: {
-        ...updates,
-      },
-    });
-    return business;
+    return await businessService.updateBusiness(businessId, updates);
   } catch (e) {
     throw new Error(`[ERROR_BUSINESS] : ${(e as Error).message}`);
   }
@@ -44,12 +23,7 @@ export async function updateBusiness(
 
 export async function createBusinessAvailability(availability: Availability) {
   try {
-    const business = await prismadb.availability.create({
-      data: {
-        ...availability,
-      },
-    });
-    return business;
+    return await businessService.createAvailability(availability);
   } catch (e) {
     throw new Error(`[ERROR_BUSINESS] : ${(e as Error).message}`);
   }
@@ -60,15 +34,7 @@ export async function updateBusinessAvailability(
   updates: Availability
 ) {
   try {
-    const business = await prismadb.availability.update({
-      where: {
-        id: availabilityId,
-      },
-      data: {
-        ...updates,
-      },
-    });
-    return business;
+    return await businessService.updateAvailability(availabilityId, updates);
   } catch (e) {
     throw new Error(`[ERROR_BUSINESS] : ${(e as Error).message}`);
   }
@@ -76,12 +42,7 @@ export async function updateBusinessAvailability(
 
 export async function deleteBusinessAvailability(businessId: string) {
   try {
-    const business = await prismadb.availability.deleteMany({
-      where: {
-        businessId: businessId,
-      },
-    });
-    return business;
+    return await businessService.deleteAvailabilitiesByBusiness(businessId);
   } catch (e) {
     throw new Error(`[ERROR_BUSINESS] : ${(e as Error).message}`);
   }

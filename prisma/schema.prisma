@@ -19,6 +19,8 @@ model Business {
   description        String?
   logo               String?
   phone              String
+  dashboardTheme     String          @default("emerald")
+  storefrontTheme    String          @default("tomato")
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
   availabilities     Availability[]

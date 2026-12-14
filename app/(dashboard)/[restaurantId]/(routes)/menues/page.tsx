@@ -2,7 +2,7 @@ import MenuLists from "@restura/components/dashboard/menu/MenuLists";
 import MenuPageClient from "@restura/components/dashboard/menu/MenuPageClient";
 import { Card } from "@restura/components/ui/card";
 import { Utensils, CheckCircle, AlertCircle, DollarSign } from "lucide-react";
-import prismadb from "@restura/lib/prismadb";
+import { getMenusByBusiness } from "@restura/services/menu.service";
 import { IMenu } from "@restura/types";
 import React from "react";
 
@@ -13,14 +13,7 @@ const MenuesPage = async ({
     restaurantId: string;
   };
 }) => {
-  const menues: IMenu[] = await prismadb.menu.findMany({
-    where: {
-      businessId: params.restaurantId,
-    },
-    include: {
-      categories: true,
-    },
-  });
+  const menues: IMenu[] = await getMenusByBusiness(params.restaurantId) as IMenu[];
 
   // Calculate statistics
   const totalMenus = menues.length;
@@ -39,14 +32,14 @@ const MenuesPage = async ({
       {/* Modern Header with Info */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-4 py-2 rounded-full text-sm font-medium">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
             <Utensils className="h-4 w-4" />
             Menu Management
           </div>
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Restaurant Menu</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Restaurant Menu</h1>
+          <p className="text-muted-foreground mt-2">
             Create and manage your restaurant&apos;s menu items. Add new dishes,
             update prices, manage availability, and organize items by categories
             for better customer experience.
@@ -56,65 +49,65 @@ const MenuesPage = async ({
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 shadow-md">
-            <Utensils className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+            <Utensils className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-green-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Total Menu Items
             </p>
-            <p className="text-2xl font-bold text-green-900 leading-none">
+            <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
               {totalMenus}
             </p>
-            <p className="text-xs text-green-600 mt-1">All menu items</p>
+            <p className="text-xs text-muted-foreground mt-1">All menu items</p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 shadow-md">
-            <CheckCircle className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chart-3/10 text-chart-3">
+            <CheckCircle className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-blue-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Available Items
             </p>
-            <p className="text-2xl font-bold text-blue-900 leading-none">
+            <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
               {availableMenus}
             </p>
-            <p className="text-xs text-blue-600 mt-1">Currently available</p>
+            <p className="text-xs text-muted-foreground mt-1">Currently available</p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-orange-50 to-red-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-orange-400 to-red-400 shadow-md">
-            <AlertCircle className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+            <AlertCircle className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-orange-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Unavailable Items
             </p>
-            <p className="text-2xl font-bold text-orange-900 leading-none">
+            <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
               {unavailableMenus}
             </p>
-            <p className="text-xs text-orange-600 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Temporarily unavailable
             </p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4 p-6 bg-gradient-to-br from-purple-50 to-violet-50 border-0 shadow-md hover:shadow-lg transition-all duration-200">
-          <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-purple-400 to-violet-500 shadow-md">
-            <DollarSign className="h-6 w-6 text-white" />
+        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-elevated">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <DollarSign className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-purple-700 mb-1">
+            <p className="mb-1 text-sm font-medium text-muted-foreground">
               Average Price
             </p>
-            <p className="text-2xl font-bold text-purple-900 leading-none">
+            <p className="text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground">
               ${averagePrice}
             </p>
-            <p className="text-xs text-purple-600 mt-1">Per menu item</p>
+            <p className="text-xs text-muted-foreground mt-1">Per menu item</p>
           </div>
         </Card>
       </div>

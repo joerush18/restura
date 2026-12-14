@@ -6,7 +6,6 @@ import { Form } from "@restura/components/ui/form";
 
 import { Business } from "@prisma/client";
 import useProfile from "@restura/hooks/useProfile";
-import Heading from "@restura/components/custom/Heading";
 import TextInput from "@restura/components/custom/TextInput";
 import { CustomPhoneInput } from "@restura/components/custom/CustomPhoneInput";
 import CustomTypeSelect from "@restura/components/custom/CustomTypeSelect";
@@ -29,8 +28,6 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
   const { toast } = useToast();
   const router = useRouter();
   const { businessId } = useBusiness();
-
-  // TODO:Phone input set value custom.
 
   const action: () => void = form.handleSubmit(async (data) => {
     setLoading(true);
@@ -110,6 +107,7 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
           </div>
           <CustomPhoneInput
             value={form.getValues().phone ?? ""}
+            country={form.getValues().country}
             error={form.formState.errors.phone?.message}
             placeHolder="Phone number"
             setValue={form.setValue}

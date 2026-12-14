@@ -3,10 +3,9 @@ import {
   createReview,
   getReviewsByBusiness,
   getReviewStats,
-} from "@restura/actions/review/action";
+} from "@restura/services/review.service";
 import { logError } from "@restura/lib/utils/error-handler";
 
-// Force dynamic rendering for this API route
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
@@ -15,19 +14,10 @@ export async function POST(request: NextRequest) {
     const { businessId, rating, comment, customerName, orderId } = body;
 
     if (!businessId || !rating || !comment || !customerName) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const review = await createReview({
-      businessId,
-      rating,
-      comment,
-      customerName,
-      orderId,
-    });
+    const review = await createReview({ businessId, rating, comment, customerName, orderId });
     return NextResponse.json({ success: true, review });
   } catch (error: any) {
     logError(error, "API Error creating review");
@@ -42,21 +32,17 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const businessId = searchParams.get("businessId");
+
     if (!businessId) {
-      return NextResponse.json(
-        { error: "Business ID is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Business ID is required" }, { status: 400 });
     }
 
-    const reviews = await getReviewsByBusiness(businessId, 50); // Get more reviews for dashboard
-    const stats = await getReviewStats(businessId);
+    const [reviews, stats] = await Promise.all([
+      getReviewsByBusiness(businessId, 50),
+      getReviewStats(businessId),
+    ]);
 
-    return NextResponse.json({
-      success: true,
-      reviews,
-      stats,
-    });
+    return NextResponse.json({ success: true, reviews, stats });
   } catch (error: any) {
     logError(error, "API Error fetching reviews");
     return NextResponse.json(

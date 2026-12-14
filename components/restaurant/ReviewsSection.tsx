@@ -7,9 +7,7 @@ import {
   Heart,
   ThumbsUp,
   Award,
-  Users,
   Calendar,
-  Plus,
 } from "lucide-react";
 import { Button } from "@restura/components/ui/button";
 import {
@@ -39,9 +37,8 @@ interface ReviewsSectionProps {
 const ReviewsSection = ({
   businessId,
   reviews,
-  reviewStats,
+  reviewStats: _reviewStats,
 }: ReviewsSectionProps) => {
-  const { total: totalReviews, averageRating } = reviewStats;
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reviewForm, setReviewForm] = useState({
@@ -55,15 +52,18 @@ const ReviewsSection = ({
       <Star
         key={i}
         className={`w-4 h-4 ${
-          i < rating ? "text-yellow-400 fill-current" : "text-gray-200"
+          i < rating ? "text-amber-400 fill-current" : "text-muted-foreground/30"
         }`}
       />
     ));
   };
 
-  const getRandomIcon = () => {
+  // Deterministic per review: Math.random() here made server and client
+  // render different icons, which broke hydration.
+  const getIconFor = (id: string) => {
     const icons = [Heart, ThumbsUp, Award, Quote];
-    return icons[Math.floor(Math.random() * icons.length)];
+    const hash = Array.from(id).reduce((h, ch) => h + ch.charCodeAt(0), 0);
+    return icons[hash % icons.length];
   };
 
   const formatDate = (dateInput: Date | string) => {
@@ -110,28 +110,24 @@ const ReviewsSection = ({
   };
 
   return (
-    <section className="py-20 bg-gradient-to-br from-white via-gray-50 to-white relative overflow-hidden">
-      {/* Background Decoration */}
-      <div className="absolute inset-0 bg-gradient-to-br from-green-50/40 via-transparent to-emerald-50/40"></div>
-      <div className="absolute top-0 left-1/4 w-72 h-72 bg-gradient-to-br from-green-200/30 to-emerald-200 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-gradient-to-br from-emerald-200 to-green-200 rounded-full blur-3xl"></div>
+    <section className="pb-24 pt-12 relative overflow-hidden">
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Reviews Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-          {reviews.map((review, index) => {
-            const IconComponent = getRandomIcon();
+          {reviews.map((review) => {
+            const IconComponent = getIconFor(review.id);
             return (
               <div key={review.id} className="group relative">
-                <div className="bg-white rounded-3xl w-xl hover:shadow-2xl transition-all duration-500 border border-gray-100 relative overflow-hidden h-full p-8">
+                <div className="bg-card rounded-3xl w-xl hover:shadow-elevated transition-all duration-500 border border-border relative overflow-hidden h-full p-8">
                   {/* Decorative Elements */}
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full -translate-y-8 -translate-x-8 opacity-60 group-hover:opacity-80 transition-opacity"></div>
-                  <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-br from-emerald-100 to-green-100 rounded-full translate-y-6 -translate-x-6 opacity-40 group-hover:opacity-60 transition-opacity"></div>
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full -translate-y-8 -translate-x-8 opacity-60 group-hover:opacity-80 transition-opacity"></div>
+                  <div className="absolute bottom-0 left-0 w-16 h-16 bg-primary/10 rounded-full translate-y-6 -translate-x-6 opacity-40 group-hover:opacity-60 transition-opacity"></div>
 
                   {/* Icon */}
                   <div className="relative z-10 mb-8">
-                    <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:shadow-xl transition-shadow">
-                      <IconComponent className="w-8 h-8-white drop-shadow-sm" />
+                    <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center text-primary-foreground shadow-soft group-hover:shadow-elevated transition-shadow">
+                      <IconComponent className="w-8 h-8 drop-shadow-sm" />
                     </div>
                   </div>
 
@@ -140,27 +136,27 @@ const ReviewsSection = ({
                     <div className="flex gap-1">
                       {renderStars(review.rating)}
                     </div>
-                    <span className="text-sm font-medium text-gray-600 bg-gray-100 px-4 py-2 rounded-full">
+                    <span className="text-sm font-medium text-muted-foreground bg-muted px-4 py-2 rounded-full">
                       {review.rating}/5
                     </span>
                   </div>
 
                   {/* Review Text */}
-                  <blockquote className="text-gray-700 mb-10 leading-relaxed text-lg italic">
+                  <blockquote className="text-foreground/80 mb-10 leading-relaxed text-lg italic">
                     &ldquo;{review.comment}&rdquo;
                   </blockquote>
 
                   {/* Author */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 bg-gradient-to-br from-green-400 to-emerald-400 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                      <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold text-lg shadow-soft">
                         {review.customerName.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-semibold text-gray-900 text-lg">
+                        <div className="font-semibold text-foreground text-lg">
                           {review.customerName}
                         </div>
-                        <div className="text-sm text-gray-500 flex items-center gap-2">
+                        <div className="text-sm text-muted-foreground flex items-center gap-2">
                           <Calendar className="w-4 h-4" />
                           {formatDate(review.createdAt)}
                         </div>
@@ -169,7 +165,7 @@ const ReviewsSection = ({
                   </div>
 
                   {/* Hover Effect */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-emerald-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                  <div className="absolute inset-0 bg-primary/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>
               </div>
             );
@@ -183,7 +179,7 @@ const ReviewsSection = ({
             onOpenChange={setIsReviewDialogOpen}
           >
             <DialogTrigger asChild>
-              <Button className="inline-flex items-center gap-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+              <Button className="inline-flex items-center gap-3 bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-4 rounded-full text-lg font-semibold shadow-soft hover:shadow-elevated transition-all duration-300">
                 <Heart className="w-5 h-5" />
                 Add Review
               </Button>
@@ -221,8 +217,8 @@ const ReviewsSection = ({
                         }
                         className={`p-1 rounded ${
                           star <= reviewForm.rating
-                            ? "text-yellow-400"
-                            : "text-gray-300"
+                            ? "text-amber-400"
+                            : "text-muted-foreground/30"
                         }`}
                       >
                         <Star className="w-6 h-6 fill-current" />
@@ -257,7 +253,7 @@ const ReviewsSection = ({
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                    className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     {isSubmitting ? "Submitting..." : "Submit Review"}
                   </Button>

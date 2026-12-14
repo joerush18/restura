@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@restura/components/ui/table";
-import { Search, Package, Sparkles, Receipt, Award, Tag } from "lucide-react";
+import { Search, Package, Sparkles, Receipt } from "lucide-react";
 
 import {
   ColumnDef,
@@ -50,9 +50,9 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
               width={50}
               height={50}
               alt={row.original.title}
-              className="rounded-xl object-cover border-2 border-gray-100 shadow-sm"
+              className="rounded-lg object-cover border-2 border-border shadow-soft"
             />
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
+            <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-card"></div>
           </div>
         );
       },
@@ -62,8 +62,8 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
       header: "Title",
       cell: ({ row }) => (
         <div className="space-y-1">
-          <p className="font-semibold text-gray-900">{row.original.title}</p>
-          <p className="text-xs text-gray-500 line-clamp-2">
+          <p className="font-semibold text-foreground">{row.original.title}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2">
             {row.original.description}
           </p>
         </div>
@@ -76,7 +76,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
         <div className="flex items-center space-x-2">
           <Badge
             variant="secondary"
-            className="bg-green-100 text-green-700 border-green-200"
+            className="bg-primary/10 text-primary border-primary/20"
           >
             <Receipt className="h-3 w-3 mr-1" />${row.original.price}
           </Badge>
@@ -94,7 +94,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
                 <Badge
                   key={index}
                   variant="outline"
-                  className="text-xs bg-blue-50 text-blue-700 border-blue-200"
+                  className="text-xs bg-chart-3/10 text-chart-3 border-chart-3/20"
                 >
                   {getMnemonic(category.title)}
                 </Badge>
@@ -141,19 +141,19 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
     <div className="space-y-6">
       {/* Enhanced Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search menu items..."
           value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("title")?.setFilterValue(event.target.value)
           }
-          className="pl-10 max-w-sm border-gray-200 focus:border-primary focus:ring-primary/20"
+          className="pl-10 max-w-sm"
         />
       </div>
 
       {/* Enhanced Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
         <div className="max-h-[calc(100vh-15rem)] overflow-auto">
           <Table>
             <TableHeader>
@@ -161,13 +161,13 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
                 return (
                   <TableRow
                     key={`header-${index}`}
-                    className="bg-gray-50 hover:bg-gray-50"
+                    className="bg-muted hover:bg-muted"
                   >
                     {group.headers.map((header) => {
                       return (
                         <TableHead
                           key={`header-${header.id}`}
-                          className="font-semibold text-gray-700 py-4"
+                          className="font-semibold text-foreground py-4"
                         >
                           {header.isPlaceholder
                             ? null
@@ -188,7 +188,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
                     return (
                       <TableRow
                         key={`row-${row.id}`}
-                        className="hover:bg-gray-50 transition-colors duration-200"
+                        className="hover:bg-muted/50 transition-colors duration-200"
                       >
                         {row.getVisibleCells().map((cell) => {
                           return (
@@ -215,7 +215,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
       {/* Enhanced Pagination */}
       {menues?.length ? (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Showing{" "}
             {table.getState().pagination.pageIndex *
               table.getState().pagination.pageSize +
@@ -234,7 +234,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
               size="sm"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              className="border-gray-200 hover:bg-gray-50"
+              className="border-border hover:bg-muted/50"
             >
               Previous
             </Button>
@@ -243,7 +243,7 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
               size="sm"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              className="border-gray-200 hover:bg-gray-50"
+              className="border-border hover:bg-muted/50"
             >
               Next
             </Button>
@@ -253,14 +253,14 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
 
       {/* Enhanced Empty State */}
       {!menues?.length ? (
-        <div className="flex flex-col items-center justify-center py-12 px-6 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
-          <div className="p-4 bg-white rounded-full shadow-sm mb-4">
-            <Package className="h-8 w-8 text-gray-400" />
+        <div className="flex flex-col items-center justify-center py-12 px-6 border-2 border-dashed border-border rounded-lg bg-muted">
+          <div className="p-4 bg-card rounded-full shadow-soft mb-4">
+            <Package className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-foreground mb-2">
             No menu items yet
           </h3>
-          <p className="text-gray-600 text-center max-w-md">
+          <p className="text-muted-foreground text-center max-w-md">
             Start building your menu by adding delicious dishes and categories
             to showcase your culinary offerings.
           </p>
