@@ -63,9 +63,8 @@ const CartModal = ({ business, trigger }: CartModalProps) => {
         deliveryAddress: formData.address,
         deliveryInstructions: formData.deliveryInstructions,
         items: cart.map((item) => ({
-          menuId: item.id,
+          menuId: item.menuId,
           quantity: item.quantity,
-          price: item.price,
         })),
       };
 

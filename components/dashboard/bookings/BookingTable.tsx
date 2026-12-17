@@ -50,16 +50,13 @@ import {
   Users,
   CheckCircle,
   XCircle,
-  Activity,
   Search,
   ArrowUpDown,
   MoreHorizontal,
   Phone,
   Mail,
   MessageSquare,
-  X,
 } from "lucide-react";
-import { Label } from "@restura/components/ui/label";
 import {
   showSuccessToast,
   showErrorToast,
@@ -67,10 +64,12 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
 } from "@restura/components/ui/dialog";
 import { Skeleton } from "@restura/components/ui/skeleton";
+import { cn } from "@restura/lib/utils";
+import { nextSteps, whenLabel } from "@restura/lib/bookings/card";
+import { clock } from "@restura/components/dashboard/floor/shared";
 
 export interface Booking {
   id: string;
@@ -84,9 +83,36 @@ export interface Booking {
   endTime: string;
   status: "PENDING" | "CONFIRMED" | "SEATED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
   specialRequests?: string;
+  table?: { name: string } | null;
   createdAt: string;
   updatedAt: string;
 }
+
+const STATUS_WORD: Record<Booking["status"], string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  SEATED: "Seated",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  NO_SHOW: "No-show",
+};
+const HEADLINE: Record<Booking["status"], string> = {
+  PENDING: "New request · needs your OK",
+  CONFIRMED: "Reservation confirmed",
+  SEATED: "At the table now",
+  COMPLETED: "Visit finished",
+  CANCELLED: "Cancelled",
+  NO_SHOW: "Didn't show up",
+};
+const STAMP: Record<Booking["status"], string> = {
+  PENDING: "border-warning text-warning",
+  CONFIRMED: "border-success text-success",
+  SEATED: "border-primary text-primary",
+  COMPLETED: "border-muted-foreground text-muted-foreground",
+  CANCELLED: "border-destructive text-destructive",
+  NO_SHOW: "border-destructive text-destructive",
+};
+const CLOSED: Booking["status"][] = ["CANCELLED", "NO_SHOW", "COMPLETED"];
 
 interface BookingTableProps {
   /** Loaded by the bookings page (refreshed by the dashboard live feed). */
@@ -146,10 +172,7 @@ const BookingTable = ({ bookings, loading, onBookingUpdated }: BookingTableProps
           setSelectedBooking({ ...selectedBooking, status: newStatus });
         }
 
-        showSuccessToast(
-          "Status Updated",
-          `Booking status updated to ${newStatus.toLowerCase()}`
-        );
+        showSuccessToast("Booking updated", `Marked as ${STATUS_WORD[newStatus].toLowerCase()}.`);
 
         // Close the modal after successful update
         handleCloseModal();
@@ -459,14 +482,6 @@ const BookingTable = ({ bookings, loading, onBookingUpdated }: BookingTableProps
   });
 
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-lg">Loading bookings...</div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
       <Card>
@@ -644,205 +659,160 @@ const BookingTable = ({ bookings, loading, onBookingUpdated }: BookingTableProps
         </CardContent>
       </Card>
 
-      {/* Booking Details Modal */}
+      {/* Booking card: reads like the confirmation a guest would get, with the next step at the bottom. */}
       <Dialog open={showBookingDetails} onOpenChange={handleCloseModal}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader className="flex items-center justify-between">
-            <DialogTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              Booking Details
-            </DialogTitle>
-            <Button
-              variant="ghost"
-              className="h-8 w-8 p-0"
-              onClick={handleCloseModal}
-            >
-              <X className="h-4 w-4 text-muted-foreground" />
-            </Button>
-          </DialogHeader>
-
-          {selectedBooking && (
-            <div className="space-y-6">
-              {/* Booking Header */}
-              <div className="bg-muted rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground">
-                      Booking #{selectedBooking.bookingNumber}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      Created on{" "}
-                      {new Date(selectedBooking.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <Badge
-                    variant={
-                      selectedBooking.status === "CONFIRMED"
-                        ? "default"
-                        : selectedBooking.status === "PENDING"
-                        ? "secondary"
-                        : "destructive"
-                    }
-                    className="text-xs"
-                  >
-                    {selectedBooking.status}
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Customer Information */}
-              <div className="space-y-4">
-                <h4 className="font-semibold text-foreground flex items-center gap-2">
-                  <Users className="h-4 w-4 text-primary" />
-                  Customer Information
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      Name
-                    </Label>
-                    <p className="text-sm text-foreground">
-                      {selectedBooking.customerName}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      Email
-                    </Label>
-                    <p className="text-sm text-foreground flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      {selectedBooking.customerEmail}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      Phone
-                    </Label>
-                    <p className="text-sm text-foreground flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-muted-foreground" />
-                      {selectedBooking.customerPhone}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      Guests
-                    </Label>
-                    <p className="text-sm text-foreground flex items-center gap-2">
-                      <Users className="h-4 w-4 text-muted-foreground" />
-                      {selectedBooking.numberOfGuests}{" "}
-                      {selectedBooking.numberOfGuests === 1
-                        ? "Guest"
-                        : "Guests"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Booking Details */}
-              <div className="space-y-4">
-                <h4 className="font-semibold text-foreground flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-primary" />
-                  Booking Details
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      Date
-                    </Label>
-                    <p className="text-sm text-foreground">
-                      {new Date(
-                        selectedBooking.bookingDate
-                      ).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      Arrival Time
-                    </Label>
-                    <p className="text-sm text-foreground flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      {selectedBooking.startTime}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">
-                      End Time
-                    </Label>
-                    <p className="text-sm text-foreground flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      {selectedBooking.endTime}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Special Requests */}
-              {selectedBooking.specialRequests && (
-                <div className="space-y-4">
-                  <h4 className="font-semibold text-foreground flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-primary" />
-                    Special Requests
-                  </h4>
-                  <div className="bg-muted border border-border rounded-lg p-4">
-                    <p className="text-sm text-muted-foreground">
-                      {selectedBooking.specialRequests}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Timestamps */}
-              <div className="space-y-4">
-                <h4 className="font-semibold text-foreground flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-muted-foreground" />
-                  Timestamps
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                  <div className="space-y-1">
-                    <Label className="text-xs font-medium text-muted-foreground">
-                      Created
-                    </Label>
-                    <p className="text-muted-foreground">
-                      {new Date(selectedBooking.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs font-medium text-muted-foreground">
-                      Last Updated
-                    </Label>
-                    <p className="text-muted-foreground">
-                      {new Date(selectedBooking.updatedAt).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex gap-3 pt-4 border-t">
-                <Button
-                  onClick={() =>
-                    handleUpdateBookingStatus(selectedBooking.id, "CONFIRMED")
-                  }
-                  disabled={selectedBooking.status === "CONFIRMED"}
-                  className="flex-1"
-                >
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Confirm Booking
-                </Button>
-                <Button
-                  onClick={() =>
-                    handleUpdateBookingStatus(selectedBooking.id, "CANCELLED")
-                  }
-                  disabled={selectedBooking.status === "CANCELLED"}
-                  variant="destructive"
-                  className="flex-1"
-                >
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Cancel Booking
-                </Button>
-              </div>
-            </div>
+        <DialogContent
+          className={cn(
+            "max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md gap-0 overflow-y-auto rounded-3xl p-0",
+            // The built-in close button sits on the coloured header.
+            "[&>button]:right-3 [&>button]:top-3 [&>button]:rounded-full [&>button]:!bg-black/15 [&>button]:p-2 [&>button]:!text-current [&>button]:opacity-100 [&>button]:hover:!bg-black/25",
+            selectedBooking && CLOSED.includes(selectedBooking.status) ? "[&>button]:text-foreground" : "[&>button]:text-primary-foreground"
           )}
+        >
+          {selectedBooking && (() => {
+            const b = selectedBooking;
+            const day = new Date(b.bookingDate.slice(0, 10) + "T12:00:00"); // the booked calendar day, no timezone shift
+            const closed = CLOSED.includes(b.status);
+            const steps = nextSteps(b.status);
+            return (
+              <>
+                {/* Header: the reservation at a glance */}
+                <div
+                  className={cn(
+                    "relative overflow-hidden px-6 pb-14 pt-6",
+                    closed ? "bg-muted text-foreground" : "bg-primary text-primary-foreground"
+                  )}
+                >
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-current opacity-[0.07]"
+                  />
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-current opacity-[0.05]"
+                  />
+                  <p className="relative pr-10 text-xs font-semibold uppercase tracking-[0.18em] opacity-80">{HEADLINE[b.status]}</p>
+                  <div className="relative mt-3 flex items-end justify-between gap-4">
+                    <div className="min-w-0">
+                      <DialogTitle className="text-3xl font-extrabold leading-tight tracking-tight">
+                        Table for {b.numberOfGuests}
+                      </DialogTitle>
+                      <p className="mt-1 truncate text-sm opacity-90">
+                        {b.customerName} · {whenLabel(b.bookingDate, new Date())}
+                      </p>
+                    </div>
+                    {/* Calendar-page tile */}
+                    <div className="w-[72px] shrink-0 overflow-hidden rounded-2xl bg-card text-center text-foreground shadow-elevated">
+                      <p className="bg-foreground py-1 text-[11px] font-bold uppercase tracking-widest text-background">
+                        {day.toLocaleDateString(undefined, { month: "short" })}
+                      </p>
+                      <p className="pt-1 text-3xl font-extrabold leading-none tabular-nums">{day.getDate()}</p>
+                      <p className="pb-2 pt-0.5 text-[11px] font-medium text-muted-foreground">
+                        {day.toLocaleDateString(undefined, { weekday: "short" })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Time strip, lifted over the header edge like a ticket stub */}
+                <div className="relative -mt-9 px-5">
+                  <dl className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card text-center shadow-soft">
+                    {[
+                      ["Arrive", clock(b.startTime)],
+                      ["Until", clock(b.endTime)],
+                      ["Table", b.table?.name ?? "Not set"],
+                    ].map(([k, v]) => (
+                      <div key={k} className="px-2 py-3">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{k}</dt>
+                        <dd className={cn("mt-0.5 truncate font-bold", v === "Not set" && "font-medium text-muted-foreground")}>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <span
+                    className={cn(
+                      "absolute -top-3 right-8 -rotate-6 rounded-full border-2 bg-card px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-widest shadow-soft",
+                      STAMP[b.status]
+                    )}
+                  >
+                    {STATUS_WORD[b.status]}
+                  </span>
+                </div>
+
+                <div className="space-y-5 px-6 pb-6 pt-5">
+                  {/* Guest */}
+                  <section aria-label="Guest" className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-bold text-primary">
+                      {(b.customerName || "?").charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{b.customerName}</p>
+                      <p className="truncate text-sm text-muted-foreground">{b.customerEmail}</p>
+                    </div>
+                    <div className="flex gap-1.5">
+                      {b.customerPhone && (
+                        <a
+                          href={`tel:${b.customerPhone}`}
+                          aria-label={`Call ${b.customerName}`}
+                          className="flex h-11 w-11 items-center justify-center rounded-full border border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <Phone className="h-4 w-4" aria-hidden />
+                        </a>
+                      )}
+                      <a
+                        href={`mailto:${b.customerEmail}`}
+                        aria-label={`Email ${b.customerName}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Mail className="h-4 w-4" aria-hidden />
+                      </a>
+                    </div>
+                  </section>
+
+                  {/* Their note, shown like a handwritten card */}
+                  {b.specialRequests && (
+                    <figure className="relative rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-4 pb-3 pt-4">
+                      <MessageSquare className="absolute -top-2.5 left-4 h-5 w-5 rounded bg-card p-0.5 text-primary" aria-hidden />
+                      <figcaption className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">They asked for</figcaption>
+                      <blockquote className="mt-1 text-sm italic leading-relaxed">“{b.specialRequests}”</blockquote>
+                    </figure>
+                  )}
+
+                  {/* Next step */}
+                  {steps.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {steps.map((st) => (
+                        <Button
+                          key={st.status}
+                          variant={st.main ? "default" : "outline"}
+                          className={cn(
+                            "h-11 rounded-full",
+                            st.main ? "basis-full" : "flex-1",
+                            st.danger && "text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          )}
+                          onClick={() => handleUpdateBookingStatus(b.id, st.status as Booking["status"])}
+                        >
+                          {st.main && <CheckCircle className="mr-2 h-4 w-4" aria-hidden />}
+                          {st.label}
+                        </Button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+                      This booking is closed. Nothing left to do.
+                    </p>
+                  )}
+
+                  <p className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-dashed border-border pt-4 text-xs text-muted-foreground">
+                    <span className="font-mono">Ref {b.bookingNumber}</span>
+                    <span>
+                      Booked{" "}
+                      {new Date(b.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                    </span>
+                  </p>
+                </div>
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
     </div>

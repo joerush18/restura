@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -22,6 +24,10 @@ import {
   type FloorTable,
 } from "@restura/actions/floor/action";
 import { STATE, ORDER_WORD, clock, duration, minutesSince, orderLink } from "./shared";
+import BillPanel from "@restura/components/dashboard/bills/BillPanel";
+import ActivityLog from "@restura/components/dashboard/floor/ActivityLog";
+import { tableBill } from "@restura/actions/counter/action";
+import type { BillView } from "@restura/services/bill.service";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -40,6 +46,7 @@ export default function TableSheet({
   now,
   onClose,
   onChanged,
+  refresh,
 }: {
   table: FloorTable | null;
   tables: FloorTable[];
@@ -48,13 +55,32 @@ export default function TableSheet({
   now: number;
   onClose: () => void;
   onChanged: () => void;
+  /** Bumped by the floor plan on each change it sees; the Activity list reloads with it. */
+  refresh: number;
 }) {
   const [busy, setBusy] = useState(false);
+  const access = useAccess();
   const [guests, setGuests] = useState(2);
   const [name, setName] = useState("");
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
   const [edit, setEdit] = useState({ name: "", capacity: 4, isActive: true });
+  const [bill, setBill] = useState<BillView | null>(null);
+  const [unpaid, setUnpaid] = useState(false);
+
+  const tableKey = table?.id;
+  const loadBill = React.useCallback(() => {
+    if (!tableKey) return;
+    tableBill(tableKey)
+      .then(setBill)
+      .catch(() => setBill(null));
+  }, [tableKey]);
+  useEffect(() => {
+    setBill(null);
+    setUnpaid(false);
+  }, [tableKey]);
+  // Refresh with every floor update, so new rounds show while the panel is open.
+  useEffect(loadBill, [loadBill, table]);
 
   useEffect(() => {
     if (!table) return;
@@ -71,9 +97,9 @@ export default function TableSheet({
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     try {
-      const r = (await fn()) as { ok?: boolean; message?: string } | undefined;
+      const r = (await fn()) as { ok?: boolean; message?: string; held?: boolean } | undefined;
       if (r && r.ok === false) showErrorToast("Couldn't do that", r.message ?? "");
-      else onChanged();
+      else if (!r?.held) onChanged();
     } catch {
       showErrorToast("Couldn't update", "Nothing was changed. Please try again.");
     } finally {
@@ -112,12 +138,53 @@ export default function TableSheet({
                   Order #{table.order.orderNumber.split("-").pop()} · {ORDER_WORD[table.order.status] ?? table.order.status}
                 </Link>
               )}
-              <Button className="h-11 w-full rounded-xl" disabled={busy} onClick={() => run(() => guestsLeft(table.id))}>
-                Guests left
-              </Button>
+              {access.has("orders.take") && (
+                <Link
+                  href={`/${businessId}/waiter?table=${table.id}`}
+                  className="flex h-11 w-full items-center justify-center rounded-xl border border-border bg-card text-sm font-medium hover:bg-background"
+                >
+                  Take order
+                </Link>
+              )}
+              {!access.has("floor.seat") ? null : unpaid ? (
+                <div role="alert" className="space-y-2 rounded-xl border border-warning/40 bg-warning/10 p-3">
+                  <p className="text-sm font-medium">This table hasn&apos;t paid yet.</p>
+                  <div className={cn("grid gap-2", access.has("bills.pay") ? "grid-cols-2" : "grid-cols-1")}>
+                    {access.has("bills.pay") && <Button className="rounded-full" onClick={() => { setUnpaid(false); document.getElementById("table-bill")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>
+                      Generate bill
+                    </Button>}
+                    <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => { setUnpaid(false); run(() => guestsLeft(table.id, true)); }}>
+                      Leave anyway
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  className="h-11 w-full rounded-xl"
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      const r = await guestsLeft(table.id);
+                      if (r && "unpaid" in r) {
+                        setUnpaid(true);
+                        return { ok: true, held: true };
+                      }
+                    })
+                  }
+                >
+                  Guests left
+                </Button>
+              )}
             </div>
           )}
-          {table.state === "clearing" && (
+          {bill && (
+            <div id="table-bill">
+              <Section title="This table">
+                <BillPanel bill={bill} onSettled={() => { setUnpaid(false); loadBill(); onChanged(); }} />
+              </Section>
+            </div>
+          )}
+          {table.state === "clearing" && access.has("floor.seat") && (
             <div className="space-y-3 rounded-2xl bg-warning/10 p-4">
               <p className="text-sm">The guests have gone. Clear and reset the table, then mark it ready.</p>
               <Button className="h-11 w-full rounded-xl" disabled={busy} onClick={() => run(() => tableReady(table.id))}>
@@ -125,7 +192,7 @@ export default function TableSheet({
               </Button>
             </div>
           )}
-          {(table.state === "free" || table.state === "reserved") && table.isActive && (
+          {(table.state === "free" || table.state === "reserved") && table.isActive && access.has("floor.seat") && (
             <form
               className="space-y-3 rounded-2xl bg-muted p-4"
               onSubmit={(e) => {
@@ -161,6 +228,8 @@ export default function TableSheet({
             </form>
           )}
 
+          <ActivityLog businessId={businessId} tableId={table.id} tableName={table.name} refresh={refresh} />
+
           <Section title="Today's bookings">
             {mine.length === 0 ? (
               <p className="text-sm text-muted-foreground">None for this table today.</p>
@@ -178,7 +247,7 @@ export default function TableSheet({
                     </div>
                     {(b.status === "PENDING" || b.status === "CONFIRMED") && (
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <Button size="sm" className="h-9 rounded-full" disabled={busy || table.state === "seated"} onClick={() => run(() => seatBooking(b.id, table.id))}>
+                        <Button size="sm" className="h-9 rounded-full" disabled={busy || table.state === "seated" || !access.has("floor.seat")} onClick={() => run(() => seatBooking(b.id, table.id))}>
                           Seat now
                         </Button>
                         <select
@@ -242,7 +311,7 @@ export default function TableSheet({
             </div>
           </Section>
 
-          <Section title="Table details">
+          {access.has("floor.layout") && (<Section title="Table details">
             <form
               className="space-y-3"
               onSubmit={(e) => {
@@ -271,11 +340,11 @@ export default function TableSheet({
                 In use (guests can book and order here)
                 <Switch checked={edit.isActive} onCheckedChange={(v) => setEdit({ ...edit, isActive: v })} />
               </label>
-              <Button type="submit" variant="outline" className="h-11 w-full rounded-xl" disabled={busy}>
+              <Button type="submit" className="h-11 w-full rounded-xl" disabled={busy}>
                 Save table
               </Button>
             </form>
-          </Section>
+          </Section>)}
         </div>
       </SheetContent>
     </Sheet>

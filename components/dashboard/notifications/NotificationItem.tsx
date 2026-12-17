@@ -65,7 +65,12 @@ export default function NotificationItem({
   };
 
   return (
-    <div className={cn("relative flex gap-3 rounded-xl p-3", !note.read && "bg-primary/5")}>
+    <div
+      className={cn(
+        "group relative flex gap-3 rounded-2xl p-3 transition-colors focus-within:bg-muted",
+        note.read ? "hover:bg-muted" : "bg-primary/5 hover:bg-primary/10"
+      )}
+    >
       <span className={cn("mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full", tone)}>
         <Icon className="h-4 w-4" aria-hidden />
       </span>
@@ -73,16 +78,17 @@ export default function NotificationItem({
         <Link
           href={note.href}
           onClick={() => onOpen?.(note)}
-          className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          // The link covers the whole item, so anywhere on it opens the order/booking/review.
+          className="block focus-visible:outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
         >
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-foreground">{note.title}</span>
+            <span className="truncate text-sm font-semibold text-foreground underline-offset-4 group-hover:underline">{note.title}</span>
             <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(note.createdAt)}</span>
           </span>
           <span className="mt-0.5 block line-clamp-2 text-sm text-muted-foreground">{note.body}</span>
         </Link>
         {note.action && (
-          <div className="mt-2 flex gap-2">
+          <div className="relative z-10 mt-2 flex gap-2">
             <Button size="sm" className="h-9 rounded-full px-4" disabled={busy} onClick={() => act(note.action!)}>
               {note.action === "accept" ? "Accept order" : "Confirm"}
             </Button>

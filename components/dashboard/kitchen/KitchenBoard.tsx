@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
+
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChefHat,
@@ -44,6 +46,8 @@ import {
 } from "@restura/lib/orders/kitchen";
 import { showErrorToast } from "@restura/lib/utils/toast-utils";
 import type { OrderStatus } from "@prisma/client";
+import Busy from "@restura/components/custom/Busy";
+import PaymentChip from "@restura/components/dashboard/order/PaymentChip";
 
 const COLUMNS = [
   { title: "New", statuses: ["PENDING", "CONFIRMED"] },
@@ -114,6 +118,7 @@ function Ticket({
           <p className="truncate text-xs text-muted-foreground">
             #{shortNumber(t.orderNumber)} · {t.customerName}
           </p>
+          <PaymentChip paymentStatus={t.paymentStatus} paymentMethod={t.paymentMethod} className="mt-1" />
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span
@@ -159,7 +164,11 @@ function Ticket({
             <span className="w-8 shrink-0 font-bold tabular-nums text-foreground">
               {i.quantity}×
             </span>
-            <span className="text-foreground">{i.title}</span>
+            <span className="text-foreground">
+              {i.title}
+              {/* Cooks need the choices as much as the dish, so they sit right under it. */}
+              {i.detail && <span className="block text-sm font-semibold text-primary">{i.detail}</span>}
+            </span>
           </li>
         ))}
       </ul>
@@ -181,7 +190,7 @@ function Ticket({
         className="mt-4 h-12 w-full rounded-xl text-base font-semibold"
         variant={t.status === "READY" ? "outline" : "default"}
       >
-        {busy ? "Saving…" : ACTION_LABEL(t)}
+        {busy ? <Busy>Saving…</Busy> : ACTION_LABEL(t)}
       </Button>
     </li>
   );
@@ -196,6 +205,7 @@ export default function KitchenBoard() {
   const [full, setFull] = useState(false);
   const [cancelling, setCancelling] = useState<KitchenTicket | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  const access = useAccess();
   const [accepting, setAccepting] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -301,7 +311,7 @@ export default function KitchenBoard() {
           >
             <Switch
               checked={accepting ?? true}
-              disabled={accepting === null}
+              disabled={accepting === null || !access.has("kitchen.pause")}
               onCheckedChange={toggleAccepting}
               aria-label="Taking online orders"
             />

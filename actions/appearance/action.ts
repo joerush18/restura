@@ -3,11 +3,13 @@
 import { auth } from "@clerk/nextjs";
 import { revalidatePath } from "next/cache";
 import { getBusinessById, updateBusinessTheme } from "@restura/services/business.service";
-import { isDashboardAccent, isStorefrontPalette } from "@restura/lib/themes";
+import { DEFAULT_ACCENT, DEFAULT_PALETTE, isDashboardAccent, isStorefrontPalette } from "@restura/lib/themes";
+import { businessCan } from "@restura/lib/plans/server";
+import { allowed } from "@restura/lib/auth/access";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-/** Saves the owner's theme choices. Only the business owner can change them. */
+/** Saves the theme choices. Needs settings access. */
 export async function updateAppearance(
   businessId: string,
   changes: { dashboardTheme?: string; storefrontTheme?: string },
@@ -16,7 +18,7 @@ export async function updateAppearance(
   if (!userId) return { ok: false, error: "Please sign in again." };
 
   const business = await getBusinessById(businessId);
-  if (!business || business.ownerId !== userId) {
+  if (!business || !(await allowed(businessId, "settings.manage"))) {
     return { ok: false, error: "You can't change this restaurant's settings." };
   }
 
@@ -30,6 +32,12 @@ export async function updateAppearance(
     data.storefrontTheme = changes.storefrontTheme;
   }
   if (!Object.keys(data).length) return { ok: true };
+  const custom =
+    (data.dashboardTheme !== undefined && data.dashboardTheme !== DEFAULT_ACCENT) ||
+    (data.storefrontTheme !== undefined && data.storefrontTheme !== DEFAULT_PALETTE);
+  if (custom && !(await businessCan(businessId, "themes"))) {
+    return { ok: false, error: "Themes and colours are a Pro feature. Upgrade to use them." };
+  }
 
   try {
     await updateBusinessTheme(businessId, data);

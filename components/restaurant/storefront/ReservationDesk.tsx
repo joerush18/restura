@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@restura/lib/utils";
+import Busy from "@restura/components/custom/Busy";
 
 type Hours = { day: string; start: string; end: string; isActive: boolean };
 
@@ -422,7 +423,7 @@ export default function ReservationDesk({ business }: ReservationDeskProps) {
                         disabled={status === "sending"}
                         className="h-14 w-full rounded-full bg-night-accent text-sm font-semibold text-night transition-colors hover:bg-night-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-accent focus-visible:ring-offset-2 focus-visible:ring-offset-night disabled:opacity-60"
                       >
-                        {status === "sending" ? "Sending…" : ready ? "Request this table" : "Choose a day & time"}
+                        {status === "sending" ? <Busy>Sending…</Busy> : ready ? "Request this table" : "Choose a day & time"}
                       </button>
                       {error && (
                         <p role="alert" className="mt-4 text-sm text-night-accent">

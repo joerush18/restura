@@ -21,6 +21,7 @@ import {
   showInfoToast,
 } from "@restura/lib/utils/toast-utils";
 import { playNotificationSound } from "@restura/lib/utils/notification-sound";
+import Busy from "@restura/components/custom/Busy";
 
 interface SoundSettings {
   notificationsEnabled: boolean;
@@ -358,7 +359,7 @@ const SoundSettingsForm = () => {
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               <Save className="h-4 w-4 mr-2" />
-              {isLoading ? "Saving..." : "Save Settings"}
+              {isLoading ? <Busy>Saving…</Busy> : "Save Settings"}
             </Button>
           </div>
         </div>

@@ -1,5 +1,9 @@
 "use client";
 
+import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
+
+import { useFloorChanges } from "@restura/hooks/useFloorChanges";
+import ActivityLog from "@restura/components/dashboard/floor/ActivityLog";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { LayoutGrid, Move, Plus, Printer, Rows3 } from "lucide-react";
 import Heading from "@restura/components/custom/Heading";
@@ -32,12 +36,14 @@ function statusLine(t: FloorTable, now: number) {
   return `${t.capacity} seats`;
 }
 
-export default function FloorPlan({ restaurantId }: { restaurantId: string }) {
+export default function FloorPlan({ restaurantId, openTable: openFirst = null }: { restaurantId: string; openTable?: string | null }) {
   const { ordersVersion, bookingsVersion } = useLiveFeed();
   const [data, setData] = useState<{ tables: FloorTable[]; bookings: FloorBooking[] } | null>(null);
   const [view, setView] = useState<"floor" | "timeline">("floor");
-  const [openId, setOpenId] = useState<string | null>(null);
+  // ?table= reopens that table's panel, e.g. coming back from taking its order.
+  const [openId, setOpenId] = useState<string | null>(openFirst);
   const [now, setNow] = useState(() => Date.now());
+  const access = useAccess();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, { x: number; y: number }>>({});
   const [adding, setAdding] = useState(false);
@@ -45,16 +51,20 @@ export default function FloorPlan({ restaurantId }: { restaurantId: string }) {
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
 
+  const [loads, setLoads] = useState(0);
   const load = useCallback(() => {
     getFloor(restaurantId, new Date().getTimezoneOffset())
       .then((d) => {
         setData(d);
         setNow(Date.now());
+        setLoads((n) => n + 1); // the Activity lists reload with the floor
       })
       .catch(() => setData((prev) => prev ?? { tables: [], bookings: [] }));
   }, [restaurantId]);
 
   useEffect(load, [load, ordersVersion, bookingsVersion]);
+  // Changes from other devices (a waiter's order, a table seated elsewhere) show up within a few seconds.
+  useFloorChanges(restaurantId, load);
   // Timers and "reserved soon" move with the clock: refresh every minute.
   useEffect(() => {
     const id = setInterval(() => (document.visibilityState === "visible" ? load() : setNow(Date.now())), 60_000);
@@ -179,7 +189,7 @@ export default function FloorPlan({ restaurantId }: { restaurantId: string }) {
                     onClick={() => setView(v)}
                     className={cn(
                       "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      view === v ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                      view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
@@ -187,16 +197,20 @@ export default function FloorPlan({ restaurantId }: { restaurantId: string }) {
                   </button>
                 ))}
               </div>
-              <Button variant="outline" className="hidden h-10 rounded-full md:inline-flex" onClick={() => (setView("floor"), setEditing(true))}>
-                <Move className="mr-2 h-4 w-4" aria-hidden />
-                Edit layout
-              </Button>
-              <Button variant="ghost" className="h-10 rounded-full" asChild>
-                <a href={`/print/${restaurantId}/tables`} target="_blank" rel="noreferrer">
-                  <Printer className="mr-2 h-4 w-4" aria-hidden />
-                  Print QR codes
-                </a>
-              </Button>
+              {access.has("floor.layout") && (
+                <>
+                  <Button variant="outline" className="hidden h-10 rounded-full md:inline-flex" onClick={() => (setView("floor"), setEditing(true))}>
+                    <Move className="mr-2 h-4 w-4" aria-hidden />
+                    Edit layout
+                  </Button>
+                  <Button variant="ghost" className="h-10 rounded-full" asChild>
+                    <a href={`/print/${restaurantId}/tables`} target="_blank" rel="noreferrer">
+                      <Printer className="mr-2 h-4 w-4" aria-hidden />
+                      Print QR codes
+                    </a>
+                  </Button>
+                </>
+              )}
             </>
           )}
         </div>
@@ -243,11 +257,15 @@ export default function FloorPlan({ restaurantId }: { restaurantId: string }) {
       ) : tables.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
           <p className="font-semibold">No tables yet</p>
-          <p className="max-w-sm text-sm text-muted-foreground">Add your tables, then drag them where they really are.</p>
-          <Button className="rounded-full" onClick={() => (setEditing(true), setAdding(true))}>
-            <Plus className="mr-2 h-4 w-4" aria-hidden />
-            Add a table
-          </Button>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            {access.has("floor.layout") ? "Add your tables, then drag them where they really are." : "Ask a manager to add the tables."}
+          </p>
+          {access.has("floor.layout") && (
+            <Button className="rounded-full" onClick={() => (setEditing(true), setAdding(true))}>
+              <Plus className="mr-2 h-4 w-4" aria-hidden />
+              Add a table
+            </Button>
+          )}
         </div>
       ) : view === "timeline" && !editing ? (
         <Timeline tables={tables} bookings={data.bookings} nowMin={nowMin} onOpen={setOpenId} />
@@ -325,11 +343,15 @@ export default function FloorPlan({ restaurantId }: { restaurantId: string }) {
         </>
       )}
 
+      {/* What's going on in service, newest first */}
+      {tables.length > 0 && !editing && <ActivityLog businessId={restaurantId} refresh={loads} />}
+
       <TableSheet
         table={openTable}
         tables={tables}
         bookings={data?.bookings ?? []}
         businessId={restaurantId}
+        refresh={loads}
         now={now}
         onClose={() => setOpenId(null)}
         onChanged={load}

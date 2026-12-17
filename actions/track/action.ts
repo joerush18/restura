@@ -1,8 +1,10 @@
 "use server";
 
+import { optionSummary } from "@restura/lib/menu/options";
 import prismadb from "@restura/lib/prismadb";
 import { orderCode } from "@restura/lib/orders/kitchen";
 import { applyOrderRules } from "@restura/services/order.service";
+import { paymentLabel } from "@restura/lib/payments/rules";
 
 export type TrackedOrder = {
   code: string;
@@ -11,9 +13,13 @@ export type TrackedOrder = {
   firstName: string;
   tableName: string | null;
   total: number;
+  discount: number;
+  discountLabel: string | null;
   createdAt: string;
   updatedAt: string;
-  items: { id: string; quantity: number; title: string }[];
+  /** "Paid online", "Unpaid", "Refunded"… (lib/payments/rules.ts paymentLabel) */
+  payment: string;
+  items: { id: string; quantity: number; title: string; detail: string }[];
 };
 
 /**
@@ -31,10 +37,14 @@ export async function trackOrder(businessId: string, input: string): Promise<Tra
       orderType: true,
       customerName: true,
       total: true,
+      discount: true,
+      discountLabel: true,
       createdAt: true,
       updatedAt: true,
+      paymentStatus: true,
+      paymentMethod: true,
       table: { select: { name: true } },
-      orderItems: { select: { id: true, quantity: true, menu: { select: { title: true } } } },
+      orderItems: { select: { id: true, quantity: true, options: true, note: true, menu: { select: { title: true } } } },
     },
   });
   if (!o) return null;
@@ -45,8 +55,11 @@ export async function trackOrder(businessId: string, input: string): Promise<Tra
     firstName: o.customerName.trim().split(/\s+/)[0] ?? "",
     tableName: o.table?.name ?? null,
     total: o.total,
+    discount: o.discount,
+    discountLabel: o.discountLabel,
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
-    items: o.orderItems.map((i) => ({ id: i.id, quantity: i.quantity, title: i.menu.title })),
+    payment: paymentLabel(o),
+    items: o.orderItems.map((i) => ({ id: i.id, quantity: i.quantity, title: i.menu.title, detail: optionSummary(i.options, i.note) })),
   };
 }

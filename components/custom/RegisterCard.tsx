@@ -25,7 +25,7 @@ import TextInput from "./TextInput";
 import BrandPanel, { BrandPanelMobileHeader } from "./BrandPanel";
 import {
   ArrowRightIcon,
-  Loader,
+  Loader2,
   Check,
   Globe,
   Store,
@@ -259,7 +259,7 @@ export function RegisterCard() {
                     <Button type="submit" disabled={loading || !agreedToTerms}>
                       Create My Restaurant
                       {loading ? (
-                        <Loader className="ml-3 h-4 w-4 animate-spin" />
+                        <Loader2 className="ml-3 h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
                       ) : (
                         <ArrowRightIcon className="ml-3 h-4 w-4" />
                       )}

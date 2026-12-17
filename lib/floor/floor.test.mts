@@ -75,3 +75,15 @@ test("seated beats reserved", () => {
   const s = tableState({ manual: { status: "OCCUPIED", since: min(-5) }, activeOrder: null, lastDoneAt: null, nextBooking: { start: min(20) } }, NOW);
   assert.equal(s.state, "seated");
 });
+test("guests left after ordering: needs clearing, even if the order was never marked served", () => {
+  const s = tableState({ manual: { status: "CLEANING", since: min(-1) }, activeOrder: { createdAt: min(-6) }, lastDoneAt: null, nextBooking: null }, NOW);
+  assert.equal(s.state, "clearing");
+});
+test("table marked ready after an unserved order: free", () => {
+  const s = tableState({ manual: { status: "AVAILABLE", since: min(-1) }, activeOrder: { createdAt: min(-20) }, lastDoneAt: null, nextBooking: null }, NOW);
+  assert.equal(s.state, "free");
+});
+test("a new order after the table was cleared seats it again", () => {
+  const s = tableState({ manual: { status: "AVAILABLE", since: min(-10) }, activeOrder: { createdAt: min(-2) }, lastDoneAt: null, nextBooking: null }, NOW);
+  assert.equal(s.state, "seated");
+});

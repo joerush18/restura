@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOrder } from "@restura/services/order.service";
+import { memberEmailFor } from "@restura/services/club.service";
 import { logError } from "@restura/lib/utils/error-handler";
 import { OrderInputError } from "@restura/lib/orders/price";
 
@@ -19,6 +20,7 @@ export async function POST(request: NextRequest) {
       deliveryInstructions,
       items,
       tableId,
+      code,
     } = body;
 
     if (
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const order = await createOrder({
+    const { order, checkoutUrl } = await createOrder({
       businessId,
       orderType,
       customerName,
@@ -64,6 +66,10 @@ export async function POST(request: NextRequest) {
       deliveryInstructions,
       items,
       tableId: typeof tableId === "string" ? tableId : null,
+      code: typeof code === "string" ? code.slice(0, 40) : null,
+      memberEmail: typeof businessId === "string" ? await memberEmailFor(businessId) : null,
+      payAtCounter: body.payAtCounter === true,
+      origin: request.nextUrl.origin,
     });
 
     return NextResponse.json({
@@ -72,8 +78,12 @@ export async function POST(request: NextRequest) {
         id: order.id,
         orderNumber: order.orderNumber,
         total: order.total,
+        discount: order.discount,
+        discountLabel: order.discountLabel,
         status: order.status,
       },
+      // Set when the guest pays now: open Stripe's payment page.
+      checkoutUrl,
     });
   } catch (error) {
     if (error instanceof OrderInputError) {

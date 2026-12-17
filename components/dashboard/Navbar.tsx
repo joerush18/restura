@@ -5,6 +5,7 @@ import {
   Eye,
 } from "lucide-react";
 import { UserButton, useUser } from "@clerk/nextjs";
+import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
 import { ThemeToggle } from "@restura/components/theme-toggle";
 import { Button } from "@restura/components/ui/button";
 import { SidebarTrigger, useSidebar } from "@restura/components/ui/sidebar";
@@ -31,6 +32,7 @@ const Navbar = () => {
   const params = useParams();
   const restaurantId = params.restaurantId as string;
   const { user } = useUser();
+  const access = useAccess();
 
   const handlePreview = () => {
     if (restaurantId) window.open(`/restaurant/${restaurantId}`, "_blank");
@@ -44,7 +46,8 @@ const Navbar = () => {
       <header
         className={cn(
           "fixed right-0 top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-border/70 bg-card/85 px-4 backdrop-blur-md transition-[left] duration-200 ease-linear md:px-6",
-          isExpanded ? "md:left-64" : "left-0",
+          // Folded sidebar is an icon strip (--sidebar-width-icon), not hidden.
+          isExpanded ? "md:left-[var(--sidebar-width)]" : "left-0 md:left-[var(--sidebar-width-icon)]",
         )}
       >
         {/* Left: sidebar toggle + search */}
@@ -73,7 +76,7 @@ const Navbar = () => {
             <TooltipContent>Preview restaurant website</TooltipContent>
           </Tooltip>
 
-          <NotificationBell restaurantId={restaurantId} className={iconButton} />
+          {access.has("orders.view") && <NotificationBell restaurantId={restaurantId} className={iconButton} />}
 
           <ThemeToggle />
 
@@ -85,10 +88,10 @@ const Navbar = () => {
             />
             <div className="hidden min-w-0 text-left lg:block">
               <p className="max-w-[160px] truncate text-sm font-semibold text-foreground">
-                {user?.fullName || user?.firstName || "Owner"}
+                {user?.fullName || user?.firstName || access.name}
               </p>
               <p className="max-w-[160px] truncate text-xs text-muted-foreground">
-                {user?.primaryEmailAddress?.emailAddress}
+                {access.owner ? "Owner" : access.roleName}
               </p>
             </div>
           </div>

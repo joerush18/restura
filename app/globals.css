@@ -689,3 +689,44 @@
     @apply tracking-tight;
   }
 }
+
+/* Print only the order receipt when "Print receipt" is used. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-receipt,
+  .print-receipt * {
+    visibility: visible;
+  }
+  /* Undo the pop-up's centring and scroll box, or the printout is shifted and cut off. */
+  [role="dialog"]:has(.print-receipt) {
+    position: static !important;
+    transform: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    animation: none !important;
+  }
+  .print-receipt {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    box-shadow: none !important;
+  }
+}
+
+/* Torn-paper bottom edge for receipts. */
+.receipt-edge {
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+
+/* While the sidebar edge is dragged: follow the pointer with no lag, and don't select text. */
+body[data-sidebar-resizing] {
+  cursor: col-resize;
+  user-select: none;
+}
+body[data-sidebar-resizing] * {
+  transition: none !important;
+}

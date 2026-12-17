@@ -24,9 +24,12 @@ const SOCIAL_LABELS: Record<string, string> = {
 export default function StorefrontFooter({
   business,
   base,
+  branded = true,
 }: {
   business: { name: string | null; SocialAccount?: Social };
   base: string;
+  /** Free plan: show "Powered by Restura". */
+  branded?: boolean;
 }) {
   const name = business.name || "Restaurant";
   const socials = Object.entries(SOCIAL_LABELS)
@@ -69,9 +72,14 @@ export default function StorefrontFooter({
           <p>
             © {new Date().getFullYear()} {name}
           </p>
-          <p>
-            Powered by <span className="font-semibold text-night-foreground">Restura</span>
-          </p>
+          {branded && (
+            <p>
+              Powered by{" "}
+              <a href="/" className="font-semibold text-night-foreground underline-offset-4 hover:underline">
+                Restura
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </footer>

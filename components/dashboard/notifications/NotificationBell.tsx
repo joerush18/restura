@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -98,7 +99,16 @@ export default function NotificationBell({ restaurantId, className }: { restaura
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal>
+      {/* Blur the page behind the panel. Portalled: the navbar's own blur would trap a fixed overlay inside it. */}
+      {open &&
+        createPortal(
+          <div
+            aria-hidden
+            className="fixed inset-0 z-40 bg-background/40 backdrop-blur-sm animate-in fade-in-0 duration-200"
+          />,
+          document.body
+        )}
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className={className} aria-label={`Notifications, ${unread} unread`}>
           <Bell className="h-[18px] w-[18px]" />
@@ -109,9 +119,9 @@ export default function NotificationBell({ restaurantId, className }: { restaura
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl p-0 shadow-elevated">
-        <div className="flex items-center justify-between px-4 py-3">
-          <p className="text-sm font-semibold">
+      <PopoverContent align="end" sideOffset={10} className="z-50 w-[min(28rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl p-0 shadow-elevated">
+        <div className="flex items-center justify-between px-5 py-4">
+          <p className="text-base font-semibold">
             Notifications{unread > 0 && <span className="ml-1.5 font-normal text-muted-foreground">· {unread} unread</span>}
           </p>
           <div className="flex items-center gap-1">
@@ -132,7 +142,7 @@ export default function NotificationBell({ restaurantId, className }: { restaura
             )}
           </div>
         </div>
-        <div className="max-h-[26rem] overflow-y-auto border-y border-border p-1.5">
+        <div className="max-h-[min(34rem,calc(100dvh-10rem))] space-y-1 overflow-y-auto border-y border-border p-2">
           {notes.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">

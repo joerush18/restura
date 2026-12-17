@@ -1,4 +1,5 @@
 import CategoryLists from "@restura/components/dashboard/category/CategoryLists";
+import { requireAccess } from "@restura/lib/auth/access";
 import CategoryPageClient from "@restura/components/dashboard/category/CategoryPageClient";
 import {
   Card,
@@ -15,6 +16,7 @@ const CategoriesPage = async ({
     restaurantId: string;
   };
 }) => {
+  await requireAccess(params.restaurantId, "menu.manage");
   const categories: ICategory[] = await getCategoriesByBusiness(params.restaurantId) as ICategory[];
 
   // Calculate statistics

@@ -1,7 +1,8 @@
 "use server";
 
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { allowed } from "@restura/lib/auth/access";
+import { requireFeature } from "@restura/lib/plans/server";
 import {
   aggregate,
   periodRange,
@@ -10,9 +11,11 @@ import {
   type OrderRow,
   type Period,
 } from "@restura/lib/analytics/aggregate";
+import { SHOWN } from "@restura/lib/orders/shown";
 
 async function load(businessId: string, period: Period, tzOffsetMin: number) {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "analytics.view"))) throw new Error("Not allowed");
+  await requireFeature(businessId, "analytics");
   if (!PERIODS.includes(period)) throw new Error("Bad period");
   const tz = Number.isFinite(tzOffsetMin) ? Math.max(-840, Math.min(840, tzOffsetMin)) : 0;
   const now = new Date();
@@ -20,7 +23,7 @@ async function load(businessId: string, period: Period, tzOffsetMin: number) {
 
   const [orders, reviews] = await Promise.all([
     prismadb.order.findMany({
-      where: { businessId, createdAt: { gte: range.prevStart } },
+      where: { businessId, ...SHOWN, createdAt: { gte: range.prevStart } },
       orderBy: { createdAt: "desc" },
       select: {
         orderNumber: true,

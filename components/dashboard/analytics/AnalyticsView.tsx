@@ -22,6 +22,7 @@ import {
 import type { Analytics, Kpi, Period } from "@restura/lib/analytics/aggregate";
 import { showErrorToast } from "@restura/lib/utils/toast-utils";
 import { ColumnChart, EmptyChart, RankBars, TrendChart, money } from "./charts";
+import Busy from "@restura/components/custom/Busy";
 
 const PERIOD_LABELS: Record<Period, string> = {
   today: "Today",
@@ -217,7 +218,7 @@ export default function AnalyticsView() {
             className="rounded-full"
           >
             <Download className="mr-2 h-4 w-4" aria-hidden />
-            {downloading ? "Preparing…" : "Download CSV"}
+            {downloading ? <Busy>Preparing…</Busy> : "Download CSV"}
           </Button>
         </div>
       </div>
@@ -315,7 +316,7 @@ export default function AnalyticsView() {
           >
             <div className="h-64">
               {loading ? (
-                <Skeleton className="h-full w-full" />
+                <Skeleton className="h-full w-full rounded-2xl" />
               ) : hasOrders ? (
                 <TrendChart data={data!.trend} />
               ) : (
@@ -325,7 +326,7 @@ export default function AnalyticsView() {
           </Panel>
           <Panel title="Order types">
             {loading ? (
-              <Skeleton className="h-40 w-full" />
+              <Skeleton className="h-40 w-full rounded-2xl" />
             ) : hasOrders ? (
               <RankBars
                 rows={data!.types.map((t) => ({
@@ -347,7 +348,7 @@ export default function AnalyticsView() {
             hint="Item sales, before delivery fees"
           >
             {loading ? (
-              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-48 w-full rounded-2xl" />
             ) : data!.categories.length ? (
               <RankBars
                 rows={data!.categories.map((c) => ({
@@ -363,7 +364,7 @@ export default function AnalyticsView() {
           <Panel title="Busiest hours" hint="Orders placed">
             <div className="h-56">
               {loading ? (
-                <Skeleton className="h-full w-full" />
+                <Skeleton className="h-full w-full rounded-2xl" />
               ) : hasOrders ? (
                 <ColumnChart
                   unit="orders"
@@ -382,7 +383,7 @@ export default function AnalyticsView() {
         {/* Top dishes */}
         <Panel title="Top dishes" hint="By quantity sold">
           {loading ? (
-            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-40 w-full rounded-2xl" />
           ) : data!.topDishes.length ? (
             <RankBars
               rows={data!.topDishes.map((d) => ({

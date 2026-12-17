@@ -1,28 +1,25 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@restura/lib/auth/access";
 import { redirect } from "next/navigation";
-import Heading from "@restura/components/custom/Heading";
-import AppearanceSettings from "@restura/components/dashboard/settings/AppearanceSettings";
-import { getBusinessById } from "@restura/services/business.service";
-import { paletteOf } from "@restura/lib/themes";
-import { fontDisplay } from "@restura/app/fonts/display";
+import { getBusinessForProfile } from "@restura/services/business.service";
+import RestaurantInfoForm from "@restura/components/dashboard/profile/RestaurantInfoForm";
+import { SettingsSection } from "@restura/components/dashboard/settings/SettingsNav";
+import DineInPaymentSetting from "@restura/components/dashboard/settings/DineInPaymentSetting";
+import { getDineInPayment } from "@restura/actions/bills/action";
+import type { IBusiness } from "@restura/types";
 
-export const metadata: Metadata = { title: "Appearance · Restura" };
+export const metadata: Metadata = { title: "Restaurant details · Restura" };
 
-export default async function AppearancePage({ params }: { params: { restaurantId: string } }) {
-  const business = await getBusinessById(params.restaurantId);
+export default async function RestaurantDetailsPage({ params }: { params: { restaurantId: string } }) {
+  await requireAccess(params.restaurantId, "settings.manage");
+  const business = await getBusinessForProfile(params.restaurantId);
   if (!business) redirect("/");
-
   return (
-    <div className={`space-y-8 ${fontDisplay.variable}`}>
-      <Heading
-        title="Appearance"
-        subtitle="Choose colours for your dashboard and your public website. Every theme is checked for readable contrast."
-      />
-      <AppearanceSettings
-        businessId={business.id}
-        businessName={business.name || "Your restaurant"}
-        initialPalette={paletteOf(business.storefrontTheme)}
-      />
-    </div>
+    <SettingsSection title="Restaurant details" hint="Shown to guests on your public page, receipts and booking confirmations.">
+      <div className="space-y-10">
+        <RestaurantInfoForm business={business as IBusiness} />
+        <DineInPaymentSetting businessId={params.restaurantId} initial={await getDineInPayment(params.restaurantId)} />
+      </div>
+    </SettingsSection>
   );
 }

@@ -1,4 +1,5 @@
 import MenuLists from "@restura/components/dashboard/menu/MenuLists";
+import { requireAccess } from "@restura/lib/auth/access";
 import MenuPageClient from "@restura/components/dashboard/menu/MenuPageClient";
 import { Card } from "@restura/components/ui/card";
 import { Utensils, CheckCircle, AlertCircle, DollarSign } from "lucide-react";
@@ -13,6 +14,7 @@ const MenuesPage = async ({
     restaurantId: string;
   };
 }) => {
+  await requireAccess(params.restaurantId, "menu.manage");
   const menues: IMenu[] = await getMenusByBusiness(params.restaurantId) as IMenu[];
 
   // Calculate statistics

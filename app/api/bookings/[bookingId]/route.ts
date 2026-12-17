@@ -3,7 +3,7 @@ import { updateBookingStatus } from "@restura/services/booking.service";
 import { logError } from "@restura/lib/utils/error-handler";
 import { BookingStatus } from "@prisma/client";
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { allowed } from "@restura/lib/auth/access";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export async function PATCH(
       where: { id: params.bookingId },
       select: { businessId: true },
     });
-    if (!existing || !(await isOwner(existing.businessId))) {
+    if (!existing || !(await allowed(existing.businessId, "bookings.manage"))) {
       return NextResponse.json({ error: "Not allowed" }, { status: 403 });
     }
     const body = await request.json();

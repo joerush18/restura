@@ -1,16 +1,23 @@
 "use server";
 
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { allowed } from "@restura/lib/auth/access";
 import { applyOrderRules, getOrdersByBusiness } from "@restura/services/order.service";
 import { LIVE_OVERLAP_MS } from "@restura/lib/configs/polling";
 import { applyBookingRules } from "@restura/services/booking.service";
 import { noteSelect, notificationViews, type NotificationView } from "@restura/services/notification.service";
+import { SHOWN } from "@restura/lib/orders/shown";
 
 /** Full order list for dashboard pages. Owner only. */
 export async function getDashboardOrders(businessId: string) {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "orders.view"))) throw new Error("Not allowed");
   return getOrdersByBusiness(businessId);
+}
+
+/** Restaurant name, address and phone for the top of a receipt. Owner only. */
+export async function getReceiptHeader(businessId: string) {
+  if (!(await allowed(businessId, "orders.view"))) throw new Error("Not allowed");
+  return prismadb.business.findUnique({ where: { id: businessId }, select: { name: true, address: true, phone: true } });
 }
 
 export type LiveOrder = {
@@ -46,7 +53,7 @@ export type LiveActivity = {
  * pending count, to set a baseline. Owner only.
  */
 export async function getActivitySince(businessId: string, since: string | null, tzOffsetMin = 0): Promise<LiveActivity> {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "orders.view"))) throw new Error("Not allowed");
   await applyOrderRules(businessId);
   await applyBookingRules(businessId, tzOffsetMin);
   const now = new Date();
@@ -59,7 +66,7 @@ export async function getActivitySince(businessId: string, since: string | null,
   const after = new Date(new Date(since).getTime() - LIVE_OVERLAP_MS);
   const [orders, bookings, notes] = await Promise.all([
     prismadb.order.findMany({
-      where: { businessId, updatedAt: { gt: after } },
+      where: { businessId, ...SHOWN, updatedAt: { gt: after } },
       select: { id: true, orderNumber: true, customerName: true, total: true, status: true, createdAt: true },
       orderBy: { updatedAt: "asc" },
       take: 50,

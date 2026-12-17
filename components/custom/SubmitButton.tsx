@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@restura/components/ui/button";
-import { Loader, Check, Save } from "lucide-react";
+import { Check, Save } from "lucide-react";
+import Busy from "@restura/components/custom/Busy";
 import { cn } from "@restura/lib/utils";
 
 interface SubmitButtonProps
@@ -42,10 +43,7 @@ const SubmitButton = ({
     >
       {/* Loading state */}
       {loading && (
-        <div className="flex items-center gap-2">
-          <Loader className="mr-2 h-4 w-4 animate-spin" />
-          <span>Saving...</span>
-        </div>
+        <Busy>Saving…</Busy>
       )}
 
       {/* Success state */}

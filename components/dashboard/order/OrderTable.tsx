@@ -1,5 +1,12 @@
 "use client";
 
+import { optionSummary } from "@restura/lib/menu/options";
+import { orderCode } from "@restura/lib/orders/kitchen";
+import { cn } from "@restura/lib/utils";
+import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
+import { byChannel, needsAction, type Channel } from "@restura/lib/orders/channel";
+import { getReceiptHeader } from "@restura/actions/live/action";
+import useBusiness from "@restura/hooks/useBusiness";
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -33,7 +40,6 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
 } from "@restura/components/ui/dialog";
 import { Badge } from "@restura/components/ui/badge";
@@ -50,10 +56,18 @@ import {
   ArrowUpDown,
   Search,
   Filter,
+  Globe,
+  Rows3,
+  UtensilsCrossed,
   Calendar,
   ChevronDown,
+  Printer,
 } from "lucide-react";
-import { updateOrderStatus } from "@restura/actions/order/action";
+import { markPaidAtCounter, updateOrderStatus } from "@restura/actions/order/action";
+import PaymentChip from "@restura/components/dashboard/order/PaymentChip";
+import { paymentLabel } from "@restura/lib/payments/rules";
+import { billLabel } from "@restura/lib/bills/rules";
+import Busy from "@restura/components/custom/Busy";
 import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 import {
   showSuccessToast,
@@ -68,6 +82,18 @@ import {
   SelectValue,
 } from "@restura/components/ui/select";
 
+const money = (n: number) => `$${Number(n).toFixed(2)}`;
+const STATUS_WORD: Record<OrderStatus, string> = {
+  AWAITING_PAYMENT: "Awaiting payment", // never listed (lib/orders/shown.ts); here for completeness
+  PENDING: "New",
+  CONFIRMED: "Accepted",
+  PREPARING: "Cooking",
+  READY: "Ready",
+  DELIVERED: "Done",
+  CANCELLED: "Cancelled",
+};
+const TYPE_WORD = { DINE_IN: "Dine-in", TAKEAWAY: "Takeaway", DELIVERY: "Delivery" } as const;
+
 interface Order {
   id: string;
   orderNumber: string;
@@ -75,6 +101,9 @@ interface Order {
   orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
   subtotal: number;
   deliveryCharge: number;
+  /** The single deal discount, if any (already taken off total). */
+  discount?: number;
+  discountLabel?: string | null;
   total: number;
   customerName: string;
   customerEmail: string;
@@ -82,11 +111,17 @@ interface Order {
   deliveryAddress?: string;
   deliveryInstructions?: string;
   createdAt: Date;
+  table?: { name: string } | null;
+  bill?: { status: string; name: string | null; table: { name: string } | null } | null;
+  paymentStatus: string;
+  paymentMethod: string | null;
   orderItems: Array<{
     id: string;
     quantity: number;
     price: number;
     total: number;
+    options?: unknown;
+    note?: string | null;
     menu: {
       id: string;
       title: string;
@@ -110,10 +145,21 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
+  const { businessId } = useBusiness();
+  const [receiptHeader, setReceiptHeader] = React.useState<Awaited<ReturnType<typeof getReceiptHeader>>>(null);
+  React.useEffect(() => {
+    if (!businessId) return;
+    getReceiptHeader(businessId)
+      .then(setReceiptHeader)
+      .catch(() => {}); // the receipt still works without the header
+  }, [businessId]);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const access = useAccess();
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   // Default to today: the dashboard is for running today's service.
   const [dateFilter, setDateFilter] = React.useState<string>("today");
+  // Online orders (website pickup and delivery) first: nobody is standing at the counter for them.
+  const [channel, setChannel] = React.useState<Channel>("online");
 
   const [searchValue, setSearchValue] = useState("");
 
@@ -123,10 +169,11 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
     if (!q) return;
     setSearchValue(q);
     setDateFilter("all");
+    setChannel("all");
   }, [q]);
 
   // Filtering logic
-  const filteredOrders = React.useMemo(() => {
+  const inRange = React.useMemo(() => {
     let filtered = [...orders];
     if (searchValue) {
       filtered = filtered.filter(
@@ -137,9 +184,6 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
           order.customerEmail.toLowerCase().includes(searchValue.toLowerCase()) ||
           order.orderNumber.toLowerCase().includes(searchValue.toLowerCase())
       );
-    }
-    if (statusFilter !== "all") {
-      filtered = filtered.filter((order) => order.status === statusFilter);
     }
     if (dateFilter !== "all") {
       const today = new Date();
@@ -165,7 +209,21 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
       }
     }
     return filtered;
-  }, [orders, searchValue, statusFilter, dateFilter]);
+  }, [orders, searchValue, dateFilter]);
+  // The tab counts follow the search and date, not the tab or status.
+  const tabs = React.useMemo(
+    () =>
+      [
+        { id: "online" as const, label: "Online", n: byChannel(inRange, "online").length, waiting: byChannel(inRange, "online").filter(needsAction).length },
+        { id: "dine-in" as const, label: "Dine-in", n: byChannel(inRange, "dine-in").length, waiting: 0 },
+        { id: "all" as const, label: "All", n: inRange.length, waiting: 0 },
+      ],
+    [inRange],
+  );
+  const filteredOrders = React.useMemo(
+    () => byChannel(inRange, channel).filter((o) => statusFilter === "all" || o.status === statusFilter),
+    [inRange, channel, statusFilter],
+  );
 
   const columns: ColumnDef<Order>[] = [
     {
@@ -183,8 +241,9 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         );
       },
       cell: ({ row }) => (
-        <div className="font-mono text-sm text-muted-foreground">
-          #{row.getValue("orderNumber")}
+        <div className="font-mono text-sm font-semibold text-foreground">
+          {/* The short code customers see on their tracking page; search still matches the full number. */}
+          #{orderCode(row.getValue("orderNumber") as string) ?? row.getValue("orderNumber")}
         </div>
       ),
     },
@@ -320,9 +379,15 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
         return (
           <div className="text-right">
             <div className="font-semibold text-foreground">{formatted}</div>
+            <PaymentChip paymentStatus={row.original.paymentStatus} paymentMethod={row.original.paymentMethod} className="mt-1" />
             {deliveryCharge > 0 && (
               <div className="text-xs text-muted-foreground">
                 +${deliveryCharge.toFixed(2)} delivery
+              </div>
+            )}
+            {!!row.original.discount && (
+              <div className="text-xs text-success">
+                −${row.original.discount.toFixed(2)} {row.original.discountLabel ?? "discount"}
               </div>
             )}
           </div>
@@ -383,7 +448,7 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
   useEffect(() => {
     // This useEffect is now redundant as filtering is done in React.useMemo
     // Keeping it for now, but it will be removed if not used elsewhere.
-  }, [orders, searchValue, statusFilter, dateFilter]);
+  }, [orders, searchValue, statusFilter, dateFilter, channel]);
 
   const getStatusIcon = (status: OrderStatus) => {
     switch (status) {
@@ -428,6 +493,22 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
     setIsModalOpen(true);
   };
 
+  const [marking, setMarking] = React.useState<"CASH" | "CARD" | null>(null);
+  const handleMarkPaid = async (method: "CASH" | "CARD") => {
+    if (!selectedOrder) return;
+    setMarking(method);
+    try {
+      await markPaidAtCounter(selectedOrder.id, method);
+      setSelectedOrder({ ...selectedOrder, paymentStatus: "PAID", paymentMethod: method });
+      refresh();
+      showSuccessToast("Marked paid", method === "CASH" ? "Paid in cash" : "Paid by card");
+    } catch {
+      showErrorToast("Couldn't mark it paid", "Refresh and try again.");
+    } finally {
+      setMarking(null);
+    }
+  };
+
   const handleStatusUpdate = async (newStatus: OrderStatus) => {
     if (selectedOrder) {
       try {
@@ -445,24 +526,37 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Orders</h2>
-        </div>
-        <div className="border rounded-lg">
-          <div className="p-8 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-2 text-muted-foreground">Loading orders...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
+      {/* Where orders came from: Online first */}
+      <div role="tablist" aria-label="Order source" className="inline-flex flex-wrap gap-1 rounded-full border border-border bg-card p-1">
+        {tabs.map((t) => {
+          const active = channel === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setChannel(t.id)}
+              className={cn(
+                "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {t.id === "online" ? <Globe className="h-4 w-4" aria-hidden /> : t.id === "dine-in" ? <UtensilsCrossed className="h-4 w-4" aria-hidden /> : <Rows3 className="h-4 w-4" aria-hidden />}
+              {t.label}
+              <span className={cn("min-w-[1.5rem] rounded-full px-1.5 text-xs tabular-nums", active ? "bg-primary-foreground/20" : "bg-muted")}>{t.n}</span>
+              {t.waiting > 0 && (
+                <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", active ? "bg-primary-foreground text-primary" : "bg-warning/20 text-foreground")}>
+                  {t.waiting} to handle
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Enhanced Search and Filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
@@ -668,116 +762,171 @@ const OrderTable = ({ orders, loading }: OrderTableProps) => {
 
       {/* Order Details Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Order Details</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="max-h-[92dvh] max-w-md gap-4 overflow-y-auto border-0 bg-transparent p-3 shadow-none sm:p-0 [&>button]:right-2 [&>button]:top-2 [&>button]:z-10">
           {selectedOrder && (
-            <div className="space-y-6">
-              {/* Order Header */}
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-semibold">
-                    Order #{selectedOrder.orderNumber}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {new Date(selectedOrder.createdAt).toLocaleString()}
-                  </p>
-                </div>
-                <Badge className={getStatusBadge(selectedOrder.status)}>
-                  {selectedOrder.status}
-                </Badge>
-              </div>
+            <>
+              <DialogTitle className="sr-only">
+                Receipt for order #{orderCode(selectedOrder.orderNumber) ?? selectedOrder.orderNumber}
+              </DialogTitle>
 
-              {/* Customer Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <h4 className="font-medium mb-2">Customer Information</h4>
-                  <div className="space-y-1 text-sm">
-                    <p>
-                      <strong>Name:</strong> {selectedOrder.customerName}
-                    </p>
-                    <p>
-                      <strong>Email:</strong> {selectedOrder.customerEmail}
-                    </p>
-                    <p>
-                      <strong>Phone:</strong> {selectedOrder.customerPhone}
-                    </p>
-                    <p>
-                      <strong>Address:</strong> {selectedOrder.deliveryAddress}
-                    </p>
-                    {selectedOrder.deliveryInstructions && (
-                      <p>
-                        <strong>Instructions:</strong>{" "}
-                        {selectedOrder.deliveryInstructions}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-medium mb-2">Order Summary</h4>
-                  <div className="space-y-1 text-sm">
-                    <p>
-                      <strong>Total:</strong> ${selectedOrder.total.toFixed(2)}
-                    </p>
-                    <p>
-                      <strong>Items:</strong> {selectedOrder.orderItems.length}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              {/* The paper slip. Monospace and dashed rules read as a till receipt. */}
+              <article
+                className="print-receipt receipt-edge relative bg-card px-6 pb-8 pt-6 font-mono text-[13px] leading-relaxed text-foreground shadow-elevated"
+              >
+                <header className="text-center">
+                  <p className="text-base font-bold uppercase tracking-[0.2em]">{receiptHeader?.name ?? "Receipt"}</p>
+                  {receiptHeader?.address && <p className="text-muted-foreground">{receiptHeader.address}</p>}
+                  {receiptHeader?.phone && <p className="text-muted-foreground">{receiptHeader.phone}</p>}
+                </header>
 
-              {/* Order Items */}
-              <div>
-                <h4 className="font-medium mb-3">Order Items</h4>
-                <div className="space-y-2">
-                  {selectedOrder.orderItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex justify-between items-center p-3 bg-muted rounded-md"
-                    >
-                      <div>
-                        <p className="font-medium">{item.menu.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {item.quantity} x ${item.price}
-                        </p>
-                      </div>
-                      <p className="font-semibold">${item.total.toFixed(2)}</p>
+                <hr className="my-3 border-dashed border-foreground/30" />
+
+                <dl className="space-y-0.5">
+                  {[
+                    ["Order", `#${orderCode(selectedOrder.orderNumber) ?? selectedOrder.orderNumber}`],
+                    [
+                      "Date",
+                      new Date(selectedOrder.createdAt).toLocaleString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        hour: "numeric",
+                        minute: "2-digit",
+                      }),
+                    ],
+                    ["Type", TYPE_WORD[selectedOrder.orderType]],
+                    ...(selectedOrder.table?.name ? [["Table", selectedOrder.table.name]] : []),
+                    ["Status", STATUS_WORD[selectedOrder.status]],
+                    ["Payment", paymentLabel(selectedOrder)],
+                    ...(selectedOrder.bill ? [["Bill", `${billLabel({ tableName: selectedOrder.bill.table?.name ?? null, name: selectedOrder.bill.name })}${selectedOrder.bill.status === "OPEN" ? " · open" : ""}`]] : []),
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4">
+                      <dt className="uppercase text-muted-foreground">{k}</dt>
+                      <dd className="text-right font-semibold">{v}</dd>
                     </div>
                   ))}
-                </div>
-              </div>
+                </dl>
 
-              {/* Status Update */}
-              <div>
-                <h4 className="font-medium mb-3">Update Status</h4>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      "PENDING",
-                      "CONFIRMED",
-                      "PREPARING",
-                      "READY",
-                      "DELIVERED",
-                      "CANCELLED",
-                    ] as OrderStatus[]
-                  ).map((status) => (
-                    <Button
-                      key={status}
-                      variant={
-                        selectedOrder.status === status ? "default" : "outline"
-                      }
-                      size="sm"
-                      onClick={() => handleStatusUpdate(status)}
-                      disabled={selectedOrder.status === status}
-                    >
-                      {getStatusIcon(status)}
-                      {status}
+                <hr className="my-3 border-dashed border-foreground/30" />
+
+                <ul className="space-y-1.5" aria-label="Items">
+                  {selectedOrder.orderItems.map((item) => {
+                    const detail = optionSummary(item.options, item.note);
+                    return (
+                      <li key={item.id}>
+                        <div className="flex gap-3">
+                          <span className="w-6 shrink-0 tabular-nums">{item.quantity}</span>
+                          <span className="min-w-0 flex-1 font-semibold uppercase">{item.menu.title}</span>
+                          <span className="tabular-nums">{money(item.total)}</span>
+                        </div>
+                        {(detail || item.quantity > 1) && (
+                          <div className="pl-9 text-muted-foreground">
+                            {detail && <p>{detail}</p>}
+                            {item.quantity > 1 && <p>@ {money(item.price)} each</p>}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <hr className="my-3 border-dashed border-foreground/30" />
+
+                <dl className="space-y-0.5">
+                  <div className="flex justify-between">
+                    <dt>Subtotal ({selectedOrder.orderItems.reduce((n, i) => n + i.quantity, 0)} items)</dt>
+                    <dd className="tabular-nums">{money(selectedOrder.subtotal)}</dd>
+                  </div>
+                  {selectedOrder.deliveryCharge > 0 && (
+                    <div className="flex justify-between">
+                      <dt>Delivery</dt>
+                      <dd className="tabular-nums">{money(selectedOrder.deliveryCharge)}</dd>
+                    </div>
+                  )}
+                  {!!selectedOrder.discount && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="truncate">Discount{selectedOrder.discountLabel ? ` (${selectedOrder.discountLabel})` : ""}</dt>
+                      <dd className="tabular-nums">−{money(selectedOrder.discount)}</dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="mt-2 flex justify-between border-y-2 border-double border-foreground/60 py-2 text-base font-bold">
+                  <span>TOTAL</span>
+                  <span className="tabular-nums">{money(selectedOrder.total)}</span>
+                </div>
+
+                <section aria-label="Customer" className="mt-4 space-y-0.5">
+                  <p className="uppercase text-muted-foreground">Customer</p>
+                  <p className="font-semibold">{selectedOrder.customerName}</p>
+                  {selectedOrder.customerPhone && (
+                    <a href={`tel:${selectedOrder.customerPhone}`} className="block underline-offset-4 hover:underline">
+                      {selectedOrder.customerPhone}
+                    </a>
+                  )}
+                  {selectedOrder.customerEmail && (
+                    <a href={`mailto:${selectedOrder.customerEmail}`} className="block break-all underline-offset-4 hover:underline">
+                      {selectedOrder.customerEmail}
+                    </a>
+                  )}
+                  {selectedOrder.orderType === "DELIVERY" && selectedOrder.deliveryAddress && (
+                    <>
+                      <p className="pt-2 uppercase text-muted-foreground">Deliver to</p>
+                      <p>{selectedOrder.deliveryAddress}</p>
+                    </>
+                  )}
+                  {selectedOrder.deliveryInstructions && (
+                    <p className="pt-2">Note: “{selectedOrder.deliveryInstructions}”</p>
+                  )}
+                </section>
+
+                <hr className="my-3 border-dashed border-foreground/30" />
+                <p className="text-center uppercase tracking-[0.2em] text-muted-foreground">Thank you</p>
+              </article>
+
+              {/* Dashboard controls, outside the paper so they don't print. */}
+              {/* A round on an open bill is paid with the whole bill (floor plan or Counter), not on its own. */}
+              {selectedOrder.paymentStatus === "UNPAID" && selectedOrder.bill?.status === "OPEN" && selectedOrder.status !== "CANCELLED" && (
+                <p className="rounded-2xl bg-card p-3 text-sm text-muted-foreground shadow-elevated">On an open bill: settle it from the floor plan or the Counter.</p>
+              )}
+              {access.has("bills.pay") && selectedOrder.paymentStatus === "UNPAID" && selectedOrder.bill?.status !== "OPEN" && selectedOrder.total > 0 && selectedOrder.status !== "CANCELLED" && (
+                <section aria-label="Payment" className="flex flex-wrap items-center gap-2 rounded-2xl bg-card p-3 shadow-elevated">
+                  <h4 className="mr-auto text-sm font-medium text-muted-foreground">Unpaid · mark paid</h4>
+                  {(["CASH", "CARD"] as const).map((m) => (
+                    <Button key={m} type="button" size="sm" variant="outline" className="rounded-full" disabled={!!marking} onClick={() => handleMarkPaid(m)}>
+                      {marking === m ? <Busy>Saving…</Busy> : m === "CASH" ? "Cash" : "Card"}
                     </Button>
                   ))}
+                </section>
+              )}
+              <section aria-label="Change status" className="rounded-2xl bg-card p-3 shadow-elevated">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h4 className="text-sm font-medium text-muted-foreground">{access.has("orders.status") ? "Change status" : "Receipt"}</h4>
+                  <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => window.print()}>
+                    <Printer className="mr-2 h-4 w-4" aria-hidden />
+                    Print receipt
+                  </Button>
                 </div>
-              </div>
-            </div>
+                <div className="flex flex-wrap gap-2">
+                  {(["PENDING", "CONFIRMED", "PREPARING", "READY", "DELIVERED", "CANCELLED"] as OrderStatus[]).filter((st) => access.has(st === "CANCELLED" ? "orders.cancel" : "orders.status")).map(
+                    (status) => (
+                      <Button
+                        key={status}
+                        variant={selectedOrder.status === status ? "default" : "outline"}
+                        size="sm"
+                        // The current status: icon takes the button's text colour and the button stays solid.
+                        className={cn("rounded-full", selectedOrder.status === status && "disabled:opacity-100 [&_svg]:text-current")}
+                        aria-pressed={selectedOrder.status === status}
+                        onClick={() => handleStatusUpdate(status)}
+                        disabled={selectedOrder.status === status}
+                      >
+                        {getStatusIcon(status)}
+                        {STATUS_WORD[status]}
+                      </Button>
+                    )
+                  )}
+                </div>
+              </section>
+            </>
           )}
         </DialogContent>
       </Dialog>

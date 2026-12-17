@@ -8,7 +8,7 @@ datasource db {
 }
 
 model Business {
-  id                 String          @id @default(uuid())
+  id                 String            @id @default(uuid())
   email              String
   restaurantPresence String
   ownerId            String
@@ -19,17 +19,54 @@ model Business {
   description        String?
   logo               String?
   phone              String
-  dashboardTheme     String          @default("emerald")
-  acceptingOrders    Boolean         @default(true)
+  dashboardTheme     String            @default("emerald")
+  acceptingOrders    Boolean           @default(true)
   notifications      Notification[]
-  storefrontTheme    String          @default("tomato")
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  storefrontTheme    String            @default("tomato")
+  plan               Plan              @default(PRO)
+  planUntil          DateTime?
+  planNote           String?
+  emailsOff          String[]          @default([])
+  timeZone           String?
+  /// "Come back" code added to "How was it?" emails (Deals, Pro).
+  comeBackOn         Boolean           @default(false)
+  comeBackKind       DealKind          @default(PERCENT)
+  comeBackValue      Float             @default(10)
+  comeBackDays       Int               @default(30)
+  clubOn             Boolean           @default(true)
+  /// The restaurant's own Stripe account (Connect, Standard). stripeReady = it can take charges.
+  stripeAccountId    String?           @unique
+  stripeReady        Boolean           @default(false)
+  /// How dine-in guests pay: one bill settled at the end (default), or each order when placed.
+  dineInPayment      DineInPayment     @default(AT_END)
+  loyaltyOn          Boolean           @default(false)
+  loyaltyEvery       Int               @default(8)
+  loyaltyRewardKind  DealKind          @default(AMOUNT)
+  loyaltyRewardValue Float             @default(10)
+  welcomeOn          Boolean           @default(false)
+  welcomeKind        DealKind          @default(PERCENT)
+  welcomeValue       Float             @default(10)
+  birthdayOn         Boolean           @default(false)
+  birthdayKind       DealKind          @default(AMOUNT)
+  birthdayValue      Float             @default(10)
+  members            Member[]
+  memberLoginCodes   MemberLoginCode[]
+  deals              Deal[]
+  rewardCodes        RewardCode[]
+  emailLogs          EmailLog[]
+  emailOptOuts       EmailOptOut[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
   availabilities     Availability[]
   bankDetail         BankDetail?
   categories         Category[]
   menues             Menu[]
   orders             Order[]
+  bills              Bill[]
+  combos             Combo[]
+  activity           ActivityLog[]
+  staff              StaffMember[]
+  staffRoles         StaffRole[]
   SocialAccount      SocialAccounts?
   reviews            Review[]
   tables             Table[]
@@ -75,6 +112,8 @@ model Menu {
   image           String?
   isAvailable     Boolean     @default(true)
   preparationTime Int         @default(15)
+  /// Option groups (sizes, spice, extras): see lib/menu/options.ts for the shape.
+  options         Json?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
   businessId      String
@@ -106,24 +145,49 @@ model Order {
   business             Business    @relation(fields: [businessId], references: [id])
   reviews              Review[]
 
+  /// Deals: the single discount on this order (see lib/deals/rules.ts). Plain ids, no FKs,
+  /// so deleting a deal never touches past orders; discountLabel keeps what the guest saw.
+  discount      Float   @default(0)
+  dealId        String?
+  rewardCodeId  String?
+  discountLabel String?
+
   // Dine-in orders: which table the food goes to. Kept (nulled) if the table is deleted.
   tableId String?
   table   Table?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
 
+  /// Payments (services/payment.service.ts). Paid online through the restaurant's own Stripe account,
+  /// or at the counter (cash or card) for table orders.
+  paymentStatus         PaymentStatus  @default(UNPAID)
+  paymentMethod         PaymentMethod?
+  paidAt                DateTime?
+  stripeSessionId       String?        @unique
+  stripePaymentIntentId String?
+
+  /// Dine-in with "pay at the end": the table's (or walk-in party's) bill this round belongs to.
+  billId String?
+  bill   Bill?   @relation(fields: [billId], references: [id], onDelete: SetNull)
+
   @@index([businessId])
   @@index([tableId])
+  @@index([billId])
   @@map("orders")
 }
 
 model OrderItem {
-  id       String @id @default(uuid())
+  id       String  @id @default(uuid())
   quantity Int
   price    Float
   total    Float
+  /// What the customer chose, copied at order time: [{ group, choice, price }].
+  options  Json?
+  /// Part of a combo: { id, name, key } (key groups the dishes of one combo on the order).
+  combo    Json?
+  note     String?
   orderId  String
   menuId   String
-  menu     Menu   @relation(fields: [menuId], references: [id])
-  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menu     Menu    @relation(fields: [menuId], references: [id])
+  order    Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@index([menuId])
@@ -186,6 +250,7 @@ model Table {
   business   Business     @relation(fields: [businessId], references: [id])
   bookings   Booking[]
   orders     Order[]
+  bills      Bill[]
   status     TableStatus?
 
   @@index([businessId])
@@ -233,13 +298,65 @@ model Booking {
   @@map("bookings")
 }
 
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+  REFUND_FAILED
+}
+
+enum PaymentMethod {
+  ONLINE
+  CASH
+  CARD
+}
+
+enum DineInPayment {
+  AT_END
+  ON_ORDER
+}
+
+enum BillStatus {
+  OPEN
+  PAID
+}
+
+/// One party's running tab (services/bill.service.ts): every dine-in round adds to it, settled once.
+model Bill {
+  id            String         @id @default(uuid())
+  businessId    String
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  tableId       String?
+  table         Table?         @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  /// Walk-ins without a table: the party's name.
+  name          String?
+  status        BillStatus     @default(OPEN)
+  paymentMethod PaymentMethod?
+  paidAt        DateTime?
+  orders        Order[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([businessId, status])
+  @@index([tableId, status])
+  @@map("bills")
+}
+
 enum OrderStatus {
+  /// Placed online but not paid yet: hidden everywhere until Stripe confirms (see lib/orders/shown.ts).
+  AWAITING_PAYMENT
   PENDING
   CONFIRMED
   PREPARING
   READY
   DELIVERED
   CANCELLED
+}
+
+/// Free or Pro. Pro counts while planUntil is empty or in the future (see lib/plans/features.ts).
+enum Plan {
+  FREE
+  PRO
 }
 
 enum OrderType {
@@ -274,4 +391,232 @@ model Notification {
 
   @@index([businessId, createdAt])
   @@map("notifications")
+}
+
+/// One row per email we tried to send. dedupeKey stops the same email going twice.
+model EmailLog {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind       String
+  to         String
+  dedupeKey  String   @unique
+  status     String // SENT | FAILED | SKIPPED
+  attempts   Int      @default(1)
+  error      String?
+  orderId    String?
+  bookingId  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId, createdAt])
+  @@map("email_logs")
+}
+
+/// Guests who unsubscribed from a restaurant's review requests.
+model EmailOptOut {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  email      String
+  createdAt  DateTime @default(now())
+
+  @@unique([businessId, email])
+  @@map("email_opt_outs")
+}
+
+enum DealKind {
+  PERCENT
+  AMOUNT
+  FREE_DELIVERY
+  BUY_X_GET_Y
+}
+
+enum DealScope {
+  ORDER
+  DISHES
+}
+
+/// A restaurant's deal: automatic (code empty) or with a code. Rules in lib/deals/rules.ts.
+/// Dish and category lists are plain ids: a deleted dish just stops matching.
+model Deal {
+  id             String      @id @default(uuid())
+  businessId     String
+  business       Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name           String
+  kind           DealKind
+  value          Float       @default(0)
+  scope          DealScope   @default(ORDER)
+  menuIds        String[]    @default([])
+  categoryIds    String[]    @default([])
+  buyQty         Int?
+  getQty         Int?
+  getPercent     Int?
+  getMenuIds     String[]    @default([])
+  getCategoryIds String[]    @default([])
+  maxPerOrder    Int?
+  code           String?
+  membersOnly    Boolean     @default(false)
+  minSubtotal    Float?
+  orderTypes     OrderType[] @default([])
+  startsAt       DateTime?
+  endsAt         DateTime?
+  /// 0 = Sunday … 6 = Saturday; empty = every day. Minutes from midnight in the restaurant's time zone.
+  days           Int[]       @default([])
+  startMinute    Int?
+  endMinute      Int?
+  maxUses        Int?
+  perGuest       Int?
+  uses           Int         @default(0)
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([businessId, code])
+  @@index([businessId])
+  @@map("deals")
+}
+
+/// A personal one-time code for one guest's email (come-back, welcome, birthday, loyalty).
+/// key makes each one unique per reason, e.g. "come-back:<orderId>".
+model RewardCode {
+  id          String    @id @default(uuid())
+  businessId  String
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  code        String    @unique
+  key         String    @unique
+  email       String
+  reason      String
+  kind        DealKind
+  value       Float
+  minSubtotal Float?
+  expiresAt   DateTime
+  usedAt      DateTime?
+  orderId     String?
+  createdAt   DateTime  @default(now())
+
+  @@index([businessId, email])
+  @@map("reward_codes")
+}
+
+/// A guest in one restaurant's club. Email is stored lowercase.
+model Member {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  email      String
+  name       String?
+  birthMonth Int?
+  birthDay   Int?
+  /// Said yes to deals by email. Off until they turn it on.
+  marketing  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@unique([businessId, email])
+  @@map("members")
+}
+
+/// A 6-digit sign-in code, stored only as a hash.
+model MemberLoginCode {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, email, createdAt])
+  @@map("member_login_codes")
+}
+
+/// A set meal at a fixed price: one dish per slot place ("1 main", "1 drink"). Taken by staff in Waiter.
+/// slots: [{ id, name, qty, menuIds, categoryIds }] (rules in lib/deals/combo.ts).
+model Combo {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  price      Float
+  slots      Json
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("combos")
+}
+
+/// The floor plan's Activity log: what happened in service, one line each (lib/activity/text.ts).
+/// Plain ids, no FKs: a deleted table or order never touches the log. tableName keeps what it was called.
+model ActivityLog {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  /// order | table | payment
+  kind       String
+  tableId    String?
+  tableName  String?
+  orderId    String?
+  text       String
+  /// Second line: the items of a new order, the deal on a bill.
+  detail     String?
+  /// Who did it: a staff member's name, "Owner", or empty for automatic events.
+  actorName  String?
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([tableId, createdAt])
+  @@map("activity_logs")
+}
+
+enum StaffStatus {
+  INVITED
+  ACTIVE
+  DISABLED
+}
+
+/// A person on a restaurant's team. Joined through an emailed invite, signed in with their own Clerk account.
+model StaffMember {
+  id            String      @id @default(uuid())
+  businessId    String
+  business      Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  /// Lower-cased and trimmed.
+  email         String
+  /// From their Clerk profile when they join.
+  name          String?
+  /// Clerk user id, set when they join.
+  userId        String?
+  /// A built-in role key (admin, manager, floor, reception, kitchen) or "custom".
+  role          String
+  customRoleId  String?
+  customRole    StaffRole?  @relation(fields: [customRoleId], references: [id], onDelete: Restrict)
+  status        StaffStatus @default(INVITED)
+  /// sha256 of the join token; cleared on join.
+  inviteHash    String?
+  inviteExpires DateTime?
+  invitedAt     DateTime    @default(now())
+  joinedAt      DateTime?
+  lastSeenAt    DateTime?
+
+  @@unique([businessId, email])
+  @@index([userId])
+  @@map("staff_members")
+}
+
+/// A custom role, copied from a built-in one and edited.
+model StaffRole {
+  id          String        @id @default(uuid())
+  businessId  String
+  business    Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  /// The built-in role it was copied from; members fall back to it on Free.
+  basedOn     String
+  permissions String[]
+  createdAt   DateTime      @default(now())
+  members     StaffMember[]
+
+  @@unique([businessId, name])
+  @@map("staff_roles")
 }

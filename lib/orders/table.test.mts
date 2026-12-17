@@ -8,8 +8,9 @@ const tables = [{ id: "t1" }, { id: "t2" }]; // the restaurant's active tables
 test("dine-in with a valid table keeps it", () => {
   assert.equal(resolveTable("DINE_IN", "t2", tables), "t2");
 });
-test("dine-in without a table is refused when the restaurant has tables", () => {
-  assert.throws(() => resolveTable("DINE_IN", undefined, tables), (e: unknown) => e instanceof OrderInputError && /table/i.test(e.message));
+test("dine-in without a table is fine: staff seat the guest", () => {
+  assert.equal(resolveTable("DINE_IN", undefined, tables), null);
+  assert.equal(resolveTable("DINE_IN", "", tables), null);
 });
 test("dine-in is allowed without a table when the restaurant has none", () => {
   assert.equal(resolveTable("DINE_IN", undefined, []), null);

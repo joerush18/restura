@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { upsertTableStatus } from "@restura/services/table.service";
 import { logError } from "@restura/lib/utils/error-handler";
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { allowed } from "@restura/lib/auth/access";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function PATCH(
       where: { OR: [{ id: params.statusId }, { status: { id: params.statusId } }] },
       select: { id: true, businessId: true },
     });
-    if (!table || !(await isOwner(table.businessId))) {
+    if (!table || !(await allowed(table.businessId, "floor.seat"))) {
       return new NextResponse("Not allowed", { status: 403 });
     }
     const body = await req.json();

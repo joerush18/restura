@@ -13,7 +13,7 @@ type Category = { id: string; title: string; description: string; menues: Dish[]
 const price = (p: string) => `$${Number(p).toFixed(2)}`;
 
 /** The menu as a printed bill of fare for browsing. Ordering happens on the order page. */
-export default function EditorialMenu({ base, categories }: { base: string; categories: Category[] }) {
+export default function EditorialMenu({ base, categories, dealBadges = {} }: { base: string; categories: Category[]; dealBadges?: Record<string, string> }) {
   const withItems = useMemo(() => categories.filter((c) => c.menues.length > 0), [categories]);
   const [active, setActive] = useState<string>(withItems[0]?.id ?? "");
   const current = withItems.find((c) => c.id === active) ?? withItems[0];
@@ -116,6 +116,9 @@ export default function EditorialMenu({ base, categories }: { base: string; cate
                         <div className="min-w-0 flex-1">
                           <div className="flex items-end gap-3">
                             <h3 className="text-xl font-semibold leading-tight sm:text-2xl">{item.title}</h3>
+                            {dealBadges[item.id] && (
+                              <span className="mb-1 shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">{dealBadges[item.id]}</span>
+                            )}
                             <span className="menu-leader mb-1.5 h-1 min-w-6 flex-1" aria-hidden />
                             <span className="font-display text-xl font-semibold tabular-nums sm:text-2xl">
                               {price(item.price)}

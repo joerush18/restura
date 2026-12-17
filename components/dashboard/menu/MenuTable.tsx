@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@restura/components/ui/table";
-import { Search, Package, Sparkles, Receipt } from "lucide-react";
+import { Search, Package, Sparkles, Receipt, UtensilsCrossed } from "lucide-react";
 
 import {
   ColumnDef,
@@ -46,16 +46,23 @@ const MenuTable = ({ menues }: { menues: IMenu[] }) => {
       id: "image",
       cell: ({ row }) => {
         return (
-          <div className="relative">
+          row.original.image ? (
             <Image
-              src={row.original.image ?? "/images/herbs-logo.png"}
+              src={row.original.image}
               width={50}
               height={50}
               alt={row.original.title}
-              className="rounded-lg object-cover border-2 border-border shadow-soft"
+              className="h-[50px] w-[50px] rounded-lg border border-border object-cover"
             />
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-card"></div>
-          </div>
+          ) : (
+            <div
+              role="img"
+              aria-label={`${row.original.title}: no photo yet`}
+              className="flex h-[50px] w-[50px] items-center justify-center rounded-lg border border-dashed border-border bg-muted text-muted-foreground"
+            >
+              <UtensilsCrossed className="h-5 w-5" aria-hidden />
+            </div>
+          )
         );
       },
     },

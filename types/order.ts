@@ -5,6 +5,7 @@ import type { IReview } from "./review";
 
 export interface IOrder extends Order {
   orderItems: IOrderItem[];
+  table?: { name: string } | null;
   business?: IBusiness;
   reviews?: IReview[];
 }

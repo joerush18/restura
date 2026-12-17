@@ -1,6 +1,7 @@
 import prismadb from "@restura/lib/prismadb";
 import { bookingNote, cancelledNote, orderNote, reviewNote } from "@restura/lib/notifications/content";
 import { ACCEPT_WITHIN_MIN } from "@restura/lib/orders/kitchen";
+import { SHOWN } from "@restura/lib/orders/shown";
 
 type NewNote = {
   businessId: string;
@@ -89,7 +90,7 @@ export async function notificationViews(businessId: string, rows: Row[]): Promis
   const bookingIds = rows.flatMap((r) => (r.bookingId ? [r.bookingId] : []));
   const [orders, bookings] = await Promise.all([
     orderIds.length
-      ? prismadb.order.findMany({ where: { businessId, id: { in: orderIds } }, select: { id: true, orderNumber: true, status: true } })
+      ? prismadb.order.findMany({ where: { businessId, ...SHOWN, id: { in: orderIds } }, select: { id: true, orderNumber: true, status: true } })
       : [],
     bookingIds.length
       ? prismadb.booking.findMany({ where: { businessId, id: { in: bookingIds } }, select: { id: true, bookingNumber: true, status: true } })
@@ -133,3 +134,16 @@ export const noteSelect = {
   orderId: true,
   bookingId: true,
 } as const;
+
+/** Stripe refused a refund (e.g. the account was disconnected): the owner refunds it by hand. */
+export function notifyRefundFailed(o: { id: string; businessId: string; code: string; total: number }) {
+  return save([
+    {
+      businessId: o.businessId,
+      kind: "ORDER_CANCELLED",
+      orderId: o.id,
+      title: `Refund failed for order #${o.code}`,
+      body: `The $${o.total.toFixed(2)} payment couldn't be refunded automatically. Refund it in your Stripe dashboard.`,
+    },
+  ]);
+}

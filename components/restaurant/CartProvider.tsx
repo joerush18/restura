@@ -1,17 +1,30 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { cartKey, type Selection } from "@restura/lib/menu/options";
 
-interface CartItem {
+export interface CartItem {
+  /** Line id: the dish id, plus its choices when it has options (see cartKey). */
   id: string;
+  menuId: string;
   name: string;
+  /** Unit price shown to the customer; the server re-prices everything. */
   price: number;
   quantity: number;
+  options?: Selection;
+  /** "Large · Hot · “no onions”" */
+  optionLabel?: string;
+  note?: string;
 }
+
+/** Choices made in the options panel. */
+export type CartChoice = { options: Selection; note: string; label: string; unitPrice: number };
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (item: any) => void;
+  addToCart: (item: any, choice?: CartChoice) => void;
+  /** Adds plain dishes (no choices) in one go, e.g. "Order again". */
+  addMany: (lines: { menuId: string; name: string; price: number; quantity: number }[]) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, newQuantity: number) => void;
   clearCart: () => void;
@@ -44,7 +57,8 @@ export const CartProvider = ({ children, persistKey }: CartProviderProps) => {
     if (!persistKey) return;
     try {
       const saved = sessionStorage.getItem(persistKey);
-      if (saved) setCart(JSON.parse(saved));
+      // Carts saved before options existed have no menuId: the line id was the dish id.
+      if (saved) setCart(JSON.parse(saved).map((i: CartItem) => ({ ...i, menuId: i.menuId ?? i.id })));
     } catch {
       /* corrupt or blocked storage: start empty */
     }
@@ -60,29 +74,35 @@ export const CartProvider = ({ children, persistKey }: CartProviderProps) => {
     }
   }, [cart, persistKey, loaded]);
 
-  const addToCart = (item: any) => {
-    const existingItem = cart.find((cartItem) => cartItem.id === item.id);
-
-    if (existingItem) {
-      setCart(
-        cart.map((cartItem) =>
-          cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem
-        )
-      );
-    } else {
-      setCart([
-        ...cart,
-        {
-          id: item.id,
-          name: item.title,
-          price: parseFloat(item.price),
-          quantity: 1,
-        },
-      ]);
+  const addToCart = (item: any, choice?: CartChoice) => {
+    const id = choice ? cartKey(item.id, choice.options, choice.note) : item.id;
+    if (cart.some((c) => c.id === id)) {
+      setCart(cart.map((c) => (c.id === id ? { ...c, quantity: c.quantity + 1 } : c)));
+      return;
     }
+    setCart([
+      ...cart,
+      {
+        id,
+        menuId: item.id,
+        name: item.title,
+        price: choice ? choice.unitPrice : parseFloat(item.price),
+        quantity: 1,
+        ...(choice && { options: choice.options, note: choice.note || undefined, optionLabel: choice.label || undefined }),
+      },
+    ]);
   };
+
+  const addMany = (lines: { menuId: string; name: string; price: number; quantity: number }[]) =>
+    setCart((prev) => {
+      const next = [...prev];
+      for (const l of lines) {
+        const i = next.findIndex((c) => c.id === l.menuId);
+        if (i >= 0) next[i] = { ...next[i], quantity: next[i].quantity + l.quantity };
+        else next.push({ id: l.menuId, menuId: l.menuId, name: l.name, price: l.price, quantity: l.quantity });
+      }
+      return next;
+    });
 
   const removeFromCart = (itemId: string) => {
     setCart(cart.filter((item) => item.id !== itemId));
@@ -116,6 +136,7 @@ export const CartProvider = ({ children, persistKey }: CartProviderProps) => {
   const value = {
     cart,
     addToCart,
+    addMany,
     removeFromCart,
     updateQuantity,
     clearCart,

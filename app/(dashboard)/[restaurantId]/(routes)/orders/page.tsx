@@ -15,6 +15,8 @@ import {
   Receipt,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { getDashboardOrders } from "@restura/actions/live/action";
 import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 import useBusiness from "@restura/hooks/useBusiness";
@@ -29,6 +31,9 @@ interface Order {
   orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
   subtotal: number;
   deliveryCharge: number;
+  /** The single deal discount, if any (already taken off total). */
+  discount?: number;
+  discountLabel?: string | null;
   total: number;
   customerName: string;
   customerEmail: string;
@@ -36,11 +41,17 @@ interface Order {
   deliveryAddress?: string;
   deliveryInstructions?: string;
   createdAt: Date;
+  table?: { name: string } | null;
+  bill?: { status: string; name: string | null; table: { name: string } | null } | null;
+  paymentStatus: string;
+  paymentMethod: string | null;
   orderItems: Array<{
     id: string;
     quantity: number;
     price: number;
     total: number;
+    options?: unknown;
+    note?: string | null;
     menu: {
       id: string;
       title: string;
@@ -113,11 +124,18 @@ const OrdersPage = () => {
     <div className="space-y-8">
       {/* Modern Header with Info */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
             <Receipt className="h-4 w-4" />
             Order Management
           </div>
+          <Link
+            href={`/${businessId}/table-status`}
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            New order
+          </Link>
         </div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
@@ -148,7 +166,7 @@ const OrdersPage = () => {
                 {todayOrders.length}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               {yesterdayGrowth > 0 ? "+" : ""}
               {yesterdayGrowth}% from yesterday
             </p>
@@ -170,7 +188,7 @@ const OrdersPage = () => {
                 {completedOrders.length}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               {completionRate}% completion rate
             </p>
           </div>
@@ -191,7 +209,7 @@ const OrdersPage = () => {
                 {pendingOrders.length}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               Requires attention
             </p>
           </div>
@@ -212,7 +230,7 @@ const OrdersPage = () => {
                 ${todayRevenue.toFixed(2)}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               Real-time data
             </p>
           </div>

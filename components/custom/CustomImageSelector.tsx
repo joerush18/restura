@@ -11,150 +11,114 @@ import {
 } from "@restura/components/ui/form";
 import { Control, FieldValues, Path } from "react-hook-form";
 
-import { Input } from "@restura/components/ui/input";
 import Image from "next/image";
+import { AxiosProgressEvent } from "axios";
+import { Button } from "@restura/components/ui/button";
+import { cn } from "@restura/lib/utils";
 
 import { uploadImageToCloudinary } from "@restura/lib/api";
 import { Progress } from "@restura/components/ui/progress";
-import { CloudSun, XCircle } from "lucide-react";
+import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 
 const apiKey = process.env.NEXT_PUBLIC_API_KEY;
 const uploadPreset = process.env.NEXT_PUBLIC_UPLOAD_PRESET;
 
 interface ImageSelectorProps {
   selected: string;
-  onChange: React.Dispatch<React.SetStateAction<string>>;
+  onChange: (value: string) => void;
   className?: string;
   placeholder: string;
 }
 
-function ImageSelector({
-  selected,
-  onChange,
-}: ImageSelectorProps) {
-  const [loading, setLoading] = useState<boolean>(false);
+function ImageSelector({ selected, onChange }: ImageSelectorProps) {
+  const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState("");
+  const image = selected || "";
 
-  const [uploadedImagePath, setUploadedImagePath] = useState<string | null>(
-    selected ?? ""
-  );
-
-  const onUploadProgress = (progressEvent: any) => {
-    const percentage = Math.round(
-      (progressEvent.loaded * 100) / progressEvent.total
-    );
-    setProgress(percentage);
-  };
-
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files?.length) {
-      const selectedImage = event.target.files[0];
-      handleImageUpload(selectedImage);
-    }
-  };
-
-  const removeSelectedImage = (
-    e: React.MouseEvent<SVGSVGElement, MouseEvent>
-  ) => {
-    e.stopPropagation();
-    setLoading(false);
-    setUploadedImagePath(null);
-    onChange("");
-  };
-
-  const handleImageUpload = async (image: File) => {
-    if (!image) return;
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    setError("");
+    setProgress(0);
     setLoading(true);
-
     const formData = new FormData();
-    formData.append("file", image);
+    formData.append("file", file);
     formData.append("upload_preset", uploadPreset as string);
     formData.append("api_key", apiKey as string);
-
-    const res = await uploadImageToCloudinary(formData, onUploadProgress);
-    if (res.status === 200) {
+    try {
+      const res = await uploadImageToCloudinary(formData, (e: AxiosProgressEvent) =>
+        setProgress(Math.round((e.loaded * 100) / (e.total || e.loaded || 1)))
+      );
+      onChange(res.data.secure_url ?? res.data.url);
+    } catch {
+      setError("That picture didn't upload. Check your connection and try again.");
+    } finally {
       setLoading(false);
-      setUploadedImagePath(res.data.url);
-      onChange(res.data.url);
-    }
-    return res;
-  };
-
-  const onDrop = async (acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      const selectedImage = acceptedFiles[0];
-      handleImageUpload(selectedImage);
     }
   };
 
-  const { getRootProps, getInputProps } = useDropzone({ onDrop });
+  const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
+    onDrop: (files) => upload(files[0]),
+    accept: { "image/png": [], "image/jpeg": [], "image/webp": [] },
+    multiple: false,
+    disabled: loading,
+    // With a photo showing, only the Replace button opens the picker.
+    noClick: !!image,
+    noKeyboard: !!image,
+  });
 
   return (
-    <>
+    <div className="space-y-2">
       <div
         {...getRootProps()}
-        className=" flex items-center justify-center w-full"
+        className={cn(
+          "relative flex w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          image ? "aspect-[3/2]" : "cursor-pointer py-8 hover:bg-muted/50",
+          isDragActive && "border-primary bg-primary/5"
+        )}
       >
-        <label
-          htmlFor="dropzone-file"
-          className="relative flex flex-col items-center justify-center w-full py-6 border-2 border-border border-dashed rounded-lg cursor-pointer bg-transparent hover:bg-muted/50"
-        >
-          {loading && (
-            <div className="text-center max-w-md  ">
-              <Progress value={progress} />
-              <p className=" text-sm font-semibold">Uploading Picture</p>
-              <p className=" text-xs text-muted-foreground">
-                Do not refresh or perform any other action while the picture is
-                being upload
-              </p>
+        <input {...getInputProps()} aria-label="Dish photo" />
+
+        {image && (
+          <Image src={image} alt="Dish photo" fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover" />
+        )}
+
+        {loading && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 p-6 text-center">
+            <Progress value={progress} className="max-w-xs" />
+            <p className="text-sm font-semibold">Uploading picture… {progress}%</p>
+          </div>
+        )}
+
+        {!image && !loading && (
+          <div className="text-center">
+            <div className="mx-auto max-w-min rounded-md border p-2">
+              <ImagePlus size="1.6em" aria-hidden />
             </div>
-          )}
-
-          {!loading && !uploadedImagePath && (
-            <div className="text-center">
-              <div className=" border p-2 rounded-md max-w-min mx-auto">
-                <CloudSun size="1.6em" />
-              </div>
-
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-semibold">Drag an image</span>
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Click to upload &#40; image should be 500x500 px & under 1MB
-                &#41;
-              </p>
-            </div>
-          )}
-
-          {uploadedImagePath && !loading && (
-            <div className="text-center relative">
-              <Image
-                width={1000}
-                height={1000}
-                src={uploadedImagePath}
-                className=" w-full object-contain max-h-16 mx-auto mt-2 mb-3 opacity-70"
-                alt="uploaded image"
-              />
-              <XCircle
-                className="text-destructive h-4 w-4 hover:opacity-80 absolute top-0 right-5 bg-card rounded-full"
-                onClick={(e) => removeSelectedImage(e)}
-              />
-              <p className=" text-sm font-semibold">Picture Uploaded</p>
-            </div>
-          )}
-        </label>
-
-        <Input
-          {...getInputProps()}
-          id="dropzone-file"
-          accept="image/png, image/jpeg"
-          type="file"
-          className="hidden"
-          disabled={loading || uploadedImagePath !== null}
-          onChange={handleImageChange}
-        />
+            <p className="mt-2 text-sm font-semibold">{isDragActive ? "Drop it here" : "Click or drag a photo here"}</p>
+            <p className="text-xs text-muted-foreground">PNG, JPG or WebP · a square photo under 1 MB looks best</p>
+          </div>
+        )}
       </div>
-    </>
+
+      {image && !loading && (
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" className="h-10 rounded-full" onClick={open}>
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden />
+            Replace photo
+          </Button>
+          <Button type="button" variant="ghost" className="h-10 rounded-full text-destructive" onClick={() => onChange("")}>
+            <Trash2 className="mr-2 h-4 w-4" aria-hidden />
+            Remove
+          </Button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

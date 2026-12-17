@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, PenLine, Star } from "lucide-react";
 import { cn } from "@restura/lib/utils";
 import { fieldLabel, inkButton } from "./styles";
+import Busy from "@restura/components/custom/Busy";
 
 const WORDS = ["", "Not for me", "It was okay", "Good", "Really good", "Unforgettable"];
 
@@ -121,7 +122,7 @@ export default function ReviewForm({ businessId, base }: { businessId: string; b
 
       <button type="submit" disabled={status === "sending"} className={inkButton}>
         <PenLine className="h-4 w-4" aria-hidden />
-        {status === "sending" ? "Signing…" : "Sign the book"}
+        {status === "sending" ? <Busy>Signing…</Busy> : "Sign the book"}
       </button>
     </form>
   );

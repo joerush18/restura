@@ -11,6 +11,10 @@ interface StorefrontHeroProps {
   stats: { label: string; value: string }[];
   rating: { average: number; total: number };
   base: string;
+  /** Deals strip, shown just above the order buttons. */
+  deals?: React.ReactNode;
+  /** False until the restaurant takes online orders: no "Order online" links. */
+  ordering?: boolean;
 }
 
 /** Split the name so the last word can carry the italic accent. */
@@ -28,6 +32,8 @@ export default function StorefrontHero({
   stats,
   rating,
   base,
+  deals,
+  ordering = true,
 }: StorefrontHeroProps) {
   const name = business.name || "Restaurant";
   const { lead, accent } = splitName(name);
@@ -64,8 +70,10 @@ export default function StorefrontHero({
             </p>
           )}
 
+          {deals}
+
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
+            {ordering && <Link
               href={`${base}/order`}
               className="group inline-flex h-14 items-center gap-3 rounded-full bg-primary pl-7 pr-2 text-base font-semibold text-primary-foreground shadow-elevated transition-colors hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
@@ -73,7 +81,7 @@ export default function StorefrontHero({
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground/15 transition-transform group-hover:translate-x-0.5">
                 <ArrowRight className="h-5 w-5" aria-hidden />
               </span>
-            </Link>
+            </Link>}
             <Link
               href={`${base}/reserve`}
               className="inline-flex h-14 items-center rounded-full border border-foreground/80 px-7 text-base font-semibold transition-colors hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -124,7 +132,7 @@ export default function StorefrontHero({
             <div className="absolute inset-0 bg-gradient-to-t from-night/40 via-transparent to-transparent" aria-hidden />
           </div>
 
-          <Link
+          {ordering && <Link
             href={`${base}/order`}
             className="absolute -left-4 bottom-10 flex h-32 w-32 items-center justify-center rounded-full bg-background shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:-left-10 sm:h-36 sm:w-36"
             aria-label="Order online"
@@ -138,7 +146,7 @@ export default function StorefrontHero({
               </text>
             </svg>
             <ArrowDownRight className="h-6 w-6 text-primary" aria-hidden />
-          </Link>
+          </Link>}
 
           {rating.total > 0 && (
             <div className="absolute -right-2 top-10 rounded-2xl bg-background px-4 py-3 shadow-elevated sm:-right-6">

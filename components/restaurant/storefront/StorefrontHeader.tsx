@@ -10,9 +10,15 @@ import { useCart } from "@restura/components/restaurant/CartProvider";
 export default function StorefrontHeader({
   business,
   base,
+  club = null,
+  ordering = true,
 }: {
   business: { name: string | null };
   base: string;
+  /** The restaurant's club is open: "Join the club", or the member's name when signed in. */
+  club?: { label: string } | null;
+  /** False until the restaurant can take online orders (Stripe connected): no Order button. */
+  ordering?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -26,6 +32,7 @@ export default function StorefrontHeader({
     { href: `${base}#reviews`, label: "Reviews" },
     { href: `${base}#contact`, label: "Visit" },
     { href: `${base}/reserve`, label: "Book a table", page: true },
+    ...(club ? [{ href: `${base}/club`, label: club.label, page: true }] : []),
   ];
 
   // Close the mobile menu after navigating.
@@ -90,7 +97,7 @@ export default function StorefrontHeader({
         </nav>
 
         <div className="flex items-center gap-2">
-          {cartButton}
+          {ordering && cartButton}
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}

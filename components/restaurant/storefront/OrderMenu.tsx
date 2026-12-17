@@ -6,7 +6,7 @@ import { Clock } from "lucide-react";
 import { cn } from "@restura/lib/utils";
 import { useCart } from "@restura/components/restaurant/CartProvider";
 import AddToCartButton from "./AddToCartButton";
-import Checkout from "./Checkout";
+import Checkout, { type ClubCheckout } from "./Checkout";
 import type { Dish } from "./FeaturedDish";
 
 type Category = { id: string; title: string; description: string; menues: Dish[] };
@@ -20,12 +20,21 @@ export default function OrderMenu({
   categories,
   tables,
   presetTable,
+  dealsOn = false,
+  club = null,
+  dineIn = true,
+  dealBadges = {},
 }: {
-  business: { id: string; name: string | null; acceptingOrders: boolean };
+  business: { id: string; name: string | null; acceptingOrders: boolean; stripeReady: boolean; payments: boolean };
   base: string;
   categories: Category[];
   tables: { id: string; name: string }[];
   presetTable: string | null;
+  dealsOn?: boolean;
+  club?: ClubCheckout | null;
+  dineIn?: boolean;
+  /** Dish id → deal text shown beside the dish ("Buy 2 get 1 free"). */
+  dealBadges?: Record<string, string>;
 }) {
   const sections = useMemo(() => categories.filter((c) => c.menues.length > 0), [categories]);
   const [active, setActive] = useState(sections[0]?.id ?? "");
@@ -67,7 +76,7 @@ export default function OrderMenu({
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-14 px-5 pb-32 sm:px-8 lg:grid-cols-12">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 pb-32 sm:px-8 lg:grid-cols-12">
       <div className="lg:col-span-7 xl:col-span-8">
         {/* Category bar */}
         <nav
@@ -124,6 +133,9 @@ export default function OrderMenu({
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-end gap-3">
                         <h3 className="text-xl font-semibold leading-tight sm:text-2xl">{item.title}</h3>
+                        {dealBadges[item.id] && (
+                          <span className="mb-1 shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">{dealBadges[item.id]}</span>
+                        )}
                         <span className="menu-leader mb-1.5 h-1 min-w-6 flex-1" aria-hidden />
                         <span className="font-display text-xl font-semibold tabular-nums sm:text-2xl">{price(item.price)}</span>
                       </div>
@@ -152,7 +164,7 @@ export default function OrderMenu({
 
       <aside id="checkout" aria-label="Your order" className="scroll-mt-24 lg:col-span-5 xl:col-span-4">
         <div className="lg:sticky lg:top-28">
-          <Checkout business={business} base={base} tables={tables} presetTable={presetTable} />
+          <Checkout business={business} base={base} tables={tables} presetTable={presetTable} dealsOn={dealsOn} club={club} dineIn={dineIn} />
         </div>
       </aside>
 

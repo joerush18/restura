@@ -7,8 +7,11 @@ import { trackOrder, type TrackedOrder } from "@restura/actions/track/action";
 import { orderCode, trackStep } from "@restura/lib/orders/kitchen";
 import { fieldLabel, inkButton, underlineField } from "./styles";
 import { getRecentOrders, rememberOrder, trackUrl, type RecentOrder } from "./recentOrders";
+import Busy from "@restura/components/custom/Busy";
+import { useCart } from "@restura/components/restaurant/CartProvider";
 
 const REFRESH_MS = 15_000;
+const PAYING_REFRESH_MS = 3_000;
 const STEPS = ["Received", "Accepted", "Cooking", "Ready", "Done"];
 const money = (n: number) => `$${n.toFixed(2)}`;
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -16,6 +19,8 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "nume
 function headline(o: TrackedOrder): { title: string; detail: string } {
   const where = o.orderType === "DINE_IN" ? (o.tableName ? `to ${o.tableName}` : "to your table") : "";
   switch (o.status) {
+    case "AWAITING_PAYMENT":
+      return { title: "Confirming your payment…", detail: "This takes a few seconds. Keep this page open." };
     case "PENDING":
       return { title: "Sent to the restaurant.", detail: "Waiting for them to accept it, usually a minute or two." };
     case "CONFIRMED":
@@ -61,11 +66,16 @@ export default function OrderTracker({
   business,
   base,
   initialCode,
+  afterPayment = false,
 }: {
   business: { id: string; phone: string | null };
   base: string;
   initialCode: string | null;
+  /** Arrived back from Stripe's payment page. */
+  afterPayment?: boolean;
 }) {
+  const { clearCart } = useCart();
+  const [cleared, setCleared] = useState(false);
   const [input, setInput] = useState(initialCode ?? "");
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "missing">("idle");
@@ -100,11 +110,32 @@ export default function OrderTracker({
 
   // Refresh while the order is still moving and the tab is visible.
   const live = order && order.status !== "DELIVERED" && order.status !== "CANCELLED";
+  const confirming = order?.status === "AWAITING_PAYMENT";
   useEffect(() => {
     if (!live || !order) return;
-    const id = setInterval(() => document.visibilityState === "visible" && look(order.code, true), REFRESH_MS);
+    const id = setInterval(() => document.visibilityState === "visible" && look(order.code, true), confirming ? PAYING_REFRESH_MS : REFRESH_MS);
     return () => clearInterval(id);
-  }, [live, order, look]);
+  }, [live, confirming, order, look]);
+
+  // Paid: the order is real now, so empty the cart (once). An unpaid return keeps it.
+  useEffect(() => {
+    if (afterPayment && !cleared && order && order.status !== "AWAITING_PAYMENT") {
+      clearCart();
+      setCleared(true);
+    }
+  }, [afterPayment, cleared, order, clearCart]);
+
+  // While confirming, a quiet lookup that finds nothing means Stripe said no and the order was dropped.
+  useEffect(() => {
+    if (!confirming || !order) return;
+    const id = setInterval(async () => {
+      if (!(await trackOrder(business.id, order.code).catch(() => order))) {
+        setOrder(null);
+        setState("missing");
+      }
+    }, PAYING_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [confirming, order, business.id]);
 
   const step = order ? trackStep(order.status) : 0;
   const h = order && headline(order);
@@ -135,12 +166,14 @@ export default function OrderTracker({
             />
           </label>
           <p id="track-help" className={cn("mt-2 text-sm", state === "missing" ? "text-destructive" : "text-muted-foreground")}>
-            {state === "missing"
+            {state === "missing" && afterPayment
+              ? "Payment didn't go through, so the order wasn't placed. Nothing was charged."
+              : state === "missing"
               ? "We couldn't find that order. Check the code on your confirmation."
               : "It's on your order confirmation. Pasting the whole link works too."}
           </p>
           <button type="submit" disabled={state === "loading"} className={cn(inkButton, "mt-5 w-full")}>
-            {state === "loading" ? "Looking…" : "Track order"}
+            {state === "loading" ? <Busy>Looking…</Busy> : "Track order"}
           </button>
         </form>
 
@@ -230,15 +263,26 @@ export default function OrderTracker({
                 {order.items.map((i) => (
                   <li key={i.id} className="flex gap-3 text-lg">
                     <span className="w-8 shrink-0 tabular-nums text-night-muted">{i.quantity}×</span>
-                    <span>{i.title}</span>
+                    <span>
+                      {i.title}
+                      {i.detail && <span className="block text-sm text-night-muted">{i.detail}</span>}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex items-end gap-3">
+              {order.discount > 0 && (
+                <p className="mt-6 flex items-end gap-3 text-sm text-night-accent">
+                  <span>Discount{order.discountLabel ? ` (${order.discountLabel})` : ""}</span>
+                  <span className="mb-1 h-px flex-1 border-b border-dotted border-night-foreground/25" aria-hidden />
+                  <span className="tabular-nums">−{money(order.discount)}</span>
+                </p>
+              )}
+              <div className={order.discount > 0 ? "mt-2 flex items-end gap-3" : "mt-6 flex items-end gap-3"}>
                 <span className="font-display text-2xl">Total</span>
                 <span className="mb-2 h-px flex-1 border-b border-dotted border-night-foreground/25" aria-hidden />
                 <span className="font-display text-4xl font-semibold tabular-nums">{money(order.total)}</span>
               </div>
+              <p className="mt-2 text-right text-sm text-night-muted">{order.payment}</p>
             </div>
           </div>
         )}

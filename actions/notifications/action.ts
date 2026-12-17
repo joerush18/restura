@@ -1,8 +1,10 @@
 "use server";
 
+import { logOrderStatus } from "@restura/services/activity.service";
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { allowed } from "@restura/lib/auth/access";
 import { noteSelect, notificationViews } from "@restura/services/notification.service";
+import { emailForBooking } from "@restura/services/email.service";
 
 export type NotificationFilter = "all" | "unread" | "orders" | "bookings" | "reviews";
 const PAGE = 20;
@@ -20,7 +22,7 @@ const filterWhere = (filter: NotificationFilter) =>
 
 /** Newest first, 20 at a time (pass the last item's createdAt as `before`). Owner only. */
 export async function getNotifications(businessId: string, filter: NotificationFilter = "all", before?: string) {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "orders.view"))) throw new Error("Not allowed");
   const [rows, unread] = await Promise.all([
     prismadb.notification.findMany({
       where: { businessId, ...filterWhere(filter), ...(before ? { createdAt: { lt: new Date(before) } } : {}) },
@@ -35,7 +37,7 @@ export async function getNotifications(businessId: string, filter: NotificationF
 
 /** ids = specific alerts, or "all". */
 export async function markNotificationsRead(businessId: string, ids: string[] | "all") {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "orders.view"))) throw new Error("Not allowed");
   await prismadb.notification.updateMany({
     where: { businessId, readAt: null, ...(ids === "all" ? {} : { id: { in: ids } }) },
     data: { readAt: new Date() },
@@ -43,7 +45,7 @@ export async function markNotificationsRead(businessId: string, ids: string[] | 
 }
 
 export async function deleteNotifications(businessId: string, ids: string[] | "all") {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "orders.view"))) throw new Error("Not allowed");
   await prismadb.notification.deleteMany({ where: { businessId, ...(ids === "all" ? {} : { id: { in: ids } }) } });
 }
 
@@ -53,7 +55,7 @@ export async function deleteNotifications(businessId: string, ids: string[] | "a
  */
 export async function actOnNotification(notificationId: string, action: "accept" | "confirm" | "decline") {
   const note = await prismadb.notification.findUnique({ where: { id: notificationId } });
-  if (!note || !(await isOwner(note.businessId))) throw new Error("Not allowed");
+  if (!note || !(await allowed(note.businessId, "orders.status"))) throw new Error("Not allowed");
 
   let changed = 0;
   if (action === "accept" && note.orderId) {
@@ -63,6 +65,7 @@ export async function actOnNotification(notificationId: string, action: "accept"
         data: { status: "CONFIRMED" },
       })
     ).count;
+    if (changed) await logOrderStatus(note.orderId, "CONFIRMED");
   } else if ((action === "confirm" || action === "decline") && note.bookingId) {
     changed = (
       await prismadb.booking.updateMany({
@@ -70,6 +73,7 @@ export async function actOnNotification(notificationId: string, action: "accept"
         data: { status: action === "confirm" ? "CONFIRMED" : "CANCELLED" },
       })
     ).count;
+    if (changed) await emailForBooking(note.bookingId, action === "confirm" ? "CONFIRMED" : "CANCELLED");
   }
   await prismadb.notification.update({ where: { id: notificationId }, data: { readAt: note.readAt ?? new Date() } });
   return { changed: changed > 0 };

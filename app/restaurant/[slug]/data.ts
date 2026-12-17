@@ -1,3 +1,5 @@
+import { currentMember } from "@restura/services/club.service";
+import { parseGroups } from "@restura/lib/menu/options";
 import { cache } from "react";
 import { getBusinessForPublicPage } from "@restura/services/business.service";
 
@@ -45,6 +47,7 @@ export function storefrontMenu(b: NonNullable<Awaited<ReturnType<typeof getBusin
       image: menu.image || undefined,
       preparationTime: menu.preparationTime ?? undefined,
       isAvailable: menu.isAvailable,
+      options: parseGroups(menu.options),
       categories: [{ id: category.id, title: category.title }],
     })),
   }));
@@ -53,3 +56,6 @@ export function storefrontMenu(b: NonNullable<Awaited<ReturnType<typeof getBusin
   );
   return { categories, allDishes };
 }
+
+/** The signed-in club member for this website (one cookie + lookup per request). */
+export const getMember = cache((businessId: string) => currentMember(businessId));

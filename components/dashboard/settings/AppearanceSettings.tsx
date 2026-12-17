@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Check, ExternalLink } from "lucide-react";
+import { Check, ExternalLink, Sparkles } from "lucide-react";
 import { cn } from "@restura/lib/utils";
 import { useToast } from "@restura/components/ui/use-toast";
 import { useAccent } from "@restura/components/theme/AccentScope";
 import { updateAppearance } from "@restura/actions/appearance/action";
+import Link from "next/link";
+import { usePlan } from "@restura/components/dashboard/plan/PlanProvider";
 import {
   DASHBOARD_ACCENTS,
   STOREFRONT_PALETTES,
@@ -179,6 +181,7 @@ export default function AppearanceSettings({
   initialPalette: StorefrontPalette;
 }) {
   const { toast } = useToast();
+  const plan = usePlan();
   const { accent, setAccent } = useAccent();
   const [palette, setPalette] = useState(initialPalette);
   const savedAccent = useRef(accent);
@@ -210,6 +213,15 @@ export default function AppearanceSettings({
 
   return (
     <div className="space-y-6">
+      {!plan.can("themes") && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-highlight/10 p-4 text-sm text-highlight">
+          <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
+          Themes and colours are part of Pro. Preview them here — saving one needs Pro.
+          <Link href={`/${businessId}/settings/plan`} className="font-semibold underline underline-offset-4">
+            See plans
+          </Link>
+        </p>
+      )}
       <Section
         id="dash-theme"
         title="Dashboard"

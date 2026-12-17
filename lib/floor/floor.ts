@@ -50,7 +50,9 @@ export function tableState(
 ): { state: TableState; since?: Date } {
   const { manual, activeOrder, lastDoneAt, nextBooking } = t;
   if (manual?.status === "OCCUPIED") return { state: "seated", since: manual.since };
-  if (activeOrder) return { state: "seated", since: activeOrder.createdAt };
+  // An unfinished order seats the table, unless staff marked it cleared or ready after that order came
+  // in (guests paid and left before it was marked served): the newest thing staff did wins.
+  if (activeOrder && !(manual && manual.since > activeOrder.createdAt)) return { state: "seated", since: activeOrder.createdAt };
   if (manual?.status === "CLEANING") return { state: "clearing", since: manual.since };
   const recentDone = lastDoneAt && now.getTime() - lastDoneAt.getTime() < CLEARING_WINDOW_MIN * 60_000;
   if (recentDone && !(manual && manual.since > lastDoneAt)) return { state: "clearing", since: lastDoneAt };

@@ -1,5 +1,8 @@
 "use client";
 
+import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
+import { canOpen } from "@restura/lib/team/permissions";
+
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
@@ -7,19 +10,25 @@ import {
   Activity,
   BarChart3,
   Bell,
+  Building2,
   CalendarDays,
   CircleSlash,
+  Clock,
   LayoutDashboard,
+  Mail,
   Palette,
   Plus,
   Receipt,
   Search,
+  BadgePercent,
+  Crown,
+  Sparkles,
   Star,
   Tags,
-  User,
   UtensilsCrossed,
   CheckCircle2,
   ChefHat,
+  Users,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@restura/components/ui/dialog";
 import { CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@restura/components/ui/command";
@@ -35,16 +44,23 @@ import { showErrorToast, showSuccessToast } from "@restura/lib/utils/toast-utils
 const PAGES = [
   { label: "Dashboard", href: "", icon: LayoutDashboard },
   { label: "Analytics", href: "analytics", icon: BarChart3 },
+  { label: "Customers", href: "customers", icon: Users },
+  { label: "Reviews", href: "reviews", icon: Star },
   { label: "Orders", href: "orders", icon: Receipt },
+  { label: "Bookings", href: "bookings", icon: CalendarDays },
   { label: "Kitchen", href: "kitchen", icon: ChefHat },
   { label: "Floor plan", href: "table-status", icon: Activity },
-  { label: "Bookings", href: "bookings", icon: CalendarDays },
-  { label: "Reviews", href: "reviews", icon: Star },
   { label: "Notifications", href: "notifications", icon: Bell },
   { label: "Categories", href: "categories", icon: Tags },
   { label: "Menu", href: "menues", icon: UtensilsCrossed },
-  { label: "Profile", href: "profile", icon: User },
-  { label: "Appearance", href: "settings", icon: Palette },
+  { label: "Restaurant details", href: "settings", icon: Building2 },
+  { label: "Opening hours", href: "settings/hours", icon: Clock },
+  { label: "Alerts & sounds", href: "settings/alerts", icon: Bell },
+  { label: "Emails", href: "settings/emails", icon: Mail },
+  { label: "Deals", href: "deals", icon: BadgePercent },
+  { label: "Club", href: "club", icon: Crown },
+  { label: "Plan", href: "settings/plan", icon: Sparkles },
+  { label: "Appearance", href: "settings/appearance", icon: Palette },
 ];
 const ACTIONS = [
   { label: "New dish", href: "create_menu", icon: Plus },
@@ -78,6 +94,8 @@ function Row({ icon: Icon, title, meta, trailing }: { icon: React.ElementType; t
 export default function CommandSearch({ restaurantId }: { restaurantId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const access = useAccess();
+  const allowedPage = (href: string) => canOpen(access.permissions, access.owner, href);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults>(EMPTY);
   const [pending, setPending] = useState<SearchResults["orders"]>([]);
@@ -97,9 +115,9 @@ export default function CommandSearch({ restaurantId }: { restaurantId: string }
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !access.has("orders.view")) return;
     getPendingOrders(restaurantId).then(setPending).catch(() => setPending([]));
-  }, [open, restaurantId]);
+  }, [open, restaurantId, access]);
 
   // Debounced server search; only the latest request may update the list.
   useEffect(() => {
@@ -138,7 +156,8 @@ export default function CommandSearch({ restaurantId }: { restaurantId: string }
 
   const hasQuery = !!normalizeQuery(query);
   const lower = query.trim().toLowerCase();
-  const pages = hasQuery ? PAGES.filter((p) => p.label.toLowerCase().includes(lower)) : PAGES;
+  const visiblePages = PAGES.filter((p) => allowedPage(p.href));
+  const pages = hasQuery ? visiblePages.filter((p) => p.label.toLowerCase().includes(lower)) : visiblePages;
   const nothing =
     hasQuery && !searching && !pages.length && !Object.values(results).some((list) => list.length);
 
@@ -232,7 +251,7 @@ export default function CommandSearch({ restaurantId }: { restaurantId: string }
                 </CommandGroup>
               )}
 
-              {results.menus.length > 0 && (
+              {results.menus.length > 0 && allowedPage("menues") && (
                 <CommandGroup heading="Dishes">
                   {results.menus.map((m) => (
                     <CommandItem key={m.id} value={`menu-${m.id}`} onSelect={() => go("menues", m.title)}>
@@ -254,7 +273,7 @@ export default function CommandSearch({ restaurantId }: { restaurantId: string }
               )}
 
               {/* The "86 it" shortcut: one keypress hides a dish from online ordering. */}
-              {results.menus.length > 0 && (
+              {results.menus.length > 0 && access.has("menu.availability") && (
                 <CommandGroup heading="Availability">
                   {results.menus.map((m) => (
                     <CommandItem key={m.id} value={`avail-${m.id}`} onSelect={() => toggle(m)}>
@@ -279,7 +298,7 @@ export default function CommandSearch({ restaurantId }: { restaurantId: string }
 
               {!hasQuery && (
                 <CommandGroup heading="Quick actions">
-                  {ACTIONS.map((a) => (
+                  {ACTIONS.filter((a) => allowedPage(a.href)).map((a) => (
                     <CommandItem key={a.label} value={`action-${a.label}`} onSelect={() => go(a.href)}>
                       <Row icon={a.icon} title={a.label} />
                     </CommandItem>

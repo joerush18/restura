@@ -27,6 +27,7 @@ import {
 } from "@restura/actions/notifications/action";
 import type { NotificationView } from "@restura/services/notification.service";
 import NotificationItem, { announceChange, onOtherChange } from "./NotificationItem";
+import Busy from "@restura/components/custom/Busy";
 
 const FILTERS: { value: NotificationFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -197,7 +198,7 @@ export default function NotificationsView({ restaurantId }: { restaurantId: stri
       {!notes ? (
         <Card className="space-y-3 p-4">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+            <Skeleton key={i} className="h-16 w-full rounded-2xl" />
           ))}
         </Card>
       ) : notes.length === 0 ? (
@@ -225,7 +226,7 @@ export default function NotificationsView({ restaurantId }: { restaurantId: stri
           {hasMore && (
             <div className="text-center">
               <Button variant="outline" className="h-10 rounded-full" onClick={more} disabled={loadingMore}>
-                {loadingMore ? "Loading…" : "Load older"}
+                {loadingMore ? <Busy>Loading…</Busy> : "Load older"}
               </Button>
             </div>
           )}

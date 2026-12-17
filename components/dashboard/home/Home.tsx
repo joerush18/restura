@@ -24,6 +24,7 @@ import { getDashboardOrders } from "@restura/actions/live/action";
 import { useLiveFeed } from "@restura/components/dashboard/live/LiveFeedProvider";
 import useBusiness from "@restura/hooks/useBusiness";
 import { IOrder } from "@restura/types";
+import { Skeleton } from "@restura/components/ui/skeleton";
 
 const money = (v: number) =>
   `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -48,7 +49,7 @@ const Home = () => {
     let cancelled = false;
     getDashboardOrders(businessId)
       .then((fetched) => {
-        if (!cancelled) setOrders(fetched as IOrder[]);
+        if (!cancelled) setOrders(fetched as unknown as IOrder[]); // the home view reads a subset of each order
       })
       .catch((error) => console.error("Failed to fetch orders:", error))
       .finally(() => {
@@ -127,15 +128,19 @@ const Home = () => {
               <CardDescription>Monthly revenue, last 6 months</CardDescription>
             </div>
             <div className="text-right">
-              <p className="text-2xl font-bold tabular-nums text-foreground">
-                {money(stats.sixMonthRevenue)}
-              </p>
+              {loading ? (
+                <Skeleton className="ml-auto h-8 w-24" />
+              ) : (
+                <p className="text-2xl font-bold tabular-nums text-foreground">
+                  {money(stats.sixMonthRevenue)}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground">6-month total</p>
             </div>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] w-full">
-              <LChart orders={orders} />
+              {loading ? <Skeleton className="h-full w-full rounded-2xl" /> : <LChart orders={orders} />}
             </div>
           </CardContent>
         </Card>
@@ -146,7 +151,14 @@ const Home = () => {
             <CardDescription>Share of revenue by dish</CardDescription>
           </CardHeader>
           <CardContent className="h-[calc(100%-5.5rem)] min-h-[300px]">
-            <DChart orders={orders} />
+            {loading ? (
+              <div className="flex h-full flex-col items-center justify-center gap-6">
+                <Skeleton className="h-44 w-44" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            ) : (
+              <DChart orders={orders} />
+            )}
           </CardContent>
         </Card>
       </div>
@@ -186,6 +198,28 @@ const Home = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {loading &&
+                  orders.length === 0 &&
+                  ["a", "b", "c", "d", "e", "f"].map((k) => (
+                    <TableRow key={k} aria-hidden>
+                      <TableCell className="pl-6">
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="mt-2 h-3 w-16" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-28" />
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">
+                        <Skeleton className="h-4 w-16" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-6 w-20" />
+                      </TableCell>
+                      <TableCell className="pr-6">
+                        <Skeleton className="ml-auto h-4 w-14" />
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 {orders.slice(0, 6).map((order) => (
                   <TableRow key={order.id}>
                     <TableCell className="pl-6 font-semibold">
@@ -235,10 +269,16 @@ const Home = () => {
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <span className="flex-1 font-medium">{t.label}</span>
-                    <span className="font-semibold tabular-nums">{t.count}</span>
-                    <span className="w-10 text-right tabular-nums text-muted-foreground">
-                      {pct}%
-                    </span>
+                    {loading ? (
+                      <Skeleton className="h-4 w-16" />
+                    ) : (
+                      <>
+                        <span className="font-semibold tabular-nums">{t.count}</span>
+                        <span className="w-10 text-right tabular-nums text-muted-foreground">
+                          {pct}%
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div
                     className="h-2 overflow-hidden rounded-full bg-muted"

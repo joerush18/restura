@@ -5,6 +5,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { VariantProps, cva } from "class-variance-authority";
 import { useIsMobile } from "@restura/hooks/use-mobile";
 import { cn } from "@restura/lib/utils";
+import { SIDEBAR_PX, SIDEBAR_WIDTH_KEY, resizeTo, savedWidth } from "@restura/lib/ui/sidebarWidth";
 import { Button } from "@restura/components/ui/button";
 import { Input } from "@restura/components/ui/input";
 import { Separator } from "@restura/components/ui/separator";
@@ -20,9 +21,8 @@ import { ViewVerticalIcon } from "@radix-ui/react-icons";
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
-const SIDEBAR_WIDTH_ICON = "3rem";
+const SIDEBAR_WIDTH_ICON = "4rem"; // fits the dashboard's 40px icons and logo with padding
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
 type SidebarContext = {
@@ -33,6 +33,8 @@ type SidebarContext = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  width: number;
+  setWidth: (px: number) => void;
 };
 
 const SidebarContext = React.createContext<SidebarContext | null>(null);
@@ -68,6 +70,16 @@ const SidebarProvider = React.forwardRef<
   ) => {
     const isMobile = useIsMobile();
     const [openMobile, setOpenMobile] = React.useState(false);
+
+    // Width the owner dragged the sidebar to, remembered in this browser.
+    const [width, _setWidth] = React.useState(SIDEBAR_PX.default);
+    React.useEffect(() => {
+      _setWidth(savedWidth(localStorage.getItem(SIDEBAR_WIDTH_KEY)));
+    }, []);
+    const setWidth = React.useCallback((px: number) => {
+      _setWidth(px);
+      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(px));
+    }, []);
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
@@ -124,8 +136,10 @@ const SidebarProvider = React.forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        width,
+        setWidth,
       }),
-      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, width, setWidth]
     );
 
     return (
@@ -134,7 +148,7 @@ const SidebarProvider = React.forwardRef<
           <div
             style={
               {
-                "--sidebar-width": SIDEBAR_WIDTH,
+                "--sidebar-width": `${width}px`,
                 "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
                 ...style,
               } as React.CSSProperties
@@ -288,20 +302,65 @@ const SidebarRail = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<"button">
 >(({ className, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, open, setOpen, width, setWidth } = useSidebar();
+  const drag = React.useRef<{ x: number; moved: boolean } | null>(null);
+
+  const follow = (x: number) => {
+    const next = resizeTo(x);
+    if (next.collapse) {
+      if (open) setOpen(false);
+    } else {
+      if (!open) setOpen(true);
+      setWidth(next.width);
+    }
+  };
 
   return (
     <button
       ref={ref}
+      type="button"
       data-sidebar="rail"
-      aria-label="Toggle Sidebar"
-      tabIndex={-1}
-      onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize sidebar"
+      aria-valuemin={SIDEBAR_PX.min}
+      aria-valuemax={SIDEBAR_PX.max}
+      aria-valuenow={open ? width : 0}
+      title="Drag to resize · click to fold"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { x: e.clientX, moved: false };
+        document.body.dataset.sidebarResizing = "true";
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current) return;
+        if (!drag.current.moved && Math.abs(e.clientX - drag.current.x) < 4) return;
+        drag.current.moved = true;
+        follow(e.clientX);
+      }}
+      onPointerUp={() => {
+        const wasDrag = drag.current?.moved;
+        drag.current = null;
+        delete document.body.dataset.sidebarResizing;
+        if (!wasDrag) toggleSidebar(); // a plain click still folds/unfolds
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+        delete document.body.dataset.sidebarResizing;
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          if (!open) return setOpen(true);
+          follow(width + (e.key === "ArrowRight" ? SIDEBAR_PX.step : -SIDEBAR_PX.step));
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSidebar();
+        }
+      }}
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
-        "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",
-        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
+        "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 touch-none transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border focus-visible:outline-none focus-visible:after:bg-sidebar-ring group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
+        "cursor-col-resize",
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full group-data-[collapsible=offcanvas]:hover:bg-sidebar",
         "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
         "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",

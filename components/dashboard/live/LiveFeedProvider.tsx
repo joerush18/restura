@@ -40,9 +40,12 @@ const LiveFeedContext = createContext<LiveFeed | null>(null);
  */
 export default function LiveFeedProvider({
   businessId,
+  enabled = true,
   children,
 }: {
   businessId: string;
+  /** False for staff who can't see orders: nothing is fetched. */
+  enabled?: boolean;
   children: React.ReactNode;
 }) {
   const [ordersVersion, setOrdersVersion] = useState(0);
@@ -67,7 +70,7 @@ export default function LiveFeedProvider({
   }, []);
 
   const tick = useCallback(async () => {
-    if (inFlight.current || !businessId) return;
+    if (inFlight.current || !businessId || !enabled) return;
     inFlight.current = true;
     lastRun.current = Date.now();
     try {
@@ -103,7 +106,7 @@ export default function LiveFeedProvider({
       inFlight.current = false;
       schedule();
     }
-  }, [businessId, schedule]);
+  }, [businessId, enabled, schedule]);
 
   tickRef.current = tick;
 

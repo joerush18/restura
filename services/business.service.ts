@@ -11,6 +11,11 @@ export async function getBusinessByOwner(ownerId: string) {
   return prismadb.business.findFirst({ where: { ownerId } });
 }
 
+/** The restaurant a staff member works at (the one they joined first), or null. */
+export async function getStaffHome(userId: string) {
+  return prismadb.staffMember.findFirst({ where: { userId, status: "ACTIVE" }, orderBy: { joinedAt: "asc" }, select: { businessId: true } });
+}
+
 export async function getBusinessForDashboard(id: string) {
   return prismadb.business.findFirst({
     where: { id },
@@ -41,7 +46,9 @@ export async function getBusinessForPublicPage(id: string) {
 }
 
 export async function createBusiness(data: IRegisterValue, ownerId: string) {
-  return prismadb.business.create({ data: { ...data, ownerId } });
+  // New restaurants start with a 14-day Pro trial.
+  const planUntil = new Date(Date.now() + 14 * 86_400_000);
+  return prismadb.business.create({ data: { ...data, ownerId, plan: "PRO", planUntil } });
 }
 
 export async function updateBusiness(id: string, data: IProfileValue) {

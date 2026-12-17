@@ -8,6 +8,7 @@ export async function createMenu(data: IMenuValue) {
     // @ts-ignore
     data: {
       ...rest,
+      image: rest.image || null, // no photo is null, never "" (an empty link renders as a blank image)
       categories: {
         connect: categories?.map((id) => ({ id })),
       },
@@ -22,6 +23,7 @@ export async function updateMenu(id: string, data: IMenuValue) {
     // @ts-ignore
     data: {
       ...rest,
+      ...("image" in rest && { image: rest.image || null }),
       categories: {
         connect: categories?.map((catId) => ({ id: catId })),
       },

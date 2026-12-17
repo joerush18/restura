@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { requireAccess } from "@restura/lib/auth/access";
 import { getBusinessById } from "@restura/services/business.service";
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
@@ -16,6 +17,7 @@ interface MessagesPageProps {
 }
 
 const MessagesPage = async ({ params }: MessagesPageProps) => {
+  await requireAccess(params.restaurantId, "orders.view");
   const { userId } = auth();
 
   if (!userId) {

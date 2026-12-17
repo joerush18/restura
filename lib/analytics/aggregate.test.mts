@@ -1,7 +1,10 @@
 // Run: node --test lib/analytics/aggregate.test.mts  (Node 22.6+ strips TS types)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aggregate, periodRange, type OrderRow } from "./aggregate.ts";
+import { aggregate, periodRange } from "./aggregate.ts";
+
+// Derived here: the lint rule misreads a type-only import in .mts tests as unused.
+type OrderRow = Parameters<typeof aggregate>[0]["current"][number];
 
 const NOW = new Date("2026-12-15T12:00:00Z");
 const order = (o: Partial<OrderRow> = {}): OrderRow => ({

@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { allowed } from "@restura/lib/auth/access";
 import { byName } from "@restura/services/booking.service";
 import PrintButton from "./PrintButton";
 
@@ -10,7 +10,7 @@ export const metadata = { title: "Table QR codes", robots: { index: false } };
 
 /** One card per table: scan to order with that table already picked. Owner only. */
 export default async function TableQrSheet({ params }: { params: { restaurantId: string } }) {
-  if (!(await isOwner(params.restaurantId))) notFound();
+  if (!(await allowed(params.restaurantId, "floor.layout"))) notFound();
   const business = await prismadb.business.findUnique({ where: { id: params.restaurantId }, select: { id: true, name: true } });
   if (!business) notFound();
   const tables = (await prismadb.table.findMany({ where: { businessId: business.id, isActive: true }, select: { id: true, name: true } })).sort(byName);

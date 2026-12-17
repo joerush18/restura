@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@restura/lib/utils";
 import { useCart } from "@restura/components/restaurant/CartProvider";
 import Link from "next/link";
-import { Check, Copy } from "lucide-react";
+import { ArrowRight, BadgePercent, Check, Copy, Gift, X } from "lucide-react";
+import { codeKey } from "./club/api";
+import { useQuote } from "./useQuote";
 import { orderCode } from "@restura/lib/orders/kitchen";
 import { fieldLabel, inkButton, underlineField } from "./styles";
 import { rememberOrder, trackUrl } from "./recentOrders";
+import Busy from "@restura/components/custom/Busy";
+import { DELIVERY_FEE } from "@restura/lib/orders/price";
 
 type OrderType = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
 
@@ -18,8 +22,10 @@ const TYPES: { value: OrderType; label: string }[] = [
   { value: "DELIVERY", label: "Delivery" },
 ];
 
-const DELIVERY_FEE = 10; // same flat fee the old checkout charged
 const money = (n: number) => `$${n.toFixed(2)}`;
+
+/** The restaurant's club at checkout: a join link, or the signed-in member and their unused rewards. */
+export type ClubCheckout = { joinUrl: string; member: { email: string; name: string | null } | null; rewards: { code: string; text: string }[] };
 
 /** The order as a paper receipt: line items, how you want it, who you are, total. */
 export default function Checkout({
@@ -27,32 +33,73 @@ export default function Checkout({
   base,
   tables,
   presetTable,
+  dealsOn = false,
+  club = null,
+  dineIn = true,
 }: {
-  business: { id: string; name: string | null; acceptingOrders: boolean };
+  club?: ClubCheckout | null;
+  /** Offer "Dine in": only from a table's QR code. */
+  dineIn?: boolean;
+  /** stripeReady: can pay online now. Pickup and delivery always do; table guests may pay at the counter. */
+  business: { id: string; name: string | null; acceptingOrders: boolean; stripeReady: boolean; payments: boolean };
+  /** The restaurant can run deals (Pro): ask the server for the price with the best deal. */
+  dealsOn?: boolean;
   base: string;
   tables: { id: string; name: string }[];
   presetTable: string | null;
 }) {
   const { cart, updateQuantity, clearCart, getTotal } = useCart();
-  const [type, setType] = useState<OrderType>("DINE_IN");
+  // A table QR link means they're sitting down; otherwise most online orders are pickups.
+  const [type, setType] = useState<OrderType>(presetTable && dineIn ? "DINE_IN" : "TAKEAWAY");
+  const types = dineIn ? TYPES : TYPES.filter((t) => t.value !== "DINE_IN");
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", notes: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [tableId, setTableId] = useState(presetTable ?? "");
   const [copied, setCopied] = useState(false);
   const [placed, setPlaced] = useState<{ number: string | null; total: number } | null>(null);
+  const [paying, setPaying] = useState(false);
+
+  const [code, setCode] = useState("");
+  const [codeDraft, setCodeDraft] = useState("");
+  const [codeOpen, setCodeOpen] = useState(false);
+  const { quote } = useQuote({ businessId: business.id, orderType: type, cart, code, email: form.email, phone: form.phone, enabled: dealsOn });
 
   const subtotal = getTotal();
   const fee = type === "DELIVERY" ? DELIVERY_FEE : 0;
-  const total = subtotal + fee;
+  // The server's numbers once they arrive; the basket's own until then.
+  const discount = quote?.discount ?? 0;
+  const total = quote ? quote.total : subtotal + fee;
   const empty = cart.length === 0;
+  // Signed-in members get their details filled in; "Use now" on the club page hands over a code.
+  useEffect(() => {
+    if (club?.member) setForm((f) => ({ ...f, name: f.name || club.member!.name || "", email: f.email || club.member!.email }));
+    try {
+      const handed = sessionStorage.getItem(codeKey(business.id));
+      if (handed && dealsOn) {
+        setCode(handed);
+        setCodeDraft(handed);
+        sessionStorage.removeItem(codeKey(business.id));
+      }
+    } catch {
+      /* storage blocked */
+    }
+  }, [club?.member, business.id, dealsOn]);
+
+  const applyCode = () => {
+    setCode(codeDraft.trim());
+    if (!codeDraft.trim()) setCodeOpen(false);
+  };
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [k]: e.target.value });
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (empty) return;
+    // Which button was pressed: table guests can choose "Pay at the counter".
+    const payAtCounter = type === "DINE_IN" && (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "counter";
+    setPaying(!payAtCounter && total > 0);
     setStatus("sending");
     setError(null);
     try {
@@ -68,14 +115,24 @@ export default function Checkout({
           deliveryAddress: type === "DELIVERY" ? form.address : "",
           deliveryInstructions: form.notes,
           tableId: type === "DINE_IN" ? tableId || null : null,
-          items: cart.map((i) => ({ menuId: i.id, quantity: i.quantity, price: i.price })),
+          code: code || null,
+          payAtCounter,
+          items: cart.map((i) => ({ menuId: i.menuId, quantity: i.quantity, options: i.options, note: i.note })),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "We couldn't place that order.");
-      const code = data.order?.orderNumber ? orderCode(String(data.order.orderNumber)) : null;
-      if (code) rememberOrder(business.id, code);
-      setPlaced({ number: code, total });
+      const track = data.order?.orderNumber ? orderCode(String(data.order.orderNumber)) : null;
+      if (track) rememberOrder(business.id, track);
+      // Paying now: off to Stripe. The cart stays until the tracker sees the payment.
+      if (typeof data.checkoutUrl === "string") {
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+      setPlaced({ number: track, total: typeof data.order?.total === "number" ? data.order.total : total });
+      setCode("");
+      setCodeDraft("");
+      setCodeOpen(false);
       setStatus("done");
       clearCart();
     } catch (err) {
@@ -150,7 +207,7 @@ export default function Checkout({
                   <button
                     type="button"
                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    aria-label={`Remove one ${item.name}`}
+                    aria-label={`Remove one ${item.name}${item.optionLabel ? `, ${item.optionLabel}` : ""}`}
                     className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden />
@@ -159,13 +216,16 @@ export default function Checkout({
                   <button
                     type="button"
                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    aria-label={`Add one more ${item.name}`}
+                    aria-label={`Add one more ${item.name}${item.optionLabel ? `, ${item.optionLabel}` : ""}`}
                     className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden />
                   </button>
                 </div>
-                <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{item.name}</span>
+                  {item.optionLabel && <span className="block text-xs text-muted-foreground">{item.optionLabel}</span>}
+                </span>
                 <span className="font-display text-lg tabular-nums">{money(item.price * item.quantity)}</span>
               </li>
             ))}
@@ -178,8 +238,8 @@ export default function Checkout({
         <p className={fieldLabel} id="order-type">
           How would you like it?
         </p>
-        <div role="group" aria-labelledby="order-type" className="mt-3 grid grid-cols-3 rounded-full border border-foreground/15 p-1">
-          {TYPES.map((t) => (
+        <div role="group" aria-labelledby="order-type" className={cn("mt-3 grid rounded-full border border-foreground/15 p-1", types.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+          {types.map((t) => (
             <button
               key={t.value}
               type="button"
@@ -212,16 +272,13 @@ export default function Checkout({
           </div>
           {type === "DINE_IN" && tables.length > 0 && (
             <label className="block">
-              <span className={fieldLabel}>Your table</span>
+              <span className={fieldLabel}>Your table (optional)</span>
               <select
-                required
                 value={tableId}
                 onChange={(e) => setTableId(e.target.value)}
                 className={cn(underlineField, "cursor-pointer", !tableId && "text-foreground/40")}
               >
-                <option value="" disabled>
-                  Choose your table
-                </option>
+                <option value="">Not sure — staff will seat me</option>
                 {tables.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -250,8 +307,111 @@ export default function Checkout({
         </div>
       </div>
 
+      {/* the club: join link, or the member's rewards */}
+      {club && !club.member && (
+        <Link href={club.joinUrl} className="group flex items-center gap-3 border-t border-foreground/10 px-7 py-5 text-sm transition-colors hover:bg-foreground/[0.03] sm:px-8">
+          <Gift className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="font-semibold">Join {business.name || "our"}&apos;s club</span>
+            <span className="text-muted-foreground"> · member deals and rewards. Optional.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      )}
+      {dealsOn && !empty && club?.member && club.rewards.length > 0 && !code && (
+        <div className="border-t border-foreground/10 px-7 py-5 sm:px-8">
+          <p className={fieldLabel}>Your rewards</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {club.rewards.map((r) => (
+              <button
+                key={r.code}
+                type="button"
+                onClick={() => {
+                  setCode(r.code);
+                  setCodeDraft(r.code);
+                }}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <Gift className="h-4 w-4" aria-hidden />
+                Use <span className="first-letter:lowercase">{r.text}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* deal code */}
+      {dealsOn && !empty && (
+        <div className="border-t border-foreground/10 px-7 py-5 sm:px-8">
+          {code && quote?.codeStatus === "applied" ? (
+            <p className="flex items-center gap-2 text-sm">
+              <BadgePercent className="h-4 w-4 text-primary" aria-hidden />
+              <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold tracking-wider text-primary">{code.toUpperCase()}</span>
+              <span className="text-muted-foreground">applied</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setCode("");
+                  setCodeDraft("");
+                }}
+                aria-label="Remove code"
+                className="ml-auto flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            </p>
+          ) : codeOpen ? (
+            <div className="flex items-end gap-3">
+              <label className="min-w-0 flex-1">
+                <span className={fieldLabel}>Deal code</span>
+                <input
+                  value={codeDraft}
+                  onChange={(e) => setCodeDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      applyCode();
+                    }
+                  }}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  maxLength={20}
+                  className={cn(underlineField, "font-mono uppercase tracking-wider")}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={applyCode}
+                className="h-10 rounded-full border border-foreground/15 px-5 text-sm font-semibold transition-colors hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Apply
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setCodeOpen(true)} className="text-sm font-semibold underline underline-offset-4 hover:text-primary">
+              Have a deal code?
+            </button>
+          )}
+          {code && quote && quote.codeStatus !== "applied" && quote.codeMessage && (
+            <p role="status" className={cn("mt-2 text-sm", quote.codeStatus === "invalid" ? "text-destructive" : "text-muted-foreground")}>
+              {quote.codeMessage}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* totals */}
       <div className="rounded-b-[2rem] bg-night p-7 text-night-foreground sm:p-8">
+        {!!quote?.nudges.length && (
+          <ul className="mb-4 space-y-1 text-sm text-night-accent" aria-live="polite">
+            {quote.nudges.map((n) => (
+              <li key={n} className="flex items-center gap-2">
+                <BadgePercent className="h-4 w-4 shrink-0" aria-hidden />
+                {n}
+              </li>
+            ))}
+          </ul>
+        )}
         <dl className="space-y-2 text-sm">
           <div className="flex items-end gap-3">
             <dt className="text-night-muted">Subtotal</dt>
@@ -265,27 +425,73 @@ export default function Checkout({
               <dd className="tabular-nums">{money(fee)}</dd>
             </div>
           )}
+          {discount > 0 && (
+            <div className="flex items-end gap-3 text-night-accent">
+              <dt>Discount{quote?.label ? ` (${quote.label})` : ""}</dt>
+              <span className="mb-1 h-px flex-1 border-b border-dotted border-night-foreground/25" aria-hidden />
+              <dd className="tabular-nums">−{money(discount)}</dd>
+            </div>
+          )}
           <div className="flex items-end gap-3 pt-3">
             <dt className="font-display text-2xl">Total</dt>
             <span className="mb-2 h-px flex-1 border-b border-dotted border-night-foreground/25" aria-hidden />
             <dd className="font-display text-4xl font-semibold tabular-nums">{money(total)}</dd>
           </div>
         </dl>
-        <button
-          type="submit"
-          disabled={empty || status === "sending" || !business.acceptingOrders}
-          className="mt-6 h-14 w-full rounded-full bg-night-accent text-sm font-semibold text-night transition-colors hover:bg-night-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-accent focus-visible:ring-offset-2 focus-visible:ring-offset-night disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {!business.acceptingOrders
-            ? "Not taking orders right now"
-            : status === "sending"
-              ? "Placing order…"
-              : empty
-                ? "Add a dish to order"
-                : `Place order · ${money(total)}`}
-        </button>
+        {/* Payments switched off: one button, the guest pays in person. */}
+        {!business.payments && (
+          <button
+            type="submit"
+            value="counter"
+            disabled={empty || status === "sending" || !business.acceptingOrders}
+            className="mt-6 h-14 w-full rounded-full bg-night-accent text-sm font-semibold text-night transition-colors hover:bg-night-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-accent focus-visible:ring-offset-2 focus-visible:ring-offset-night disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {!business.acceptingOrders
+              ? "Not taking orders right now"
+              : status === "sending"
+                ? <Busy>Placing order…</Busy>
+                : empty
+                  ? "Add a dish to order"
+                  : `Place order · ${money(total)}`}
+          </button>
+        )}
+        {/* Pickup and delivery are paid now; table guests choose. A fully discounted order has nothing to pay. */}
+        {business.payments && (type !== "DINE_IN" || business.stripeReady) && (
+          <button
+            type="submit"
+            value="now"
+            disabled={empty || status === "sending" || !business.acceptingOrders}
+            className="mt-6 h-14 w-full rounded-full bg-night-accent text-sm font-semibold text-night transition-colors hover:bg-night-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-accent focus-visible:ring-offset-2 focus-visible:ring-offset-night disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {!business.acceptingOrders
+              ? "Not taking orders right now"
+              : status === "sending" && (paying || type !== "DINE_IN")
+                ? <Busy>{total > 0 ? "Opening payment…" : "Placing order…"}</Busy>
+                : empty
+                  ? "Add a dish to order"
+                  : total > 0
+                    ? `${type === "DINE_IN" ? "Pay now" : "Pay"} · ${money(total)}`
+                    : "Place order"}
+          </button>
+        )}
+        {business.payments && type === "DINE_IN" && total > 0 && (
+          <button
+            type="submit"
+            value="counter"
+            disabled={empty || status === "sending" || !business.acceptingOrders}
+            className={cn(
+              "h-14 w-full rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-accent focus-visible:ring-offset-2 focus-visible:ring-offset-night disabled:cursor-not-allowed disabled:opacity-50",
+              business.stripeReady ? "mt-3 border border-night-foreground/30 text-night-foreground hover:bg-night-foreground/10" : "mt-6 bg-night-accent text-night hover:bg-night-foreground",
+            )}
+          >
+            {status === "sending" && !paying ? <Busy>Placing order…</Busy> : "Pay at the counter"}
+          </button>
+        )}
+        {business.payments && type !== "DINE_IN" && business.acceptingOrders && !empty && total > 0 && (
+          <p className="mt-3 text-center text-xs text-night-muted">Secure payment by Stripe: card, Apple Pay, Google Pay and more.</p>
+        )}
         {!business.acceptingOrders && (
-          <p className="mt-4 text-sm text-night-muted">The kitchen has paused online orders for now. Please check back soon.</p>
+          <p className="mt-4 text-sm text-night-muted">Online ordering isn&apos;t open right now. Please check back soon.</p>
         )}
         {error && (
           <p role="alert" className="mt-4 text-sm text-night-accent">

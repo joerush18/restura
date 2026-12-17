@@ -14,7 +14,9 @@ import { useRouter } from "nextjs-toploader/app";
 import { createSlug } from "@restura/lib/utils/slugify";
 import { useToast } from "@restura/components/ui/use-toast";
 import CustomImageSelector from "@restura/components/custom/CustomImageSelector";
-import { createMenu, updateMenu } from "@restura/actions/menu/action";
+import { createMenu, saveMenuOptions, updateMenu } from "@restura/actions/menu/action";
+import MenuOptionsEditor, { toDraft, type DraftGroup } from "@restura/components/dashboard/menu/MenuOptionsEditor";
+import { cleanGroups } from "@restura/lib/menu/options";
 import { ToastAction } from "@restura/components/ui/toast";
 import { IMenuValue } from "@restura/lib/schema/MenuSchema";
 import { ICategory, IMenu } from "@restura/types";
@@ -23,11 +25,15 @@ import { Card } from "@restura/components/ui/card";
 const CreateMenuForm = ({
   categories,
   menu,
+  copySources = [],
 }: {
   categories: ICategory[];
   menu?: IMenu | null;
+  copySources?: { id: string; title: string; options: unknown }[];
 }) => {
   const [loading, setLoading] = useState(false);
+  const [groups, setGroups] = useState<DraftGroup[]>(() => toDraft(menu?.options));
+  const [optionsDirty, setOptionsDirty] = useState(false);
   const { form } = useMenu(menu ?? undefined);
   const { user } = useUser();
 
@@ -50,6 +56,13 @@ const CreateMenuForm = ({
       setLoading(false);
       return;
     }
+    // Check options first so a bad option never leaves a half-saved dish.
+    const cleaned = cleanGroups(groups.map((g) => ({ ...g, max: Math.min(g.max, g.choices.length) })));
+    if ("error" in cleaned) {
+      toast({ variant: "destructive", title: "Check the options", description: cleaned.error });
+      setLoading(false);
+      return;
+    }
     const _menu: IMenuValue = {
       ...data,
       businessId: businesId,
@@ -60,6 +73,10 @@ const CreateMenuForm = ({
       const response = id
         ? await updateMenu(id, _menu)
         : await createMenu(_menu);
+      if (response && (optionsDirty || (!id && cleaned.groups.length))) {
+        const saved = await saveMenuOptions(response.id, cleaned.groups);
+        if (!saved.ok) throw new Error(saved.message);
+      }
       if (response) {
         toast({
           variant: "default",
@@ -68,7 +85,7 @@ const CreateMenuForm = ({
         });
         form.reset();
         router.refresh();
-        router.back();
+        router.push(`/${businesId}/menues`);
       }
     } catch (error) {
       toast({
@@ -85,7 +102,7 @@ const CreateMenuForm = ({
   return (
     <Card className="p-4 mt-2">
       <Form {...form}>
-        <form onSubmit={action} className="w-full space-y-2 " noValidate>
+        <form onSubmit={action} className="w-full space-y-4" noValidate>
           <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-4">
             <div className="w-full space-y-4 ">
               <TextInput
@@ -106,11 +123,6 @@ const CreateMenuForm = ({
                 name="price"
                 label="Price ($)"
               />
-              <SubmitButton
-                label={id ? "Update Menu" : "Create Menu"}
-                loading={loading}
-                disabled={loading || !form.formState.isDirty}
-              />
             </div>
             <div className="w-full space-y-4">
               {/* Categories Selector */}
@@ -129,6 +141,21 @@ const CreateMenuForm = ({
                 label="Menu Image"
               />
             </div>
+          </div>
+          <MenuOptionsEditor
+            groups={groups}
+            copySources={copySources}
+            onChange={(next) => {
+              setGroups(next);
+              setOptionsDirty(true);
+            }}
+          />
+          <div className="pt-2">
+            <SubmitButton
+              label={id ? "Update Menu" : "Create Menu"}
+              loading={loading}
+              disabled={loading || (!form.formState.isDirty && !optionsDirty)}
+            />
           </div>
         </form>
       </Form>

@@ -1,6 +1,7 @@
 import prismadb from "@restura/lib/prismadb";
 import { BookingStatus } from "@prisma/client";
 import { notifyBooking } from "@restura/services/notification.service";
+import { emailForBooking } from "@restura/services/email.service";
 import { bookingStart, NO_SHOW_AFTER_MIN, pickTable, toMin } from "@restura/lib/floor/floor";
 
 /** Real UTC offsets run from UTC−12 to UTC+14; anything else is a bad input. */
@@ -69,6 +70,7 @@ export async function createBooking(data: CreateBookingData) {
     },
   });
   await notifyBooking(booking);
+  await emailForBooking(booking.id, "created");
   return booking;
 }
 
@@ -88,11 +90,14 @@ export async function getBookingsByBusiness(
   return prismadb.booking.findMany({
     where: { businessId, ...dateFilter },
     orderBy: { createdAt: "desc" },
+    include: { table: { select: { name: true } } },
   });
 }
 
 export async function updateBookingStatus(id: string, status: BookingStatus) {
-  return prismadb.booking.update({ where: { id }, data: { status } });
+  const booking = await prismadb.booking.update({ where: { id }, data: { status } });
+  await emailForBooking(id, status);
+  return booking;
 }
 
 /** The dashboard's local calendar day, stored like booking dates (UTC midnight). */

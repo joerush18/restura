@@ -102,7 +102,7 @@ const BookingsPage = () => {
                 {todayBookings.length}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               Real-time data
             </p>
           </div>
@@ -123,7 +123,7 @@ const BookingsPage = () => {
                 {confirmedBookings.length}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               {completionRate}% confirmation rate
             </p>
           </div>
@@ -144,7 +144,7 @@ const BookingsPage = () => {
                 {pendingBookings.length}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>
               Requires attention
             </p>
           </div>
@@ -165,7 +165,7 @@ const BookingsPage = () => {
                 {totalGuests}
               </p>
             )}
-            <p className="text-xs text-muted-foreground mt-1">All time</p>
+            <p className={`mt-1 text-xs text-muted-foreground ${loading ? "invisible" : ""}`}>All time</p>
           </div>
         </Card>
       </div>

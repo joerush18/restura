@@ -1,9 +1,14 @@
 "use server";
 
+import { countActivity, listActivity, logTable } from "@restura/services/activity.service";
 import prismadb from "@restura/lib/prismadb";
-import { isOwner } from "@restura/lib/auth/owner";
+import { openBillForTable } from "@restura/services/bill.service";
+import { allowed } from "@restura/lib/auth/access";
+import { SHOWN } from "@restura/lib/orders/shown";
+import { requireFeature } from "@restura/lib/plans/server";
 import { bookingStart, NO_SHOW_AFTER_MIN, tableState, toMin, type TableState } from "@restura/lib/floor/floor";
 import { applyBookingRules, clampTz, byName, findTableFor, HOLDS_TABLE, localDay } from "@restura/services/booking.service";
+import { emailForBooking } from "@restura/services/email.service";
 
 export type FloorBooking = {
   id: string;
@@ -34,13 +39,15 @@ export type FloorTable = {
 
 async function guardTable(tableId: string) {
   const table = await prismadb.table.findUnique({ where: { id: tableId }, select: { id: true, businessId: true } });
-  if (!table || !(await isOwner(table.businessId))) throw new Error("Not allowed");
+  if (!table || !(await allowed(table.businessId, "floor.seat"))) throw new Error("Not allowed");
+  await requireFeature(table.businessId, "floor");
   return table;
 }
 
 /** Everything the floor plan and timeline show, for the dashboard's "today". Owner only. */
 export async function getFloor(businessId: string, tzOffsetMin: number) {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "floor.view"))) throw new Error("Not allowed");
+  await requireFeature(businessId, "floor");
   tzOffsetMin = clampTz(tzOffsetMin);
   await applyBookingRules(businessId, tzOffsetMin);
   const now = new Date();
@@ -120,6 +127,7 @@ export async function seatWalkIn(tableId: string, guests: number, name?: string)
   const t = await guardTable(tableId);
   const n = Math.max(1, Math.min(99, Math.round(Number(guests) || 1)));
   await setTable(t.id, { status: "OCCUPIED", numberOfGuests: n, customerName: name?.trim().slice(0, 80) || null });
+  await logTable(t.id, "Walk-in seated", "table", `${n} ${n === 1 ? "guest" : "guests"}${name?.trim() ? ` · ${name.trim().slice(0, 40)}` : ""}`);
 }
 
 /** Seat a booking at a table (its own, or another one if staff choose). */
@@ -129,24 +137,39 @@ export async function seatBooking(bookingId: string, tableId: string) {
   if (!b) throw new Error("Not allowed");
   await prismadb.booking.update({ where: { id: b.id }, data: { status: "SEATED", tableId: t.id } });
   await setTable(t.id, { status: "OCCUPIED", numberOfGuests: b.numberOfGuests, customerName: b.customerName });
+  await logTable(t.id, "Booking seated", "table", `${b.customerName} · ${b.numberOfGuests} ${b.numberOfGuests === 1 ? "guest" : "guests"}`);
 }
 
-/** Guests have gone: table needs clearing, and its seated booking is complete. */
-export async function guestsLeft(tableId: string) {
+/**
+ * Guests have gone: table needs clearing, and its seated booking is complete.
+ * An unpaid bill stops it (unless staff choose "Leave anyway"): the bill stays open.
+ */
+export async function guestsLeft(tableId: string, force = false): Promise<{ unpaid: true } | void> {
   const t = await guardTable(tableId);
-  await prismadb.booking.updateMany({ where: { tableId: t.id, status: "SEATED" }, data: { status: "COMPLETED" } });
+  if (!force) {
+    const bill = await openBillForTable(t.id);
+    if (bill && bill.total > 0) return { unpaid: true };
+  }
+  const seated = await prismadb.booking.findMany({ where: { tableId: t.id, status: "SEATED" }, select: { id: true } });
+  await prismadb.booking.updateMany({ where: { id: { in: seated.map((b) => b.id) }, status: "SEATED" }, data: { status: "COMPLETED" } });
   await setTable(t.id, { status: "CLEANING" });
+  const stillOpen = force ? await openBillForTable(t.id) : null;
+  if (stillOpen && stillOpen.total > 0) await logTable(t.id, "Left without paying", "table", `$${stillOpen.total.toFixed(2)} still open on the bill`);
+  else await logTable(t.id, "Guests left", "table", "Needs clearing");
+  for (const b of seated) await emailForBooking(b.id, "COMPLETED");
 }
 
 export async function tableReady(tableId: string) {
   const t = await guardTable(tableId);
   await setTable(t.id, { status: "AVAILABLE" });
+  await logTable(t.id, "Ready for guests");
 }
 
 /** Move a booking to another table (or null = unassigned). Refuses a clash or a table too small. */
 export async function moveBooking(bookingId: string, tableId: string | null) {
   const b = await prismadb.booking.findUnique({ where: { id: bookingId } });
-  if (!b || !(await isOwner(b.businessId))) throw new Error("Not allowed");
+  if (!b || !(await allowed(b.businessId, "floor.seat"))) throw new Error("Not allowed");
+  await requireFeature(b.businessId, "floor");
   if (tableId) {
     const table = await prismadb.table.findFirst({ where: { id: tableId, businessId: b.businessId }, select: { capacity: true } });
     if (!table) throw new Error("Not allowed");
@@ -169,14 +192,16 @@ export async function moveBooking(bookingId: string, tableId: string | null) {
 /** Put unassigned bookings on the best free table, if one fits. */
 export async function autoAssign(bookingId: string) {
   const b = await prismadb.booking.findUnique({ where: { id: bookingId } });
-  if (!b || !(await isOwner(b.businessId))) throw new Error("Not allowed");
+  if (!b || !(await allowed(b.businessId, "floor.seat"))) throw new Error("Not allowed");
+  await requireFeature(b.businessId, "floor");
   const tableId = await findTableFor(b.businessId, b.bookingDate, b.numberOfGuests, b.startTime, b.endTime, b.id);
   if (tableId) await prismadb.booking.update({ where: { id: b.id }, data: { tableId } });
   return tableId;
 }
 
 export async function saveLayout(businessId: string, positions: { id: string; x: number; y: number }[]) {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "floor.layout"))) throw new Error("Not allowed");
+  await requireFeature(businessId, "floor");
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   await prismadb.$transaction(
     positions.map((p) =>
@@ -190,7 +215,8 @@ export async function saveTable(
   businessId: string,
   t: { id?: string; name: string; capacity: number; isActive?: boolean; x?: number; y?: number }
 ) {
-  if (!(await isOwner(businessId))) throw new Error("Not allowed");
+  if (!(await allowed(businessId, "floor.layout"))) throw new Error("Not allowed");
+  await requireFeature(businessId, "floor");
   const name = t.name.trim().slice(0, 40);
   const capacity = Math.max(1, Math.min(30, Math.round(Number(t.capacity) || 0)));
   if (!name) return { ok: false, message: "Give the table a name." };
@@ -202,4 +228,41 @@ export async function saveTable(
     await prismadb.table.create({ data: { businessId, name, capacity, positionX: t.x ?? 45, positionY: t.y ?? 45 } });
   }
   return { ok: true, message: "" };
+}
+
+/**
+ * A cheap fingerprint of the floor: changes whenever a table, an order or a bill changes. The waiter
+ * screen and the floor plan poll it every few seconds and reload only when it moves.
+ */
+export async function floorStamp(businessId: string): Promise<string> {
+  if (!(await allowed(businessId, "floor.view"))) throw new Error("Not allowed");
+  const [t, o, b] = await Promise.all([
+    prismadb.tableStatus.aggregate({ where: { table: { businessId } }, _max: { updatedAt: true }, _count: true }),
+    prismadb.order.aggregate({ where: { businessId, ...SHOWN }, _max: { updatedAt: true } }),
+    prismadb.bill.aggregate({ where: { businessId }, _max: { updatedAt: true } }),
+  ]);
+  return [t._max.updatedAt?.getTime(), t._count, o._max.updatedAt?.getTime(), b._max.updatedAt?.getTime()].join(":");
+}
+
+/**
+ * Today's Activity (from the restaurant's local midnight), newest first. kind / issues / search /
+ * tableId narrow it; before pages back from the oldest line already shown. withCounts adds today's
+ * totals in the same request (the summary and the filter tiles).
+ */
+export async function floorActivity(
+  businessId: string,
+  q: { tzOffsetMin: number; kind?: "order" | "table" | "payment" | "issues" | null; search?: string | null; tableId?: string | null; before?: string | null; take?: number; withCounts?: boolean },
+) {
+  if (!(await allowed(businessId, "floor.view"))) throw new Error("Not allowed");
+  await requireFeature(businessId, "floor");
+  const offset = clampTz(q.tzOffsetMin);
+  const local = new Date(Date.now() - offset * 60_000);
+  const since = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) + offset * 60_000);
+  const kind = q.kind === "order" || q.kind === "table" || q.kind === "payment" ? q.kind : null;
+  const tableId = q.tableId ?? null;
+  const [rows, counts] = await Promise.all([
+    listActivity(businessId, { since, kind, issues: q.kind === "issues", search: typeof q.search === "string" ? q.search : null, tableId, before: q.before ?? null, take: q.take }),
+    q.withCounts ? countActivity(businessId, since, tableId) : null,
+  ]);
+  return { rows, counts };
 }

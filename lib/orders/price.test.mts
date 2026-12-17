@@ -28,3 +28,10 @@ test("rounds money to cents", () => {
   const r = priceItems([{ menuId: "m1", quantity: 3 }], [{ id: "m1", title: "X", price: "0.1", isAvailable: true }]);
   assert.equal(r.subtotal, 0.3);
 });
+
+test("option extras (worked out by the server) are added to each unit", () => {
+  const menus = [{ id: "m1", title: "Momo", price: "10", isAvailable: true }];
+  const r = priceItems([{ menuId: "m1", quantity: 2, extra: 4.5 }], menus);
+  assert.equal(r.lines[0].price, 14.5);
+  assert.equal(r.subtotal, 29);
+});

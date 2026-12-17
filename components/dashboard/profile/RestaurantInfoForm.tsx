@@ -18,7 +18,6 @@ import useBusiness from "@restura/hooks/useBusiness";
 import { IProfileValue } from "@restura/types";
 import { updateBusiness } from "@restura/actions/business/action";
 import TextArea from "@restura/components/custom/TextArea";
-import { Card } from "@restura/components/ui/card";
 
 const RestaurantInfoForm = ({ business }: { business: Business }) => {
   const { form } = useProfile(business);
@@ -61,15 +60,15 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
   });
 
   return (
-    <Card className="w-full p-4">
+    <div className="w-full rounded-2xl border border-border bg-card p-5 shadow-soft md:p-6">
       <Form {...form}>
         <form
           onSubmit={action}
           aria-disabled={loading}
-          className="w-full space-y-2 "
+          className="w-full space-y-4"
           noValidate
         >
-          <div className="flex gap-4 w-full items-center ">
+          <div className="grid w-full gap-4 sm:grid-cols-2">
             <TextInput
               form={form}
               placeHolder="eg. Restura kitchen"
@@ -89,7 +88,7 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
             name="description"
             label="Description"
           />
-          <div className="flex gap-4 w-full items-center">
+          <div className="grid w-full items-start gap-4 sm:grid-cols-2">
             <TextInput
               form={form}
               placeHolder="eg. 123 street XYZ"
@@ -120,7 +119,7 @@ const RestaurantInfoForm = ({ business }: { business: Business }) => {
           />
         </form>
       </Form>
-    </Card>
+    </div>
   );
 };
 

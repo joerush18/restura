@@ -1,6 +1,7 @@
 import { Card } from "@restura/components/ui/card";
 import { cn } from "@restura/lib/utils";
 import { Clock, DollarSign, Receipt, ShoppingBag } from "lucide-react";
+import { Skeleton } from "@restura/components/ui/skeleton";
 
 interface AnalyticsTilesProps {
   totalRevenue: number;
@@ -107,7 +108,7 @@ const AnalyticsTile = ({
       </span>
     </div>
     {loading ? (
-      <div className="mt-2 h-8 w-28 animate-pulse rounded-md bg-muted" />
+      <Skeleton className="mt-2 h-8 w-28" />
     ) : (
       <p className="mt-1 text-[28px] font-bold leading-tight tracking-tight tabular-nums text-foreground">
         {value}
@@ -117,6 +118,7 @@ const AnalyticsTile = ({
       className={cn(
         "mt-2 text-xs font-medium",
         emphasis ? "text-highlight" : "text-muted-foreground",
+        loading && "invisible", // its numbers aren't real until loaded
       )}
     >
       {detail}
