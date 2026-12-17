@@ -134,7 +134,8 @@ export async function createOrder(data: CreateOrderData): Promise<{ order: { id:
     });
     if (d.rewardCodeId) await tx.rewardCode.update({ where: { id: d.rewardCodeId }, data: { orderId: created.id } });
     return created;
-  });
+    // Prisma's 5s default is too tight for a slow or waking database (as for settling a bill).
+  }, { timeout: 15_000 });
   if (order.status === "AWAITING_PAYMENT") {
     return { order, checkoutUrl: await openCheckout(order.id, data.origin) };
   }

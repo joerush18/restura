@@ -6,7 +6,7 @@
 export type ActivityKind = "order" | "table" | "payment";
 export type OrderSource = "qr" | "waiter" | "web";
 
-const SOURCE: Record<OrderSource, string> = { qr: "QR code", waiter: "Waiter", web: "website" };
+const SOURCE: Record<OrderSource, string> = { qr: "QR code", waiter: "staff", web: "website" };
 const STATUS: Record<string, string> = { CONFIRMED: "Order accepted", PREPARING: "Cooking started", READY: "Ready to serve", DELIVERED: "Served", CANCELLED: "Cancelled" };
 
 export function whereText(o: { orderType: string; tableName: string | null }) {

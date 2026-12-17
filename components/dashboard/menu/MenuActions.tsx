@@ -44,18 +44,19 @@ const MenuActions = ({
   };
 
   return (
-    <div className="flex items-center space-x-4">
-      <Pencil
-        className="h-4 w-4 text-chart-3 hover:text-primary "
-        onClick={editMenuHandler}
-      />
+    <div className="flex items-center gap-1">
+      <button type="button" onClick={editMenuHandler} aria-label={`Edit ${menu.title}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Pencil className="h-4 w-4 text-chart-3" aria-hidden />
+      </button>
       <ActionAlert
         action={() => {
           deleteMenuHandler(menu.id);
         }}
         name=" menu"
       >
-        <Trash2 className="h-4 w-4 text-destructive hover:text-primary " />
+        <button type="button" aria-label={`Delete ${menu.title}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Trash2 className="h-4 w-4 text-destructive" aria-hidden />
+        </button>
       </ActionAlert>
     </div>
   );

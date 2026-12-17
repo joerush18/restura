@@ -23,7 +23,7 @@ function slotText(s: { qty: number; name: string; menuIds: string[]; categoryIds
   return `${s.qty} ${s.name.toLowerCase()}${from.length ? ` from ${from.join(", ")}` : " (any dish)"}`;
 }
 
-/** Combos on the Deals page: set meals at a fixed price that staff pick in Waiter. */
+/** Combos on the Deals page: set meals at a fixed price that staff pick when taking an order. */
 export default function CombosCard({
   businessId,
   combos,
@@ -69,7 +69,7 @@ export default function CombosCard({
           <h2 id="combos-title" className="text-lg font-bold">
             Combos
           </h2>
-          <p className="text-sm text-muted-foreground">Set meals at a fixed price, like “1 main + 1 drink for $18”. Staff pick them in Waiter when a guest asks.</p>
+          <p className="text-sm text-muted-foreground">Set meals at a fixed price, like “1 main + 1 drink for $18”. Staff pick them when taking an order at a table.</p>
         </div>
         <Button type="button" variant="outline" className="h-10 rounded-full" onClick={() => setEditing("new")}>
           <Plus className="mr-1 h-4 w-4" aria-hidden />
@@ -111,7 +111,7 @@ export default function CombosCard({
           categories={categories}
           onClose={() => setEditing(null)}
           onSaved={async () => {
-            showSuccessToast(editing === "new" ? "Combo created" : "Combo saved", "Staff can pick it in Waiter now.");
+            showSuccessToast(editing === "new" ? "Combo created" : "Combo saved", "Staff can pick it when taking an order now.");
             setEditing(null);
             await onChanged();
           }}

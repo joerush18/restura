@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./templates.css";
 import { fontDisplay } from "@restura/app/fonts/display";
 import StorefrontBodyClass from "@restura/components/restaurant/storefront/StorefrontBodyClass";
 

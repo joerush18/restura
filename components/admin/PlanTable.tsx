@@ -77,6 +77,7 @@ export default function PlanTable({ initial }: { initial: AdminRow[] }) {
                 {r.planNote && <p className="truncate text-xs text-muted-foreground">Note: {r.planNote}</p>}
               </div>
               <span className="text-sm text-muted-foreground tabular-nums">Joined {day(r.createdAt)}</span>
+              {r.aiCostMicros > 0 && <span className="text-sm text-muted-foreground tabular-nums">AI this month ${(r.aiCostMicros / 1e6).toFixed(2)}</span>}
               <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", t.cls)}>{t.text}</span>
               <Button type="button" variant="outline" size="sm" className="h-10 rounded-full" onClick={() => open(r)}>
                 Edit

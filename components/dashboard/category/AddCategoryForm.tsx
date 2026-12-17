@@ -1,6 +1,5 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
 
 import { createCategory } from "@restura/actions/category/action";
 import SubmitButton from "@restura/components/custom/SubmitButton";
@@ -19,23 +18,14 @@ import { useState } from "react";
 const AddCategoryForm = ({ onClose }: { onClose: () => void }) => {
   const { form } = useCategory();
   const [loading, setLoading] = useState(false);
-  const { user } = useUser();
   const businesId = usePathname().split("/")[1];
 
   const router = useRouter();
   const { toast } = useToast();
 
-  if (!user) {
-    return null;
-  }
-
   // Create Category
   const action: () => void = form.handleSubmit(async (data) => {
     setLoading(true);
-    if (!user) {
-      setLoading(false);
-      return;
-    }
     const _category: CategoryValue = {
       ...data,
       businessId: businesId,

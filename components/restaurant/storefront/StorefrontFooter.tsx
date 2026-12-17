@@ -61,7 +61,7 @@ export default function StorefrontFooter({
         </div>
 
         <p
-          className="mt-16 select-none font-display text-[clamp(3.5rem,14vw,12rem)] font-semibold leading-[0.95] tracking-tight text-night-foreground"
+          className="mt-16 select-none break-words font-display text-[clamp(3.5rem,14vw,12rem)] font-semibold leading-[0.95] tracking-tight text-night-foreground"
           aria-hidden
         >
           {name}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Copy, Crown, Loader2, MailPlus, MoreHorizontal, Sparkles } from "lucide-react";
+import { ChevronDown, Copy, Crown, Loader2, MailPlus, MoreHorizontal, Sparkles } from "lucide-react";
 import { Button } from "@restura/components/ui/button";
 import { Input } from "@restura/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@restura/components/ui/tabs";
@@ -45,13 +45,14 @@ const splitRole = (v: string) => (v.startsWith("custom:") ? { role: "custom", cu
 
 function RoleSelect({ team, value, onChange, disabled, id, label }: { team: TeamPage; value: string; onChange: (v: string) => void; disabled?: boolean; id?: string; label: string }) {
   return (
+    <div className="relative flex">
     <select
       id={id}
       aria-label={label}
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 rounded-full border border-border bg-background px-4 text-sm disabled:opacity-60"
+      className="h-10 w-full min-w-[9.5rem] cursor-pointer appearance-none rounded-full border border-border bg-background pl-4 pr-10 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
     >
       {BUILT_IN_KEYS.filter((k) => team.meIsOwner || k !== "admin" || value === "admin").map((k) => (
         <option key={k} value={k} disabled={!team.meIsOwner && k === "admin"}>
@@ -65,6 +66,8 @@ function RoleSelect({ team, value, onChange, disabled, id, label }: { team: Team
           </option>
         ))}
     </select>
+    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+    </div>
   );
 }
 

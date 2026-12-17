@@ -8,6 +8,9 @@ import Busy from "@restura/components/custom/Busy";
 type Hours = { day: string; start: string; end: string; isActive: boolean };
 
 interface ReservationDeskProps {
+  /** From the guest assistant's "Book a table" button: ?date=YYYY-MM-DD&guests=N. */
+  initialDate?: string;
+  initialGuests?: number;
   business: {
     id: string;
     name: string | null;
@@ -89,14 +92,15 @@ const notch = (edge: "top" | "bottom"): React.CSSProperties => {
 const underline =
   "h-12 w-full rounded-none border-0 border-b border-foreground/20 bg-transparent px-0 text-lg placeholder:text-foreground/30 focus:border-foreground focus:outline-none focus-visible:ring-0";
 
-export default function ReservationDesk({ business }: ReservationDeskProps) {
+export default function ReservationDesk({ business, initialDate, initialGuests }: ReservationDeskProps) {
   const hours = useMemo(() => business.availabilities ?? [], [business.availabilities]);
   const [now, setNow] = useState<Date | null>(null); // client-only: "today" depends on the visitor's clock
   useEffect(() => setNow(new Date()), []);
 
-  const [guests, setGuests] = useState(2);
+  const [guests, setGuests] = useState(() => Math.min(MAX_PARTY, Math.max(1, initialGuests || 2)));
   const [stay, setStay] = useState(2);
-  const [dayIso, setDayIso] = useState("");
+  // A day that isn't open (or is out of range) simply isn't found below, so the guest picks again.
+  const [dayIso, setDayIso] = useState(initialDate ?? "");
   const [time, setTime] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "", notes: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
@@ -219,7 +223,7 @@ export default function ReservationDesk({ business }: ReservationDeskProps) {
                       type="button"
                       disabled={unavailable}
                       aria-pressed={on}
-                      aria-label={`${fmt(d.date, { weekday: "long", day: "numeric", month: "long" })}${unavailable ? (d.closed ? ", closed" : ", fully booked") : ""}`}
+                      aria-label={`${fmt(d.date, { weekday: "long", day: "numeric", month: "long" })}${unavailable ? (d.closed ? ", closed" : ", no times left") : ""}`}
                       onClick={() => {
                         setDayIso(d.iso);
                         setTime("");
@@ -239,7 +243,8 @@ export default function ReservationDesk({ business }: ReservationDeskProps) {
                         {d.date.getDate()}
                       </span>
                       <span className="text-[0.65rem] uppercase tracking-[0.15em] opacity-70">
-                        {d.closed ? "Closed" : d.slots.length === 0 ? "Full" : fmt(d.date, { month: "short" })}
+                        {/* no slots = past closing or too short for the stay; bookings aren't counted here */}
+                        {unavailable ? "Closed" : fmt(d.date, { month: "short" })}
                       </span>
                     </button>
                   );

@@ -55,10 +55,16 @@ export async function updateBusiness(id: string, data: IProfileValue) {
   return prismadb.business.update({ where: { id }, data });
 }
 
-export async function updateBusinessTheme(
-  id: string,
-  data: { dashboardTheme?: string; storefrontTheme?: string },
-) {
+export type ThemeData = {
+  dashboardTheme?: string;
+  storefrontTheme?: string;
+  storefrontTemplate?: string;
+  storefrontHeadline?: string | null;
+  storefrontHero?: string | null;
+  storefrontSections?: { id: string; hidden: boolean }[];
+};
+
+export async function updateBusinessTheme(id: string, data: ThemeData) {
   return prismadb.business.update({ where: { id }, data, select: { id: true } });
 }
 

@@ -1,33 +1,19 @@
+import type { DishInput } from "@restura/lib/menu/dish";
 import prismadb from "@restura/lib/prismadb";
-import { IMenuValue } from "@restura/lib/schema/MenuSchema";
 import { logError } from "@restura/lib/utils/error-handler";
 
-export async function createMenu(data: IMenuValue) {
-  const { categories, ...rest } = data;
+/** categoryIds must already belong to the dish's restaurant (the action checks). */
+export async function createMenu(businessId: string, dish: DishInput, slug: string, categoryIds: string[]) {
   return prismadb.menu.create({
-    // @ts-ignore
-    data: {
-      ...rest,
-      image: rest.image || null, // no photo is null, never "" (an empty link renders as a blank image)
-      categories: {
-        connect: categories?.map((id) => ({ id })),
-      },
-    },
+    data: { ...dish, slug, businessId, categories: { connect: categoryIds.map((id) => ({ id })) } },
   });
 }
 
-export async function updateMenu(id: string, data: IMenuValue) {
-  const { categories, ...rest } = data;
+/** Replaces the dish's categories with exactly the ones given, so unticking one removes it. */
+export async function updateMenu(id: string, dish: DishInput, slug: string, categoryIds: string[]) {
   return prismadb.menu.update({
     where: { id },
-    // @ts-ignore
-    data: {
-      ...rest,
-      ...("image" in rest && { image: rest.image || null }),
-      categories: {
-        connect: categories?.map((catId) => ({ id: catId })),
-      },
-    },
+    data: { ...dish, slug, categories: { set: categoryIds.map((catId) => ({ id: catId })) } },
   });
 }
 

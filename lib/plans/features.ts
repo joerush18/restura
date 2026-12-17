@@ -70,6 +70,18 @@ export const FEATURES = [
     pitch: "Give every staff member their own login with just the access their job needs.",
     perks: ["Unlimited staff (Free includes 2)", "Custom roles", "See who did what in the activity log"],
   },
+  {
+    id: "aiMenuImport",
+    name: "Menu import",
+    pitch: "Photograph your menu and we'll type it in.",
+    perks: ["Photos or a PDF, up to 10 pages", "Check everything before it's added", "One free import on every plan"],
+  },
+  {
+    id: "aiChat",
+    name: "Guest assistant",
+    pitch: "A chat on your website that suggests dishes and fills the basket.",
+    perks: ["Answers from your own menu and hours", "Adds dishes to the guest's basket", "Read every chat to see what guests want"],
+  },
 ] as const;
 
 export type FeatureId = (typeof FEATURES)[number]["id"];

@@ -1,3 +1,4 @@
+import prismadb from "@restura/lib/prismadb";
 import CategoryLists from "@restura/components/dashboard/category/CategoryLists";
 import { requireAccess } from "@restura/lib/auth/access";
 import CategoryPageClient from "@restura/components/dashboard/category/CategoryPageClient";
@@ -18,16 +19,14 @@ const CategoriesPage = async ({
 }) => {
   await requireAccess(params.restaurantId, "menu.manage");
   const categories: ICategory[] = await getCategoriesByBusiness(params.restaurantId) as ICategory[];
+  // Only ids are needed to count; the list itself doesn't load dishes.
+  const used = await prismadb.category.findMany({ where: { businessId: params.restaurantId, menues: { some: {} } }, select: { id: true } });
 
   // Calculate statistics
   const totalCategories = categories.length;
   const activeCategories = categories.length; // All categories are active by default
-  const categoriesWithItems = categories.filter(
-    (cat) => cat.menues && cat.menues.length > 0
-  ).length;
-  const emptyCategories = categories.filter(
-    (cat) => !cat.menues || cat.menues.length === 0
-  ).length;
+  const categoriesWithItems = used.length;
+  const emptyCategories = totalCategories - categoriesWithItems;
 
   return (
     <div className="space-y-8">

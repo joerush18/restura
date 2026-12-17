@@ -44,7 +44,7 @@ const PRO_SOON = [
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-export default function PlanPage({ businessId, planUntil }: { businessId: string; planUntil: string | null }) {
+export default function PlanPage({ businessId, planUntil, aiLines }: { businessId: string; planUntil: string | null; aiLines: string[] }) {
   const { tier, daysLeft } = usePlan();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -91,6 +91,11 @@ export default function PlanPage({ businessId, planUntil }: { businessId: string
             {isPro ? "Pro" : "Free"}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{status}</p>
+          {aiLines.map((l) => (
+            <p key={l} className="mt-1 text-sm text-muted-foreground">
+              {l}
+            </p>
+          ))}
         </div>
         <Button type="button" className="h-11 rounded-full px-6" onClick={() => setOpen(true)}>
           {isPro && tier === "PRO" && !planUntil ? "Talk to us" : "Talk to us about Pro"}

@@ -36,8 +36,8 @@ const CustomMultiSelect = <T extends FieldValues>({
           <MultiSelect
             selected={field.value}
             options={options}
-            {...field}
-            className="w-[600px]"
+            onChange={field.onChange}
+            className="w-full max-w-[600px]"
             placeholder="Select menu categories"
           />
           <FormMessage />

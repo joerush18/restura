@@ -18,6 +18,8 @@ export type AdminRow = {
   planUntil: string | null;
   planNote: string | null;
   createdAt: string;
+  /** What AI cost this restaurant this calendar month (UTC), in millionths of a dollar. */
+  aiCostMicros: number;
 };
 
 export async function listPlans(): Promise<AdminRow[]> {
@@ -26,7 +28,14 @@ export async function listPlans(): Promise<AdminRow[]> {
     select: { id: true, name: true, email: true, plan: true, planUntil: true, planNote: true, createdAt: true },
     orderBy: { createdAt: "desc" },
   });
-  return rows.map((r) => ({ ...r, planUntil: r.planUntil?.toISOString() ?? null, createdAt: r.createdAt.toISOString() }));
+  const now = new Date();
+  const ai = await prismadb.aiUsage.groupBy({
+    by: ["businessId"],
+    where: { createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) } },
+    _sum: { costMicros: true },
+  });
+  const cost = new Map(ai.map((a) => [a.businessId, a._sum.costMicros ?? 0]));
+  return rows.map((r) => ({ ...r, planUntil: r.planUntil?.toISOString() ?? null, createdAt: r.createdAt.toISOString(), aiCostMicros: cost.get(r.id) ?? 0 }));
 }
 
 export async function setPlan(id: string, input: { plan: string; planUntil: string | null; planNote: string | null }) {

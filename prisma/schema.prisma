@@ -23,6 +23,10 @@ model Business {
   acceptingOrders    Boolean           @default(true)
   notifications      Notification[]
   storefrontTheme    String            @default("tomato")
+  storefrontTemplate String            @default("bistro")
+  storefrontHeadline String?
+  storefrontHero     String?
+  storefrontSections Json?
   plan               Plan              @default(PRO)
   planUntil          DateTime?
   planNote           String?
@@ -71,6 +75,10 @@ model Business {
   reviews            Review[]
   tables             Table[]
   bookings           Booking[]
+  aiUsage            AiUsage[]
+  aiChats            AiChat[]
+  /// Guest assistant on the storefront (Pro); the owner switches it on.
+  aiChatOn           Boolean           @default(false)
 
   @@map("businesses")
 }
@@ -619,4 +627,54 @@ model StaffRole {
 
   @@unique([businessId, name])
   @@map("staff_roles")
+}
+
+/// One AI call or one saved AI result, for the monthly allowance and cost on /admin.
+model AiUsage {
+  id           String   @id @default(uuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  /// "menu-import" / "menu-import-free" (saved imports), "menu-import-read" (each read, not counted)
+  feature      String
+  model        String   @default("")
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  /// millionths of a dollar
+  costMicros   Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([businessId, createdAt])
+  @@map("ai_usage")
+}
+
+/// A guest's conversation with the storefront assistant. Deleted 30 days after the last message.
+model AiChat {
+  id           String          @id @default(uuid())
+  businessId   String
+  business     Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  tableId      String?
+  /// sha256(ip + server secret): enough to rate-limit, not to identify anyone.
+  ipHash       String
+  messageCount Int             @default(0)
+  orderedAt    DateTime?
+  startedAt    DateTime        @default(now())
+  lastAt       DateTime        @default(now())
+  messages     AiChatMessage[]
+
+  @@index([businessId, lastAt])
+  @@index([ipHash, lastAt])
+  @@map("ai_chats")
+}
+
+model AiChatMessage {
+  id        String   @id @default(uuid())
+  chatId    String
+  chat      AiChat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  role      String   // "guest" | "bot"
+  text      String
+  cards     Json?
+  createdAt DateTime @default(now())
+
+  @@index([chatId, createdAt])
+  @@map("ai_chat_messages")
 }

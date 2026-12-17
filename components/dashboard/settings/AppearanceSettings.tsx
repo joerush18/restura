@@ -14,6 +14,10 @@ import {
   type DashboardAccent,
   type StorefrontPalette,
 } from "@restura/lib/themes";
+import { isFreeTemplate, STOREFRONT_TEMPLATES, TEMPLATE_COLOURS, type SectionState, type TemplateId } from "@restura/lib/storefront/templates";
+import { FrontPageSettings, TemplatePicker, TemplatePreview } from "./WebsiteSettings";
+
+type Palette = StorefrontPalette | typeof TEMPLATE_COLOURS;
 
 /** Saves the latest choice after a short pause, so arrowing through options sends one request. */
 function useDebouncedSave<T>(save: (v: T) => Promise<boolean>, onFail: () => void) {
@@ -141,51 +145,32 @@ function DashboardPreview({ accent }: { accent: DashboardAccent }) {
   );
 }
 
-/** Tiny website hero drawn with the palette's own CSS variables. */
-function WebsitePreview({ palette, name }: { palette: StorefrontPalette; name: string }) {
-  const words = name.trim().split(/\s+/);
-  const lead = words.length > 1 ? words.slice(0, -1).join(" ") : "";
-  const last = words[words.length - 1];
-  return (
-    <div data-palette={palette} className="storefront flex h-40 flex-col bg-background text-foreground" aria-hidden>
-      <div className="flex-1 px-4 pt-3.5">
-        <p className="text-[0.5rem] font-semibold uppercase tracking-[0.25em] text-highlight">Est. · Menu · Visit</p>
-        <p className="mt-1.5 truncate font-display text-xl font-semibold leading-tight">
-          {lead} <span className="italic text-primary">{last}</span>
-        </p>
-        <div className="mt-2.5 flex gap-1.5">
-          <span className="rounded-full bg-primary px-2.5 py-1 text-[0.55rem] font-semibold text-primary-foreground">
-            Order online
-          </span>
-          <span className="rounded-full border border-foreground/70 px-2.5 py-1 text-[0.55rem] font-semibold">
-            Book a table
-          </span>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 bg-night px-4 py-2.5 text-night-foreground">
-        <span className="text-[0.6rem] text-night-highlight">✦</span>
-        <span className="font-display text-[0.7rem] italic">Made today,</span>
-        <span className="font-display text-[0.7rem] italic text-night-accent">served warm.</span>
-      </div>
-    </div>
-  );
-}
-
 export default function AppearanceSettings({
   businessId,
   businessName,
   initialPalette,
+  initialTemplate,
+  initialHeadline,
+  initialHero,
+  initialSections,
 }: {
   businessId: string;
   businessName: string;
-  initialPalette: StorefrontPalette;
+  initialPalette: Palette;
+  initialTemplate: TemplateId;
+  initialHeadline: string;
+  initialHero: string;
+  initialSections: SectionState;
 }) {
   const { toast } = useToast();
   const plan = usePlan();
   const { accent, setAccent } = useAccent();
-  const [palette, setPalette] = useState(initialPalette);
+  const [palette, setPalette] = useState<Palette>(initialPalette);
+  const [template, setTemplate] = useState(initialTemplate);
   const savedAccent = useRef(accent);
-  const savedPalette = useRef(initialPalette);
+  const savedPalette = useRef<Palette>(initialPalette);
+  const savedTemplate = useRef(initialTemplate);
+  const templateName = STOREFRONT_TEMPLATES.find((t) => t.id === template)?.name ?? "Bistro";
 
   const saveAccent = useDebouncedSave<DashboardAccent>(
     async (v) => {
@@ -199,7 +184,7 @@ export default function AppearanceSettings({
     () => setAccent(savedAccent.current),
   );
 
-  const savePalette = useDebouncedSave<StorefrontPalette>(
+  const savePalette = useDebouncedSave<Palette>(
     async (v) => {
       const res = await updateAppearance(businessId, { storefrontTheme: v });
       if (res.ok) {
@@ -211,12 +196,38 @@ export default function AppearanceSettings({
     () => setPalette(savedPalette.current),
   );
 
+  const saveTemplate = useDebouncedSave<TemplateId>(
+    async (v) => {
+      const res = await updateAppearance(businessId, { storefrontTemplate: v });
+      if (res.ok) {
+        savedTemplate.current = v;
+        savedPalette.current = TEMPLATE_COLOURS;
+        toast({ title: "Website template saved", description: "Your public page now uses it." });
+      } else toast({ variant: "destructive", title: "Couldn't save template", description: res.error });
+      return res.ok;
+    },
+    () => {
+      setTemplate(savedTemplate.current);
+      setPalette(savedPalette.current);
+    },
+  );
+
+  function chooseTemplate(id: TemplateId) {
+    if (!plan.can("themes") && !isFreeTemplate(id)) {
+      toast({ title: "This template is part of Pro", description: "Preview it on your own site, or upgrade to use it." });
+      return;
+    }
+    setTemplate(id);
+    setPalette(TEMPLATE_COLOURS); // a new template starts in its own colours
+    saveTemplate(id);
+  }
+
   return (
     <div className="space-y-6">
       {!plan.can("themes") && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-highlight/10 p-4 text-sm text-highlight">
           <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
-          Themes and colours are part of Pro. Preview them here — saving one needs Pro.
+          Bistro and Corner are free. The other templates and colours are part of Pro: preview them on your own site, and upgrade to use one.
           <Link href={`/${businessId}/settings/plan`} className="font-semibold underline underline-offset-4">
             See plans
           </Link>
@@ -247,9 +258,17 @@ export default function AppearanceSettings({
       </Section>
 
       <Section
+        id="site-template"
+        title="Website template"
+        description="The look of your public site. Every template shows your menu, ordering, bookings, reviews and hours."
+      >
+        <TemplatePicker businessId={businessId} businessName={businessName} value={template} canPro={plan.can("themes")} onChange={chooseTemplate} />
+      </Section>
+
+      <Section
         id="site-theme"
-        title="Website"
-        description="Colours for your public restaurant page, the order, booking and review pages included."
+        title="Website colours"
+        description="Each template comes with its own colours. On Pro you can use one of the classic palettes instead, across the order, booking and review pages too."
         action={
           <a
             href={`/restaurant/${businessId}`}
@@ -262,6 +281,19 @@ export default function AppearanceSettings({
         }
       >
         <div role="radiogroup" aria-labelledby="site-theme" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+          <Option
+            name="website-palette"
+            value={TEMPLATE_COLOURS}
+            label="Template colours"
+            hint={`${templateName}’s own`}
+            checked={palette === TEMPLATE_COLOURS}
+            onSelect={() => {
+              setPalette(TEMPLATE_COLOURS);
+              savePalette(TEMPLATE_COLOURS);
+            }}
+          >
+            <TemplatePreview id={template} name={businessName} />
+          </Option>
           {STOREFRONT_PALETTES.map((p) => (
             <Option
               key={p.id}
@@ -275,10 +307,24 @@ export default function AppearanceSettings({
                 savePalette(p.id);
               }}
             >
-              <WebsitePreview palette={p.id} name={businessName} />
+              <TemplatePreview id={template} name={businessName} palette={p.id} />
             </Option>
           ))}
         </div>
+      </Section>
+
+      <Section
+        id="front-page"
+        title="Front page"
+        description="Your headline, the big photo and which sections show. Free on every plan."
+      >
+        <FrontPageSettings
+          businessId={businessId}
+          businessName={businessName}
+          initialHeadline={initialHeadline}
+          initialHero={initialHero}
+          initialSections={initialSections}
+        />
       </Section>
     </div>
   );

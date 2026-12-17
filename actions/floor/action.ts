@@ -10,6 +10,9 @@ import { bookingStart, NO_SHOW_AFTER_MIN, tableState, toMin, type TableState } f
 import { applyBookingRules, clampTz, byName, findTableFor, HOLDS_TABLE, localDay } from "@restura/services/booking.service";
 import { emailForBooking } from "@restura/services/email.service";
 
+/** Table positions are percentages of the floor plan. */
+const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
 export type FloorBooking = {
   id: string;
   bookingNumber: string;
@@ -60,7 +63,12 @@ export async function getFloor(businessId: string, tzOffsetMin: number) {
       orderBy: { startTime: "asc" },
     }),
     prismadb.order.findMany({
-      where: { businessId, tableId: { not: null }, status: { in: ["PENDING", "CONFIRMED", "PREPARING", "READY"] } },
+      // Served rounds still on an open bill keep the table seated: the guests are eating and haven't paid.
+      where: {
+        businessId,
+        tableId: { not: null },
+        OR: [{ status: { in: ["PENDING", "CONFIRMED", "PREPARING", "READY"] } }, { status: "DELIVERED", bill: { status: "OPEN" } }],
+      },
       select: { id: true, orderNumber: true, status: true, tableId: true, createdAt: true },
       orderBy: { createdAt: "asc" },
     }),
@@ -84,7 +92,8 @@ export async function getFloor(businessId: string, tzOffsetMin: number) {
   }));
 
   const floor: FloorTable[] = tables.sort(byName).map((t) => {
-    const order = activeOrders.find((o) => o.tableId === t.id) ?? null;
+    const order = activeOrders.find((o) => o.tableId === t.id) ?? null; // oldest: "seated since"
+    const shown = activeOrders.find((o) => o.tableId === t.id && o.status !== "DELIVERED") ?? order;
     const lastDone = doneOrders.find((d) => d.tableId === t.id)?._max.updatedAt ?? null;
     const upcoming = view.find(
       (b) => b.tableId === t.id && (b.status === "PENDING" || b.status === "CONFIRMED") && new Date(b.start) > new Date(now.getTime() - NO_SHOW_AFTER_MIN * 60_000)
@@ -100,14 +109,14 @@ export async function getFloor(businessId: string, tzOffsetMin: number) {
       id: t.id,
       name: t.name,
       capacity: t.capacity,
-      x: t.positionX,
-      y: t.positionY,
+      x: clamp(t.positionX), // old or imported tables may hold out-of-range positions; keep them on the plan
+      y: clamp(t.positionY),
       isActive: t.isActive,
       state: t.isActive ? s.state : "free",
       since: s.since?.toISOString() ?? null,
       guests: seatedByHand ? t.status!.numberOfGuests || null : seatedBooking?.guests ?? null,
       guestName: seatedByHand ? t.status!.customerName || null : seatedBooking?.name ?? null,
-      order: order ? { id: order.id, orderNumber: order.orderNumber, status: String(order.status) } : null,
+      order: shown ? { id: shown.id, orderNumber: shown.orderNumber, status: String(shown.status) } : null,
       nextBooking: upcoming ?? null,
     };
   });
@@ -202,7 +211,6 @@ export async function autoAssign(bookingId: string) {
 export async function saveLayout(businessId: string, positions: { id: string; x: number; y: number }[]) {
   if (!(await allowed(businessId, "floor.layout"))) throw new Error("Not allowed");
   await requireFeature(businessId, "floor");
-  const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   await prismadb.$transaction(
     positions.map((p) =>
       prismadb.table.updateMany({ where: { id: p.id, businessId }, data: { positionX: clamp(p.x), positionY: clamp(p.y) } })

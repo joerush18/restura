@@ -7,7 +7,10 @@ import * as categoryService from "@restura/services/category.service";
 
 export async function createCategory(data: CategoryValue) {
   if (!data?.businessId || !(await allowed(data.businessId, "menu.manage"))) throw new Error("[ERROR_CATEGORY] : Not allowed");
-  const { title, description, slug, businessId } = data;
+  const { slug, businessId } = data;
+  const title = String(data.title ?? "").trim().slice(0, 60);
+  const description = String(data.description ?? "").trim().slice(0, 300);
+  if (title.length < 2) throw new Error("[ERROR_CATEGORY] : Name needs at least 2 letters.");
   try {
     return await categoryService.createCategory({ title, description, slug, businessId });
   } catch (e) {

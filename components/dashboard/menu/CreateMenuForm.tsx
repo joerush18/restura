@@ -8,7 +8,6 @@ import { useState } from "react";
 import SubmitButton from "@restura/components/custom/SubmitButton";
 import TextArea from "@restura/components/custom/TextArea";
 import CustomMultiSelect from "@restura/components/custom/CustomMultiSelect";
-import { useUser } from "@clerk/nextjs";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { createSlug } from "@restura/lib/utils/slugify";
@@ -35,7 +34,6 @@ const CreateMenuForm = ({
   const [groups, setGroups] = useState<DraftGroup[]>(() => toDraft(menu?.options));
   const [optionsDirty, setOptionsDirty] = useState(false);
   const { form } = useMenu(menu ?? undefined);
-  const { user } = useUser();
 
   const businesId = usePathname().split("/")[1];
   const { toast } = useToast();
@@ -52,10 +50,6 @@ const CreateMenuForm = ({
 
   const action: () => void = form.handleSubmit(async (data) => {
     setLoading(true);
-    if (!user) {
-      setLoading(false);
-      return;
-    }
     // Check options first so a bad option never leaves a half-saved dish.
     const cleaned = cleanGroups(groups.map((g) => ({ ...g, max: Math.min(g.max, g.choices.length) })));
     if ("error" in cleaned) {

@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 const useCategory = () => {
   const form = useForm<CategoryValue>({
     resolver: zodResolver(categorySchema),
-    defaultValues: {},
+    defaultValues: { title: "", description: "" },
   });
 
   return {

@@ -5,6 +5,10 @@ const nextConfig = {
   images: {
     domains: ["res.cloudinary.com"],
   },
+  experimental: {
+    // Server-only SDK: load it from node_modules at runtime; webpack can't bundle its ESM build.
+    serverComponentsExternalPackages: ["openai"],
+  },
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {

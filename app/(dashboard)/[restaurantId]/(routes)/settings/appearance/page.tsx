@@ -6,6 +6,8 @@ import AppearanceSettings from "@restura/components/dashboard/settings/Appearanc
 import { getBusinessById } from "@restura/services/business.service";
 import { paletteOf } from "@restura/lib/themes";
 import { fontDisplay } from "@restura/app/fonts/display";
+import { templateFontClass } from "@restura/app/fonts/templates";
+import { sectionsOf, STOREFRONT_TEMPLATES, TEMPLATE_COLOURS, templateOf } from "@restura/lib/storefront/templates";
 
 export const metadata: Metadata = { title: "Appearance · Restura" };
 
@@ -15,15 +17,19 @@ export default async function AppearancePage({ params }: { params: { restaurantI
   if (!business) redirect("/");
 
   return (
-    <div className={fontDisplay.variable}>
+    <div className={[fontDisplay.variable, ...STOREFRONT_TEMPLATES.map((t) => templateFontClass(t.id))].join(" ")}>
       <SettingsSection
         title="Appearance"
-        hint="Colours for your dashboard and your public website. Every theme is checked for readable contrast."
+        hint="Your dashboard colours, and the template, colours and front page of your public website. Every palette is checked for readable contrast."
       >
         <AppearanceSettings
           businessId={business.id}
           businessName={business.name || "Your restaurant"}
-          initialPalette={paletteOf(business.storefrontTheme)}
+          initialPalette={business.storefrontTheme === TEMPLATE_COLOURS ? TEMPLATE_COLOURS : paletteOf(business.storefrontTheme)}
+          initialTemplate={templateOf(business.storefrontTemplate)}
+          initialHeadline={business.storefrontHeadline ?? ""}
+          initialHero={business.storefrontHero ?? ""}
+          initialSections={sectionsOf(business.storefrontSections)}
         />
       </SettingsSection>
     </div>

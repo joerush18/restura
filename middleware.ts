@@ -5,6 +5,8 @@ export default authMiddleware({
     "/",
     "/restaurant/:path*",
     "/api/orders",
+    // Guest assistant on the storefront (checks plan, switch and limits itself)
+    "/api/ai/chat",
     "/api/stripe/webhook",
     "/api/deals/quote",
     "/api/club/:path*",

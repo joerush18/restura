@@ -566,6 +566,430 @@
   --input: 0 0% 19%;
   --ring: 42 72% 62%;
 }
+/* Website template palettes (lib/storefront/templates.ts ownPalette); checked by lib/storefront/palettes.test.mts. */
+/* Corner: warm cream, paprika */
+[data-palette="t-corner"] {
+  --background: 40 50% 96%;
+  --foreground: 20 25% 11%;
+  --card: 40 60% 99%;
+  --card-foreground: 20 25% 11%;
+  --popover: 40 60% 99%;
+  --popover-foreground: 20 25% 11%;
+  --primary: 14 78% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 38 32% 89%;
+  --secondary-foreground: 20 25% 11%;
+  --muted: 38 32% 89%;
+  --muted-foreground: 20 12% 36%;
+  --accent: 38 32% 89%;
+  --accent-foreground: 20 25% 11%;
+  --highlight: 150 45% 26%;
+  --border: 36 22% 82%;
+  --input: 36 22% 82%;
+  --ring: 14 78% 40%;
+  --night: 20 25% 9%;
+  --night-foreground: 40 50% 95%;
+  --night-muted: 30 14% 70%;
+  --night-accent: 16 85% 66%;
+  --night-highlight: 16 85% 66%;
+  --chart-1: 14 78% 40%;
+  --chart-2: 150 45% 26%;
+}
+[data-palette="t-corner"] .dark {
+  --background: 20 25% 9%;
+  --foreground: 40 50% 95%;
+  --card: 20 20% 13%;
+  --card-foreground: 40 50% 95%;
+  --popover: 20 20% 13%;
+  --popover-foreground: 40 50% 95%;
+  --primary: 16 85% 66%;
+  --primary-foreground: 20 25% 9%;
+  --secondary: 20 20% 13%;
+  --secondary-foreground: 40 50% 95%;
+  --muted: 20 20% 13%;
+  --muted-foreground: 30 14% 70%;
+  --accent: 20 20% 13%;
+  --accent-foreground: 40 50% 95%;
+  --border: 20 20% 13%;
+  --input: 20 20% 13%;
+  --ring: 16 85% 66%;
+}
+/* Maison: candlelit dark, brass */
+[data-palette="t-maison"] {
+  --background: 30 10% 8%;
+  --foreground: 40 30% 90%;
+  --card: 30 9% 12%;
+  --card-foreground: 40 30% 90%;
+  --popover: 30 9% 12%;
+  --popover-foreground: 40 30% 90%;
+  --primary: 38 52% 62%;
+  --primary-foreground: 30 12% 7%;
+  --secondary: 30 8% 15%;
+  --secondary-foreground: 40 30% 90%;
+  --muted: 30 8% 15%;
+  --muted-foreground: 35 12% 66%;
+  --accent: 30 8% 15%;
+  --accent-foreground: 40 30% 90%;
+  --highlight: 38 52% 62%;
+  --border: 30 8% 20%;
+  --input: 30 8% 20%;
+  --ring: 38 52% 62%;
+  --night: 30 12% 4.5%;
+  --night-foreground: 40 30% 90%;
+  --night-muted: 35 12% 64%;
+  --night-accent: 38 52% 62%;
+  --night-highlight: 38 52% 62%;
+  --chart-1: 38 52% 62%;
+  --chart-2: 38 52% 62%;
+}
+[data-palette="t-maison"] .dark {
+  --background: 30 12% 4.5%;
+  --foreground: 40 30% 90%;
+  --card: 30 10% 9%;
+  --card-foreground: 40 30% 90%;
+  --popover: 30 10% 9%;
+  --popover-foreground: 40 30% 90%;
+  --primary: 38 52% 62%;
+  --primary-foreground: 30 12% 4.5%;
+  --secondary: 30 10% 9%;
+  --secondary-foreground: 40 30% 90%;
+  --muted: 30 10% 9%;
+  --muted-foreground: 35 12% 64%;
+  --accent: 30 10% 9%;
+  --accent-foreground: 40 30% 90%;
+  --border: 30 10% 9%;
+  --input: 30 10% 9%;
+  --ring: 38 52% 62%;
+}
+/* Street: poster yellow and black */
+[data-palette="t-street"] {
+  --background: 50 100% 56%;
+  --foreground: 0 0% 7%;
+  --card: 50 100% 93%;
+  --card-foreground: 0 0% 7%;
+  --popover: 50 100% 93%;
+  --popover-foreground: 0 0% 7%;
+  --primary: 0 0% 7%;
+  --primary-foreground: 50 100% 56%;
+  --secondary: 50 90% 48%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 50 90% 48%;
+  --muted-foreground: 40 40% 18%;
+  --accent: 50 90% 48%;
+  --accent-foreground: 0 0% 7%;
+  --highlight: 8 85% 38%;
+  --border: 40 60% 30%;
+  --input: 40 60% 30%;
+  --ring: 0 0% 7%;
+  --night: 0 0% 7%;
+  --night-foreground: 50 100% 56%;
+  --night-muted: 50 25% 74%;
+  --night-accent: 50 100% 56%;
+  --night-highlight: 50 100% 56%;
+  --chart-1: 0 0% 7%;
+  --chart-2: 8 85% 38%;
+}
+[data-palette="t-street"] .dark {
+  --background: 0 0% 7%;
+  --foreground: 50 100% 56%;
+  --card: 0 0% 12%;
+  --card-foreground: 50 100% 56%;
+  --popover: 0 0% 12%;
+  --popover-foreground: 50 100% 56%;
+  --primary: 50 100% 56%;
+  --primary-foreground: 0 0% 7%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 50 100% 56%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 50 25% 74%;
+  --accent: 0 0% 12%;
+  --accent-foreground: 50 100% 56%;
+  --border: 0 0% 12%;
+  --input: 0 0% 12%;
+  --ring: 50 100% 56%;
+}
+/* Studio: white, ink, one deep green */
+[data-palette="t-studio"] {
+  --background: 0 0% 99%;
+  --foreground: 0 0% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 8%;
+  --primary: 163 33% 27%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 94%;
+  --secondary-foreground: 0 0% 8%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 38%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 8%;
+  --highlight: 163 33% 27%;
+  --border: 0 0% 87%;
+  --input: 0 0% 87%;
+  --ring: 163 33% 27%;
+  --night: 0 0% 8%;
+  --night-foreground: 0 0% 96%;
+  --night-muted: 0 0% 68%;
+  --night-accent: 163 38% 62%;
+  --night-highlight: 163 38% 62%;
+  --chart-1: 163 33% 27%;
+  --chart-2: 163 33% 27%;
+}
+[data-palette="t-studio"] .dark {
+  --background: 0 0% 8%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 12%;
+  --card-foreground: 0 0% 96%;
+  --popover: 0 0% 12%;
+  --popover-foreground: 0 0% 96%;
+  --primary: 163 38% 62%;
+  --primary-foreground: 0 0% 8%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 68%;
+  --accent: 0 0% 12%;
+  --accent-foreground: 0 0% 96%;
+  --border: 0 0% 12%;
+  --input: 0 0% 12%;
+  --ring: 163 38% 62%;
+}
+/* Gazette: newsprint, red ink */
+[data-palette="t-gazette"] {
+  --background: 45 30% 93%;
+  --foreground: 0 0% 10%;
+  --card: 45 36% 96%;
+  --card-foreground: 0 0% 10%;
+  --popover: 45 36% 96%;
+  --popover-foreground: 0 0% 10%;
+  --primary: 2 70% 37%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 45 20% 86%;
+  --secondary-foreground: 0 0% 10%;
+  --muted: 45 20% 86%;
+  --muted-foreground: 30 8% 33%;
+  --accent: 45 20% 86%;
+  --accent-foreground: 0 0% 10%;
+  --highlight: 2 70% 37%;
+  --border: 40 12% 70%;
+  --input: 40 12% 70%;
+  --ring: 2 70% 37%;
+  --night: 0 0% 10%;
+  --night-foreground: 45 30% 92%;
+  --night-muted: 40 8% 68%;
+  --night-accent: 2 80% 66%;
+  --night-highlight: 2 80% 66%;
+  --chart-1: 2 70% 37%;
+  --chart-2: 2 70% 37%;
+}
+[data-palette="t-gazette"] .dark {
+  --background: 0 0% 10%;
+  --foreground: 45 30% 92%;
+  --card: 0 0% 14%;
+  --card-foreground: 45 30% 92%;
+  --popover: 0 0% 14%;
+  --popover-foreground: 45 30% 92%;
+  --primary: 2 80% 66%;
+  --primary-foreground: 0 0% 10%;
+  --secondary: 0 0% 14%;
+  --secondary-foreground: 45 30% 92%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 40 8% 68%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 45 30% 92%;
+  --border: 0 0% 14%;
+  --input: 0 0% 14%;
+  --ring: 2 80% 66%;
+}
+/* Orchard: hedgerow green, chartreuse */
+[data-palette="t-orchard"] {
+  --background: 152 32% 12%;
+  --foreground: 60 30% 92%;
+  --card: 152 26% 16%;
+  --card-foreground: 60 30% 92%;
+  --popover: 152 26% 16%;
+  --popover-foreground: 60 30% 92%;
+  --primary: 72 78% 58%;
+  --primary-foreground: 152 34% 9%;
+  --secondary: 152 22% 19%;
+  --secondary-foreground: 60 30% 92%;
+  --muted: 152 22% 19%;
+  --muted-foreground: 90 14% 72%;
+  --accent: 152 22% 19%;
+  --accent-foreground: 60 30% 92%;
+  --highlight: 72 78% 58%;
+  --border: 152 18% 25%;
+  --input: 152 18% 25%;
+  --ring: 72 78% 58%;
+  --night: 150 36% 7%;
+  --night-foreground: 60 30% 92%;
+  --night-muted: 90 14% 70%;
+  --night-accent: 72 78% 58%;
+  --night-highlight: 72 78% 58%;
+  --chart-1: 72 78% 58%;
+  --chart-2: 72 78% 58%;
+}
+[data-palette="t-orchard"] .dark {
+  --background: 150 36% 7%;
+  --foreground: 60 30% 92%;
+  --card: 150 30% 10%;
+  --card-foreground: 60 30% 92%;
+  --popover: 150 30% 10%;
+  --popover-foreground: 60 30% 92%;
+  --primary: 72 78% 58%;
+  --primary-foreground: 150 36% 7%;
+  --secondary: 150 30% 10%;
+  --secondary-foreground: 60 30% 92%;
+  --muted: 150 30% 10%;
+  --muted-foreground: 90 14% 70%;
+  --accent: 150 30% 10%;
+  --accent-foreground: 60 30% 92%;
+  --border: 150 30% 10%;
+  --input: 150 30% 10%;
+  --ring: 72 78% 58%;
+}
+/* Bakehouse: card stock, butter yellow, ink */
+[data-palette="t-bakehouse"] {
+  --background: 42 70% 94%;
+  --foreground: 25 30% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 25 30% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 25 30% 11%;
+  --primary: 45 95% 55%;
+  --primary-foreground: 25 30% 11%;
+  --secondary: 42 50% 86%;
+  --secondary-foreground: 25 30% 11%;
+  --muted: 42 50% 86%;
+  --muted-foreground: 28 16% 35%;
+  --accent: 42 50% 86%;
+  --accent-foreground: 25 30% 11%;
+  --highlight: 12 72% 40%;
+  --border: 35 30% 76%;
+  --input: 35 30% 76%;
+  --ring: 45 95% 55%;
+  --night: 25 30% 11%;
+  --night-foreground: 42 70% 94%;
+  --night-muted: 35 18% 72%;
+  --night-accent: 45 95% 60%;
+  --night-highlight: 45 95% 60%;
+  --chart-1: 45 95% 55%;
+  --chart-2: 12 72% 40%;
+}
+[data-palette="t-bakehouse"] .dark {
+  --background: 25 30% 11%;
+  --foreground: 42 70% 94%;
+  --card: 25 24% 15%;
+  --card-foreground: 42 70% 94%;
+  --popover: 25 24% 15%;
+  --popover-foreground: 42 70% 94%;
+  --primary: 45 95% 60%;
+  --primary-foreground: 25 30% 11%;
+  --secondary: 25 24% 15%;
+  --secondary-foreground: 42 70% 94%;
+  --muted: 25 24% 15%;
+  --muted-foreground: 35 18% 72%;
+  --accent: 25 24% 15%;
+  --accent-foreground: 42 70% 94%;
+  --border: 25 24% 15%;
+  --input: 25 24% 15%;
+  --ring: 45 95% 60%;
+}
+/* Pop: bubblegum, lime, sticker ink */
+[data-palette="t-pop"] {
+  --background: 330 100% 96%;
+  --foreground: 280 42% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 280 42% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 280 42% 12%;
+  --primary: 330 82% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 330 70% 90%;
+  --secondary-foreground: 280 42% 12%;
+  --muted: 330 70% 90%;
+  --muted-foreground: 290 18% 34%;
+  --accent: 330 70% 90%;
+  --accent-foreground: 280 42% 12%;
+  --highlight: 95 70% 28%;
+  --border: 330 40% 82%;
+  --input: 330 40% 82%;
+  --ring: 330 82% 42%;
+  --night: 280 42% 12%;
+  --night-foreground: 330 100% 96%;
+  --night-muted: 300 20% 76%;
+  --night-accent: 80 85% 58%;
+  --night-highlight: 80 85% 58%;
+  --chart-1: 330 82% 42%;
+  --chart-2: 95 70% 28%;
+}
+[data-palette="t-pop"] .dark {
+  --background: 280 42% 12%;
+  --foreground: 330 100% 96%;
+  --card: 280 34% 17%;
+  --card-foreground: 330 100% 96%;
+  --popover: 280 34% 17%;
+  --popover-foreground: 330 100% 96%;
+  --primary: 80 85% 58%;
+  --primary-foreground: 280 42% 12%;
+  --secondary: 280 34% 17%;
+  --secondary-foreground: 330 100% 96%;
+  --muted: 280 34% 17%;
+  --muted-foreground: 300 20% 76%;
+  --accent: 280 34% 17%;
+  --accent-foreground: 330 100% 96%;
+  --border: 280 34% 17%;
+  --input: 280 34% 17%;
+  --ring: 80 85% 58%;
+}
+/* Ticket: board ink, cobalt, amber */
+[data-palette="t-ticket"] {
+  --background: 220 20% 96%;
+  --foreground: 225 50% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 225 50% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 225 50% 11%;
+  --primary: 225 78% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 18% 90%;
+  --secondary-foreground: 225 50% 11%;
+  --muted: 220 18% 90%;
+  --muted-foreground: 225 14% 36%;
+  --accent: 220 18% 90%;
+  --accent-foreground: 225 50% 11%;
+  --highlight: 36 92% 36%;
+  --border: 220 16% 82%;
+  --input: 220 16% 82%;
+  --ring: 225 78% 42%;
+  --night: 225 45% 10%;
+  --night-foreground: 220 20% 94%;
+  --night-muted: 220 14% 70%;
+  --night-accent: 40 95% 58%;
+  --night-highlight: 40 95% 58%;
+  --chart-1: 225 78% 42%;
+  --chart-2: 36 92% 36%;
+}
+[data-palette="t-ticket"] .dark {
+  --background: 225 45% 10%;
+  --foreground: 220 20% 94%;
+  --card: 225 38% 14%;
+  --card-foreground: 220 20% 94%;
+  --popover: 225 38% 14%;
+  --popover-foreground: 220 20% 94%;
+  --primary: 40 95% 58%;
+  --primary-foreground: 225 45% 10%;
+  --secondary: 225 38% 14%;
+  --secondary-foreground: 220 20% 94%;
+  --muted: 225 38% 14%;
+  --muted-foreground: 220 14% 70%;
+  --accent: 225 38% 14%;
+  --accent-foreground: 220 20% 94%;
+  --border: 225 38% 14%;
+  --input: 225 38% 14%;
+  --ring: 40 95% 58%;
+}
 
 .storefront h1,
 .storefront h2,

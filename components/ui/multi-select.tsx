@@ -71,17 +71,18 @@ function MultiSelect({
                   }
                 }
                 return (
-                  <Badge
-                    variant="secondary"
-                    key={item}
-                    className="mr-1 mb-1"
-                    onClick={() => handleUnselect(item)}
-                  >
+                  <Badge variant="secondary" key={item} className="mr-1 mb-1">
                     {mappedValue}
-                    <button
-                      className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    {/* A span, not a button: it sits inside the picker's own button. */}
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Remove ${mappedValue}`}
+                      className="ml-1 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
                           handleUnselect(item);
                         }
                       }}
@@ -89,10 +90,13 @@ function MultiSelect({
                         e.preventDefault();
                         e.stopPropagation();
                       }}
-                      onClick={() => handleUnselect(item)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUnselect(item);
+                      }}
                     >
                       <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                    </button>
+                    </span>
                   </Badge>
                 );
               })}

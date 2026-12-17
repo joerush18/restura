@@ -23,8 +23,8 @@ export type CartChoice = { options: Selection; note: string; label: string; unit
 interface CartContextType {
   cart: CartItem[];
   addToCart: (item: any, choice?: CartChoice) => void;
-  /** Adds plain dishes (no choices) in one go, e.g. "Order again". */
-  addMany: (lines: { menuId: string; name: string; price: number; quantity: number }[]) => void;
+  /** Adds lines in one go ("Order again", the guest assistant). Lines with choices pass their cartKey as id. */
+  addMany: (lines: { id?: string; menuId: string; name: string; price: number; quantity: number; options?: Selection; optionLabel?: string }[]) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, newQuantity: number) => void;
   clearCart: () => void;
@@ -93,13 +93,14 @@ export const CartProvider = ({ children, persistKey }: CartProviderProps) => {
     ]);
   };
 
-  const addMany = (lines: { menuId: string; name: string; price: number; quantity: number }[]) =>
+  const addMany: CartContextType["addMany"] = (lines) =>
     setCart((prev) => {
       const next = [...prev];
       for (const l of lines) {
-        const i = next.findIndex((c) => c.id === l.menuId);
+        const id = l.id ?? l.menuId;
+        const i = next.findIndex((c) => c.id === id);
         if (i >= 0) next[i] = { ...next[i], quantity: next[i].quantity + l.quantity };
-        else next.push({ id: l.menuId, menuId: l.menuId, name: l.name, price: l.price, quantity: l.quantity });
+        else next.push({ id, menuId: l.menuId, name: l.name, price: l.price, quantity: l.quantity, ...(l.options && { options: l.options, optionLabel: l.optionLabel || undefined }) });
       }
       return next;
     });

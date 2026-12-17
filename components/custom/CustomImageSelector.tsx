@@ -30,7 +30,7 @@ interface ImageSelectorProps {
   placeholder: string;
 }
 
-function ImageSelector({ selected, onChange }: ImageSelectorProps) {
+export function ImageSelector({ selected, onChange }: ImageSelectorProps) {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
@@ -145,7 +145,7 @@ export default function CustomImageSelector<T extends FieldValues>({
           </FormLabel>
           <ImageSelector
             selected={field.value}
-            {...field}
+            onChange={field.onChange}
             placeholder={placeHolder}
           />
 

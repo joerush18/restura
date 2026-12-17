@@ -33,6 +33,7 @@ export const ORDER_WORD: Record<string, string> = {
   CONFIRMED: "Accepted",
   PREPARING: "Cooking",
   READY: "Ready to serve",
+  DELIVERED: "Served",
 };
 
 export const minutesSince = (iso: string | null, now: number) =>

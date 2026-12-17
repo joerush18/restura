@@ -35,7 +35,8 @@ export default function ClubPopup({
     } catch {
       return; // storage blocked: never nag on every visit
     }
-    const t = setTimeout(() => setOpen(true), 1500);
+    // Never cover a conversation the guest already started with the assistant.
+    const t = setTimeout(() => !document.getElementById("guest-chat") && setOpen(true), 1500);
     return () => clearTimeout(t);
   }, [businessId]);
 

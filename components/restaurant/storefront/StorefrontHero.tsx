@@ -15,6 +15,8 @@ interface StorefrontHeroProps {
   deals?: React.ReactNode;
   /** False until the restaurant takes online orders: no "Order online" links. */
   ordering?: boolean;
+  /** The owner's headline; defaults to the restaurant name. */
+  headline?: string;
 }
 
 /** Split the name so the last word can carry the italic accent. */
@@ -34,8 +36,9 @@ export default function StorefrontHero({
   base,
   deals,
   ordering = true,
+  headline,
 }: StorefrontHeroProps) {
-  const name = business.name || "Restaurant";
+  const name = headline || business.name || "Restaurant";
   const { lead, accent } = splitName(name);
   const est = new Date(business.createdAt).getFullYear();
   // Stored as an enum-like value, e.g. "CLOUD_KITCHEN" -> "Cloud kitchen"

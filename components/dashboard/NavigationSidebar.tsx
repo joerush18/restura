@@ -20,6 +20,7 @@ import {
   Users2,
   UtensilsCrossed,
   Users,
+  MessagesSquare,
 } from "lucide-react";
 import React from "react";
 import Link from "next/link";
@@ -83,6 +84,7 @@ const NavigationSidebar = ({ business }: { business: Business }) => {
         },
         { label: "Customers", href: "customers", icon: Users, pro: "customers" },
         { label: "Reviews", href: "reviews", icon: Star },
+        { label: "Guest chats", href: "chats", icon: MessagesSquare, pro: "aiChat" },
       ],
     },
     {

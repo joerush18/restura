@@ -8,15 +8,16 @@ const categorySchema = z
       .string({
         required_error: "Name is required",
       })
-      .min(4, {
-        message: "Name should be more than 4 letters.",
+      .trim()
+      .min(2, {
+        message: "Name needs at least 2 letters.",
       }),
     description: z
       .string({
         required_error: "Description is required",
       })
       .min(8, {
-        message: "Description should be more than 4 letters.",
+        message: "Description needs at least 8 letters.",
       }),
   })
   .refine(

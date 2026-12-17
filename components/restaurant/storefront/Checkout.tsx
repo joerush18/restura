@@ -14,6 +14,22 @@ import { rememberOrder, trackUrl } from "./recentOrders";
 import Busy from "@restura/components/custom/Busy";
 import { DELIVERY_FEE } from "@restura/lib/orders/price";
 
+/** The guest assistant's chat id, when it added something to this basket (see chat/ChatButton). */
+function chatHelped(businessId: string): string | null {
+  try {
+    return sessionStorage.getItem(`restura-chat-added:${businessId}`) ? localStorage.getItem(`restura-chat:${businessId}`) : null;
+  } catch {
+    return null;
+  }
+}
+function forgetChatHelp(businessId: string) {
+  try {
+    sessionStorage.removeItem(`restura-chat-added:${businessId}`);
+  } catch {
+    /* ignore */
+  }
+}
+
 type OrderType = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
 
 const TYPES: { value: OrderType; label: string }[] = [
@@ -118,10 +134,12 @@ export default function Checkout({
           code: code || null,
           payAtCounter,
           items: cart.map((i) => ({ menuId: i.menuId, quantity: i.quantity, options: i.options, note: i.note })),
+          chatId: chatHelped(business.id),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "We couldn't place that order.");
+      forgetChatHelp(business.id);
       const track = data.order?.orderNumber ? orderCode(String(data.order.orderNumber)) : null;
       if (track) rememberOrder(business.id, track);
       // Paying now: off to Stripe. The cart stays until the tracker sees the payment.

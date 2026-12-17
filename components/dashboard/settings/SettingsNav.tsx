@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { paymentsEnabled } from "@restura/lib/payments/enabled";
-import { Bell, Building2, Clock, CreditCard, Mail, Palette, Users2, Wallet } from "lucide-react";
+import { Bell, Building2, Clock, CreditCard, Mail, MessagesSquare, Palette, Users2, Wallet } from "lucide-react";
 import { useAccess } from "@restura/components/dashboard/team/AccessProvider";
 import { canOpen } from "@restura/lib/team/permissions";
 import { cn } from "@restura/lib/utils";
@@ -14,6 +14,7 @@ const ITEMS = [
   { href: "payments", label: "Payments", icon: Wallet },
   { href: "alerts", label: "Alerts & sounds", icon: Bell },
   { href: "emails", label: "Emails", icon: Mail },
+  { href: "assistant", label: "Guest assistant", icon: MessagesSquare },
   { href: "appearance", label: "Appearance", icon: Palette },
   { href: "team", label: "Team", icon: Users2 },
   { href: "plan", label: "Plan", icon: CreditCard },

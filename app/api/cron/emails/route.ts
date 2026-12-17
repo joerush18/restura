@@ -41,5 +41,8 @@ export async function GET(req: Request) {
 
   const birthdays = await birthdayTreats(now).catch((e) => (console.error("[email cron] birthdays", (e as Error).message), 0));
   const retried = await retryFailed().catch(() => 0);
-  return NextResponse.json({ reminders, birthdays, retried });
+  // Guest assistant chats are kept 30 days after the last message (guests are told so); messages cascade.
+  const { count: chatsDeleted } = await prismadb.aiChat.deleteMany({ where: { lastAt: { lt: new Date(now.getTime() - 30 * 86_400_000) } } });
+
+  return NextResponse.json({ reminders, birthdays, retried, chatsDeleted });
 }

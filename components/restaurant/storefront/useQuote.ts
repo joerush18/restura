@@ -16,15 +16,18 @@ export type PublicQuote = {
 
 /**
  * The server's price for the basket, with the best deal applied. Debounced and stale-safe:
- * only the latest request's answer is used. null until the first answer (or on an error).
+ * only the latest request's answer is used. null until the answer for the current basket arrives
+ * (or on an error), so a total from the previous basket is never shown.
  */
 export function useQuote(args: { businessId: string; orderType: string; cart: CartItem[]; code: string; email: string; phone: string; enabled: boolean }) {
   const { businessId, orderType, cart, code, email, phone, enabled } = args;
-  const [quote, setQuote] = useState<PublicQuote | null>(null);
+  const [answer, setAnswer] = useState<{ key: string; quote: PublicQuote | null }>({ key: "", quote: null });
   const [loading, setLoading] = useState(false);
   const items = JSON.stringify(cart.map((i) => ({ menuId: i.menuId, quantity: i.quantity, options: i.options })));
+  const key = JSON.stringify([businessId, orderType, items, code, email, phone]);
 
   useEffect(() => {
+    const setQuote = (quote: PublicQuote | null) => setAnswer({ key, quote }); // tagged with the basket it answers
     if (!enabled || items === "[]") {
       setQuote(null);
       return;
@@ -50,7 +53,7 @@ export function useQuote(args: { businessId: string; orderType: string; cart: Ca
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [businessId, orderType, items, code, email, phone, enabled]);
+  }, [businessId, orderType, items, code, email, phone, enabled, key]);
 
-  return { quote, loading };
+  return { quote: answer.key === key ? answer.quote : null, loading };
 }

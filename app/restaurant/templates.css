@@ -1,0 +1,103 @@
+/*
+ * Website templates: fonts and shapes per [data-template] (colours come from [data-palette] in globals.css).
+ * Set on the storefront wrapper and mirrored onto <body> for dialogs. The --tf-* faces come from app/fonts/templates.ts.
+ */
+
+[data-template="corner"] {
+  --font-display: var(--tf-corner-display);
+  --font-sans: var(--tf-corner-body);
+  --font-price: var(--tf-corner-body);
+  --radius-control: 9999px;
+  --radius-card: 1.5rem;
+}
+[data-template="maison"] {
+  --font-display: var(--tf-maison-display);
+  --font-sans: var(--tf-maison-body);
+  --font-price: var(--tf-maison-body);
+  --radius-control: 2px;
+  --radius-card: 0px;
+}
+[data-template="maison"] :is(h1, h2, h3) {
+  font-weight: 500;
+}
+[data-template="street"] {
+  --font-display: var(--tf-street-display);
+  --font-sans: var(--tf-street-body);
+  --font-price: var(--tf-street-body);
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+}
+[data-template="studio"] {
+  --font-display: var(--tf-studio-display);
+  --font-sans: var(--tf-studio-body);
+  --font-price: var(--tf-studio-body);
+  --radius-control: 0px;
+  --radius-card: 0px;
+}
+[data-template="studio"] :is(h1, h2, h3) {
+  font-weight: 400;
+}
+[data-template="gazette"] {
+  --font-display: var(--tf-gazette-display);
+  --font-sans: var(--tf-gazette-body);
+  --font-price: var(--tf-gazette-price);
+  --radius-control: 0px;
+  --radius-card: 0px;
+}
+[data-template="gazette"] :is(h1, h2, h3) {
+  font-weight: 700;
+}
+[data-template="orchard"] {
+  --font-display: var(--tf-orchard-display);
+  --font-sans: var(--tf-orchard-body);
+  --font-price: var(--tf-orchard-body);
+  --radius-control: 9999px;
+  --radius-card: 1.5rem;
+}
+[data-template="orchard"] :is(h1, h2, h3) {
+  font-weight: 400;
+}
+[data-template="bakehouse"] {
+  --font-display: var(--tf-bakehouse-display);
+  --font-sans: var(--tf-bakehouse-display);
+  --font-price: var(--tf-bakehouse-display);
+  --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+}
+[data-template="bakehouse"] :is(h1, h2, h3) {
+  font-weight: 600;
+}
+[data-template="pop"] {
+  --font-display: var(--tf-pop-display);
+  --font-sans: var(--tf-pop-body);
+  --font-price: var(--tf-pop-body);
+  --radius-control: 9999px;
+  --radius-card: 1.5rem;
+}
+[data-template="pop"] :is(h1, h2, h3) {
+  font-weight: 400;
+}
+[data-template="ticket"] {
+  --font-display: var(--tf-ticket-display);
+  --font-sans: var(--tf-ticket-display);
+  --font-price: var(--tf-ticket-display);
+  --radius-control: 0.25rem;
+  --radius-card: 0.375rem;
+}
+[data-template="ticket"] :is(h1, h2, h3) {
+  font-weight: 800;
+}
+
+/* Shared inner pages (order, reserve, track, club) use pill controls and soft cards; reshape them per template. */
+[data-template]:not([data-template="bistro"]) :is(a, button, input, select, textarea, [role="button"]).rounded-full {
+  border-radius: var(--radius-control);
+}
+[data-template]:not([data-template="bistro"]) :is(.rounded-2xl, .rounded-3xl) {
+  border-radius: var(--radius-card);
+}
+[data-template] {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+[data-template="ticket"] :is(h1, h2, h3) {
+  letter-spacing: -0.04em;
+}

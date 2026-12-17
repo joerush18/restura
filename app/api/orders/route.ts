@@ -3,6 +3,7 @@ import { createOrder } from "@restura/services/order.service";
 import { memberEmailFor } from "@restura/services/club.service";
 import { logError } from "@restura/lib/utils/error-handler";
 import { OrderInputError } from "@restura/lib/orders/price";
+import prismadb from "@restura/lib/prismadb";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -71,6 +72,13 @@ export async function POST(request: NextRequest) {
       payAtCounter: body.payAtCounter === true,
       origin: request.nextUrl.origin,
     });
+
+    // The guest assistant helped fill this basket: mark its chat "Led to an order" (never fails the order).
+    if (typeof body.chatId === "string" && /^[0-9a-f-]{36}$/i.test(body.chatId)) {
+      await prismadb.aiChat
+        .updateMany({ where: { id: body.chatId, businessId, orderedAt: null }, data: { orderedAt: new Date() } })
+        .catch(() => {});
+    }
 
     return NextResponse.json({
       success: true,

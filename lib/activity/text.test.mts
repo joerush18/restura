@@ -11,7 +11,7 @@ test("where an order is for: its table, or pickup / delivery", () => {
 
 test("headlines are short: the table, number and amount are shown beside them", () => {
   assert.equal(newOrderText("qr"), "New order via QR code");
-  assert.equal(newOrderText("waiter"), "New order via Waiter");
+  assert.equal(newOrderText("waiter"), "New order via staff");
   assert.equal(newOrderText("web"), "New order via website");
   assert.equal(statusText("CONFIRMED"), "Order accepted");
   assert.equal(statusText("PREPARING"), "Cooking started");

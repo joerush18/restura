@@ -39,7 +39,9 @@ const CategoryActions = ({ categoryId }: { categoryId: string }) => {
         }}
         name=" category"
       >
-        <Trash2 className="h-4 w-4 text-destructive hover:text-primary " />
+        <button type="button" aria-label="Delete category" className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Trash2 className="h-4 w-4 text-destructive" aria-hidden />
+        </button>
       </ActionAlert>
     </>
   );
